@@ -459,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0116";
+var BUILD="20261222-0119";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -691,7 +691,7 @@ function attachInto(row,m){
 }
 function render(all){
   var box=$("msgs");
-  var msgs=(all||[]).filter(function(m){ return String(m.agent||"jarvis").toLowerCase()===cur; });
+  var msgs=(all||[]).filter(function(m){ var ag=String(m.agent||"jarvis").toLowerCase(); if(cur==="me"||cur.indexOf("member:")===0) return true; return ag===cur; });
   paintDots(all||[]);
   paintChip();
   var bc=$("bConvs"); if(bc) bc.textContent=String((all||[]).length);
