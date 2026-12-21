@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS COMMAND CENTER</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="236.5" fill="none" stroke="%239fb3c2" stroke-width="34"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="%239fb3c2" stroke-width="18"/><circle cx="256" cy="256" r="76.8" fill="%23ffb86b"/></svg>">
 <meta http-equiv="Cache-Control" content="no-store"><meta http-equiv="Pragma" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
@@ -8,7 +9,7 @@
 :root{
 --bg:#03080f;--bg2:#061320;--pnl:#07141f;--line:rgba(0,170,235,.16);--line2:rgba(0,170,235,.30);
 --fg:#dbeaf4;--mut:#7c94a6;--dim:#4d6373;--accent:#28d7ff;--accent2:#7b8cff;--ok:#3ddc97;--warn:#f0b429;--bad:#ff6b6b;
---mono:"Orbitron",ui-monospace,monospace;--sans:"Sora",system-ui,sans-serif;--s1:6px;--s2:10px;--s3:14px;--s4:20px;--s5:28px;--label:10px;
+--amber:#ffb86b;--mono:"Orbitron",ui-monospace,monospace;--sans:"Sora",system-ui,sans-serif;--s1:6px;--s2:10px;--s3:14px;--s4:20px;--s5:28px;--label:10px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -29,7 +30,10 @@ input,textarea{font-family:inherit}
 .gate .frame:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
 .gate .frame:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
 .gate .kicker{font-size:var(--label);color:var(--dim);letter-spacing:.28em}
-.gate .brand{font-family:var(--mono);font-size:30px;letter-spacing:.22em;color:#eaf8ff;margin:6px 0 2px;text-shadow:0 0 22px rgba(40,215,255,.5)}
+.lockup{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
+.lockup .wm{font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:26px;letter-spacing:.10em;color:#eaf8ff;text-shadow:0 0 26px rgba(255,184,107,.35)}
+.lockup .wm i{color:#ffb86b;font-style:normal;animation:blink 1.5s steps(1) infinite}
+.mark.lg{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 0 14px rgba(255,184,107,.45))}
 .gate .brand i{color:var(--accent);font-style:normal}
 .gate .rule{height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin:14px 0 18px}
 .gate label{display:block;font-size:var(--label);color:var(--dim);letter-spacing:.2em;margin:14px 0 6px}
@@ -53,7 +57,7 @@ input,textarea{font-family:inherit}
 .logo i{position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(40,215,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:lg 3.6s linear infinite}
 @keyframes lg{0%{background-position:120% 0}100%{background-position:-120% 0}}
 .side .brand b{display:block;font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.10em;color:#eaf8ff;text-shadow:0 0 18px rgba(40,215,255,.35);line-height:1}
-.side .brand b i{color:var(--accent);font-style:normal;animation:blink 1.5s steps(1) infinite}
+.side .brand b i{color:#ffb86b;font-style:normal;animation:blink 1.5s steps(1) infinite}
 @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.1}}
 .mark{width:34px;height:34px;flex:0 0 34px;filter:drop-shadow(0 0 10px rgba(40,215,255,.45))}
 .mark.sm{width:24px;height:24px;flex:0 0 24px}
@@ -290,9 +294,10 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 </style></head>
 <body>
+<svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
-<div class="brand mono">JARVIS<i>_</i></div>
+<div class="lockup"><svg class="mark lg" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg><span class="wm mono">JARVIS<i>_</i></span></div>
 <div class="rule"></div>
 <label class="mono">USERNAME</label><input id="u" autocapitalize="none" autocorrect="off" spellcheck="false">
 <label class="mono">PASSWORD</label><input id="p" type="password">
@@ -303,7 +308,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <div id="app" class="app hidden">
 <aside class="side" id="side">
-  <div class="brand"><svg class="mark" viewBox="0 0 512 512" aria-label="JARVIS mark" role="img"><path d="M430.0 333.5 A 190.5 190.5 0 1 1 446.5 256" fill="none" stroke="#28d7ff" stroke-width="25.6"/><polyline points="180.7,167.4 319.1,256 180.7,344.6" fill="none" stroke="#28d7ff" stroke-width="26.6" stroke-linecap="square" stroke-linejoin="miter"/></svg><div><b>JARVIS<i>_</i></b><span>COMMAND CENTER</span></div></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg><div><b>JARVIS<i>_</i></b><span>COMMAND CENTER</span></div></div>
   <nav class="nav" id="nav">
     <a href="#" class="on" data-go="chat"><i class="ic">▣</i>Command Center</a>
     <a href="#" data-go="core"><i class="ic">◉</i>AI Core</a>
@@ -324,7 +329,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 <div class="main">
   <header class="top">
     <button id="menuBtn" class="tbtn" aria-label="menu">☰</button>
-    <svg class="mark sm" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><path d="M430.0 333.5 A 190.5 190.5 0 1 1 446.5 256" fill="none" stroke="#28d7ff" stroke-width="25.6"/><polyline points="180.7,167.4 319.1,256 180.7,344.6" fill="none" stroke="#28d7ff" stroke-width="26.6" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+    <svg class="mark sm" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg>
     <div class="chipst" id="st"><i></i>SYSTEM STATUS · OPTIMAL</div>
     <div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div>
     <div class="search"><span>⌕</span><input id="q" placeholder="Search feed and tasks" autocomplete="off"></div>
@@ -402,7 +407,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2258";
+var BUILD="20261221-2300";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
