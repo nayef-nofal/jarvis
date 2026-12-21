@@ -95,6 +95,9 @@ input,textarea{font-family:inherit}
 .staged{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(40,215,255,.35);background:rgba(6,26,38,.97);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--fg)}
 .staged button{margin-left:auto;background:none;border:0;color:var(--mut);font-size:13px}
 .upnote{position:absolute;left:12px;bottom:4px;font-size:10px;letter-spacing:.1em;color:var(--warn)}
+.stagedchip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;border:1px solid rgba(0,170,235,.35);background:rgba(0,170,235,.08);padding:4px 8px;margin:3px 4px 3px 0;color:var(--fg,#cfe9f7)}
+.stagedchip button{background:none;border:0;color:inherit;cursor:pointer;font-size:11px;padding:0 2px}
+#staged{display:flex;flex-wrap:wrap;align-items:center}
 .chat.drop{outline:2px dashed rgba(255,184,107,.7);outline-offset:-8px}
 .att-img{max-width:100%;border:1px solid rgba(40,215,255,.25);margin-top:6px;display:block}
 .att-file{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 9px;border:1px solid rgba(40,215,255,.3);background:rgba(6,26,38,.9);color:var(--fg);font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-decoration:none;cursor:pointer}
@@ -430,7 +433,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
           <button id="auto" title="auto-play replies" aria-label="auto-play replies"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></button>
           <button id="mic" title="speak your message" aria-label="speak your message"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
           <button id="send" class="mono" aria-label="send"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12 20 4l-6 8 6 8z"/></svg></button>
-          <input type="file" id="fileIn" accept="image/*,application/pdf,.doc,.docx,.txt,.csv,.zip" hidden>
+          <input type="file" id="fileIn" accept="image/*,application/pdf,.doc,.docx,.txt,.csv,.zip" multiple hidden>
           <div id="upNote" class="upnote mono"></div>
           <div id="staged" class="staged hidden"><span id="stagedName"></span><button id="stagedX" aria-label="remove attachment">✕</button></div>
         </footer>
@@ -459,7 +462,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0132";
+var BUILD="20261222-0140";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -660,29 +663,33 @@ function showFlight(who){
   waitTick=setInterval(function(){ var e=$("flightclock"); if(!e) return; var n=Math.floor((Date.now()-waitT0)/1000); e.textContent=Math.floor(n/60)+":"+("0"+(n%60)).slice(-2); },1000);
 }
 function attachInto(row,m){
-  if(!m||!m.fid) return;
+  if(!m) return;
+  var list=(m.files&&m.files.length)?m.files:((m.fid)?[{id:m.fid,name:m.fname,mime:m.fmime}]:[]);
+  if(!list.length) return;
   var holder=row.querySelector(".b")||row;
-  var isImg=/^image\//i.test(String(m.fmime||""));
+  for(var i=0;i<list.length;i++) attachOne(holder,list[i]);
+}
+function attachOne(holder,f){
   var box=el("div");
   holder.appendChild(box);
   box.appendChild(el("span","upnote mono","LOADING ATTACHMENT…"));
-  api({action:"file",token:token,id:m.fid}).then(function(r){
+  api({action:"file",token:token,id:f.id}).then(function(r){
     box.innerHTML="";
     if(!r||!r.ok){ box.appendChild(el("span","upnote mono","ATTACHMENT UNAVAILABLE")); return; }
-    var mime=r.mime||m.fmime||"";
+    var mime=r.mime||f.mime||"";
     if(/^image\//i.test(mime)){
-      var img=new Image(); img.className="att-img"; img.alt=m.fname||"image";
+      var img=new Image(); img.className="att-img"; img.alt=f.name||"image";
       img.src="data:"+mime+";base64,"+r.data;
       box.appendChild(img);
     } else {
-      var a=el("a","att-file mono",(m.fname||"file")+" ↓");
+      var a=el("a","att-file mono",(f.name||"file")+" ↓");
       a.href="#";
       a.onclick=function(e){
         e.preventDefault();
         var byte=atob(r.data), arr=new Uint8Array(byte.length);
         for(var i=0;i<byte.length;i++) arr[i]=byte.charCodeAt(i);
         var url=URL.createObjectURL(new Blob([arr],{type:mime||"application/octet-stream"}));
-        var t=document.createElement("a"); t.href=url; t.download=m.fname||"file"; t.click();
+        var t=document.createElement("a"); t.href=url; t.download=f.name||"file"; t.click();
         setTimeout(function(){ URL.revokeObjectURL(url); },4000);
       };
       box.appendChild(a);
@@ -758,29 +765,55 @@ function refresh(){
 }
 function startPoll(){ stopPoll(); timer=setInterval(function(){ if(!document.hidden) refresh(); },2000); }
 function stopPoll(){ if(timer){clearInterval(timer); timer=null} }
-var PENDING=null, MAXUP=8*1024*1024;
+var PEND=[], MAXUP=8*1024*1024, MAXTOT=24*1024*1024;
 function upNote(t){ var n=$("upNote"); if(n) n.textContent=t||""; }
-function stageFile(f){
-  if(!f) return;
-  if(f.size>MAXUP){ upNote("FILE TOO BIG - LIMIT IS 8 MB"); return; }
-  var fr=new FileReader();
-  fr.onload=function(){
-    var d=String(fr.result||""), i=d.indexOf(",");
-    PENDING={name:f.name, mime:f.type||"application/octet-stream", size:f.size, b64:d.slice(i+1)};
-    if($("stagedName")) $("stagedName").textContent=f.name+" · "+(f.size/1024/1024).toFixed(2)+" MB";
-    if($("staged")) $("staged").classList.remove("hidden");
-    upNote("");
-  };
-  fr.readAsDataURL(f);
+function pendSize(){ var n=0; for(var i=0;i<PEND.length;i++) n+=PEND[i].size||0; return n; }
+function paintStaged(){
+  var box=$("staged"); if(!box) return;
+  box.innerHTML="";
+  if(!PEND.length){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  for(var i=0;i<PEND.length;i++){
+    (function(idx){
+      var f=PEND[idx];
+      var chip=document.createElement("span"); chip.className="stagedchip mono";
+      chip.appendChild(document.createTextNode(f.name+" · "+(f.size/1024/1024).toFixed(2)+" MB"));
+      var x=document.createElement("button"); x.setAttribute("aria-label","remove attachment"); x.textContent="✕";
+      x.onclick=function(){ PEND.splice(idx,1); paintStaged(); upNote(""); };
+      chip.appendChild(x); box.appendChild(chip);
+    })(i);
+  }
 }
-function clearStaged(){ PENDING=null; if($("staged")) $("staged").classList.add("hidden"); if($("fileIn")) $("fileIn").value=""; }
+function stageFiles(list){
+  if(!list||!list.length) return;
+  var files=[], i;
+  for(i=0;i<list.length;i++) files.push(list[i]);
+  for(i=0;i<files.length;i++){ if(files[i].size>MAXUP){ upNote("FILE TOO BIG - LIMIT IS 8 MB PER FILE"); return; } }
+  var total=pendSize(); for(i=0;i<files.length;i++) total+=files[i].size;
+  if(total>MAXTOT){ upNote("TOO MUCH AT ONCE - KEEP IT UNDER 24 MB TOTAL"); return; }
+  var left=files.length;
+  for(i=0;i<files.length;i++){
+    (function(f){
+      var fr=new FileReader();
+      fr.onload=function(){
+        var d=String(fr.result||""), k=d.indexOf(",");
+        PEND.push({name:f.name, mime:f.type||"application/octet-stream", size:f.size, b64:d.slice(k+1)});
+        paintStaged(); upNote("");
+        left--;
+      };
+      fr.onerror=function(){ left--; };
+      fr.readAsDataURL(f);
+    })(files[i]);
+  }
+}
+function clearStaged(){ PEND=[]; paintStaged(); if($("fileIn")) $("fileIn").value=""; upNote(""); }
 function apiUp(p, onPct){
   if(onPct){ try{ onPct(0); }catch(e){} }
   return fetch(API,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
     .then(function(r){ return r.json(); });
 }
 function doSend(){
-  var t=$("in").value.replace(/\s+$/,""); if((!t&&!PENDING)||busy) return;
+  var t=$("in").value.replace(/\s+$/,""); if((!t&&!PEND.length)||busy) return;
   busy=true; $("send").disabled=true;
   if(cur==="bridge"){
     api({action:"bridgePost",token:token,text:t}).then(function(r){
@@ -791,21 +824,27 @@ function doSend(){
     }).catch(function(){ busy=false; $("send").disabled=false; $("st").textContent="SEND FAILED"; });
     return;
   }
-  function finish(fid,fname,fmime){
-    api({action:"send",token:token,text:t,agent:cur,fid:fid||"",fname:fname||"",fmime:fmime||""}).then(function(r){
+  function finish(files){
+    api({action:"send",token:token,text:t,agent:cur,fid:(files[0]||{}).id||"",fname:(files[0]||{}).name||"",fmime:(files[0]||{}).mime||"",files:JSON.stringify(files)}).then(function(r){
       busy=false; $("send").disabled=false;
       if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; clearStaged(); upNote(""); waiting=true; showFlight(cur); setSt(); scheduleRetries(r.row||0); setTimeout(refresh,600); setTimeout(refresh,2000); }
       else if(r&&r.auth===false){ gate(); }
       else { waiting=false; removeFlight(); upNote("SEND FAILED"); }
     }).catch(function(){ busy=false; $("send").disabled=false; waiting=false; removeFlight(); upNote("SEND FAILED"); });
   }
-  if(PENDING){
-    upNote("UPLOADING 0%");
-    apiUp({action:"upload",token:token,name:PENDING.name,mime:PENDING.mime,data:PENDING.b64},function(pc){ upNote("UPLOADING "+pc+"%"); })
-      .then(function(r){
-        if(r&&r.ok){ upNote(""); finish(r.id,r.name,r.mime); }
-        else { busy=false; $("send").disabled=false; upNote((r&&r.err==="big")?"FILE TOO BIG - LIMIT IS 8 MB":"UPLOAD FAILED"); }
-      }).catch(function(){ busy=false; $("send").disabled=false; upNote("UPLOAD FAILED"); });
+  if(PEND.length){
+    var q=PEND.slice(), done=[], i=0;
+    function step(){
+      if(i>=q.length){ upNote(""); finish(done); return; }
+      var f=q[i];
+      upNote("UPLOADING "+(i+1)+" OF "+q.length+"…");
+      apiUp({action:"upload",token:token,name:f.name,mime:f.mime,data:f.b64})
+        .then(function(r){
+          if(r&&r.ok){ done.push({id:r.id,name:r.name,mime:r.mime}); i++; step(); }
+          else { busy=false; $("send").disabled=false; upNote((r&&r.err==="big")?"FILE TOO BIG - LIMIT IS 8 MB PER FILE":"UPLOAD FAILED"); }
+        }).catch(function(){ busy=false; $("send").disabled=false; upNote("UPLOAD FAILED"); });
+    }
+    step();
     return;
   }
   api({action:"send",token:token,text:t,agent:cur}).then(function(r){
@@ -1022,13 +1061,13 @@ function bind(){
   var stB=$("stBtn"); if(stB) stB.onclick=openPanel;
   $("pclose").onclick=closePanel;
   if($("attach")) $("attach").onclick=function(){ $("fileIn").click(); };
-  if($("fileIn")) $("fileIn").onchange=function(){ stageFile(this.files&&this.files[0]); };
+  if($("fileIn")) $("fileIn").onchange=function(){ stageFiles(this.files); };
   if($("stagedX")) $("stagedX").onclick=clearStaged;
   var dock=document.querySelector(".chat");
   if(dock){
     ["dragenter","dragover"].forEach(function(ev){ dock.addEventListener(ev,function(e){ e.preventDefault(); dock.classList.add("drop"); }); });
     ["dragleave","dragend"].forEach(function(ev){ dock.addEventListener(ev,function(e){ if(e.target===dock||!dock.contains(e.relatedTarget)) dock.classList.remove("drop"); }); });
-    dock.addEventListener("drop",function(e){ e.preventDefault(); dock.classList.remove("drop"); var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) stageFile(f); });
+    dock.addEventListener("drop",function(e){ e.preventDefault(); dock.classList.remove("drop"); var fl=e.dataTransfer&&e.dataTransfer.files; if(fl&&fl.length) stageFiles(fl); });
   }
   $("in").addEventListener("input",function(){ this.style.height="auto"; this.style.height=Math.min(this.scrollHeight,118)+"px"; });
   $("in").addEventListener("keydown",function(e){ if(e.key=="Enter"&&!e.shiftKey){ e.preventDefault(); doSend(); } });
