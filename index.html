@@ -330,10 +330,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
     <a href="#" class="on" data-go="chat"><i class="ic">▣</i>Command Center</a>
     <a href="#" data-go="core"><i class="ic">◉</i>AI Core</a>
     <a href="#" data-go="ag"><i class="ic">◍</i>Agents</a>
-    <a href="#" data-go="mis"><i class="ic">≡</i>Tasks<span class="bdg" id="bTasks">0</span></a>
-    <a href="#" data-go="mem"><i class="ic">▤</i>Memory</a>
     <a href="#" data-go="chat"><i class="ic">▭</i>Conversations<span class="bdg" id="bConvs">0</span></a>
-    <a href="#" data-go="tools"><i class="ic">⚙</i>Tools &amp; Skills<span class="bdg" id="bTools">0</span></a>
   </nav>
   <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px">BUILD</span></div>
 </aside>
@@ -436,7 +433,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2420";
+var BUILD="20261221-2430";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -591,6 +588,7 @@ function render(all){
   var msgs=(all||[]).slice();
   paintDots(all||[]);
   paintChip();
+  var bc=$("bConvs"); if(bc) bc.textContent=String((all||[]).length);
   var old=box.querySelector(".empty");
   if(old) old.parentNode.removeChild(old);
   if(!msgs.length){
@@ -1097,7 +1095,15 @@ setSt=function(){ _setSt(); var s=$("st"); if(!s) return;
 /* --- nav + quick commands --- */
 function panelByArea(k){ return document.querySelector('.grid [style*="grid-area:'+k+'"]') }
 function navTo(k){
-  var p=panelByArea(k); if(p) p.scrollIntoView({behavior:"smooth",block:"start"});
+  if(k==="chat"){
+    if(window.matchMedia("(max-width:900px)").matches) setView("chat");
+    var inp=$("in"); if(inp) setTimeout(function(){ inp.focus(); },120);
+    var bx=$("msgs"); if(bx) bx.scrollTop=bx.scrollHeight;
+  } else if(k==="ov"){
+    var g=$("grid")||document.querySelector(".grid"); if(g) g.scrollTop=0;
+  } else {
+    var p=panelByArea(k); if(p) p.scrollIntoView({behavior:"smooth",block:"start"});
+  }
   var links=document.querySelectorAll("#nav a");
   for(var i=0;i<links.length;i++) links[i].classList.toggle("on",links[i].getAttribute("data-go")===k);
   var s=$("side"); if(s&&s.classList.contains("open")) s.classList.remove("open");
