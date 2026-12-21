@@ -530,7 +530,7 @@ function bindPw(){
 function doLogin(){
   var u=$("u").value, p=$("p").value; if(!u||!p){$("err").textContent="ENTER BOTH FIELDS";return}
   $("go").disabled=true; $("err").textContent="AUTHENTICATING…";
-  var req = SIGNUP ? {action:"signup",user:u,pass:p,code:($("code")||{}).value||""} : {action:"login",user:u,pass:p};
+  var req = SIGNUP ? {action:"signup",user:u,pass:p,code:String(($("code")||{}).value||"").trim().toUpperCase()} : {action:"login",user:u,pass:p};
   api(req).then(function(r){
     $("go").disabled=false;
     if(r&&r.ok){ token=r.token; try{localStorage.setItem(KEY,token)}catch(e){} $("p").value=""; $("err").textContent=""; setMode(false); enter(); }
@@ -732,15 +732,9 @@ function stageFile(f){
 }
 function clearStaged(){ PENDING=null; if($("staged")) $("staged").classList.add("hidden"); if($("fileIn")) $("fileIn").value=""; }
 function apiUp(p, onPct){
-  return new Promise(function(res,rej){
-    var x=new XMLHttpRequest();
-    x.open("POST",API,true);
-    x.setRequestHeader("Content-Type","text/plain;charset=utf-8");
-    x.upload.onprogress=function(e){ if(e.lengthComputable&&onPct) onPct(Math.round(e.loaded/e.total*100)); };
-    x.onload=function(){ try{ res(JSON.parse(x.responseText)) }catch(e){ rej(e) } };
-    x.onerror=function(){ rej(new Error("net")) };
-    x.send(JSON.stringify(p));
-  });
+  if(onPct){ try{ onPct(0); }catch(e){} }
+  return fetch(API,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+    .then(function(r){ return r.json(); });
 }
 function doSend(){
   var t=$("in").value.replace(/\s+$/,""); if((!t&&!PENDING)||busy) return;
