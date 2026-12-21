@@ -300,6 +300,8 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
   .chat{height:100%;max-height:100%;border-left:0}
   body.view-console .chat{display:none}
   body.view-chat .grid{display:none}
+  .core{min-height:300px}
+  .sphere{width:210px;height:210px}
   .agents{grid-template-columns:1fr}
   .quick{grid-template-columns:1fr}
   .pnl:before,.pnl:after{display:none}
@@ -433,7 +435,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2350";
+var BUILD="20261221-2400";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
