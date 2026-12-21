@@ -398,7 +398,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 <section class="pnl chat">
       <h3>CONVERSATIONS<span class="r" id="chatN">—</span></h3>
       <div class="bd">
-        <div class="tabs">
+        <div class="tabs" style="display:none">
           <div class="ag on" id="ag-jarvis" data-a="jarvis"><span class="agd" id="dot-jarvis"></span>JARVIS</div>
           <div class="ag" id="ag-sanad" data-a="sanad"><span class="agd" id="dot-sanad"></span>SANAD</div>
           <div class="ag" id="ag-bridge" data-a="bridge"><span class="agd online" id="dot-bridge"></span>BRIDGE</div>
@@ -436,7 +436,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2415";
+var BUILD="20261221-2420";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -588,7 +588,7 @@ function showFlight(who){
 }
 function render(all){
   var box=$("msgs");
-  var msgs=(all||[]).filter(function(m){ return (m.agent||"jarvis")===cur; });
+  var msgs=(all||[]).slice();
   paintDots(all||[]);
   paintChip();
   var old=box.querySelector(".empty");
@@ -664,7 +664,7 @@ function doSend(){
     }).catch(function(){ busy=false; $("send").disabled=false; $("st").textContent="SEND FAILED"; });
     return;
   }
-  api({action:"send",token:token,text:t,agent:cur}).then(function(r){
+  api({action:"send",token:token,text:t,agent:"jarvis"}).then(function(r){
     busy=false; $("send").disabled=false;
     if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; waiting=true; showFlight(cur); setSt(); scheduleRetries(r.row||0); setTimeout(refresh,600); setTimeout(refresh,2000); }
     else if(r&&r.auth===false){ gate(); }
