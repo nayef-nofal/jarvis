@@ -459,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0020";
+var BUILD="20261222-0052";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1010,15 +1010,20 @@ try{
   }
 }catch(e){}
 
-try{
-  fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
-    if(v&&v.build&&v.build!==BUILD){
-      var already=(location.search||"").indexOf("b=")>=0;
-      if(!already){ location.replace("./?b="+encodeURIComponent(v.build)); }
-      else { try{ var st=document.getElementById("bld"); if(st) st.textContent="B "+BUILD.slice(9,11)+":"+BUILD.slice(11,13)+" (stale)"; }catch(e){} }
-    }
-  }).catch(function(){});
-}catch(e){}
+function buildSync(){
+  try{
+    fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
+      if(!v||!v.build||v.build===BUILD) return;
+      var key="jarvis_sync_"+v.build;
+      try{ if(sessionStorage.getItem(key)) return; sessionStorage.setItem(key,"1"); }catch(e){}
+      var u;
+      try{ u=new URL(location.href); u.searchParams.set("b",v.build); u.searchParams.set("t",String(Date.now())); }catch(e){ u=null; }
+      location.replace(u?u.toString():("./?b="+encodeURIComponent(v.build)+"&t="+Date.now()));
+    }).catch(function(){});
+  }catch(e){}
+}
+buildSync();
+setInterval(buildSync,60000);
 
 
 
