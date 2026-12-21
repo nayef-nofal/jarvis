@@ -12,7 +12,7 @@
 --amber:#ffb86b;--mono:"Orbitron",ui-monospace,monospace;--sans:"Sora",system-ui,sans-serif;--s1:6px;--s2:10px;--s3:14px;--s4:20px;--s5:28px;--label:10px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{font-size:13px;margin:0;height:100%}
 body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -10%,#08243a 0%,#03080f 60%),#03080f;color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
 body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,170,235,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,235,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
 .mono{font-family:var(--mono);letter-spacing:.1em}
@@ -287,21 +287,22 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
   .side.open{transform:none}
   .main{grid-template-columns:1fr;grid-template-rows:52px 38px minmax(0,1fr);grid-template-areas:"top" "seg" "stage"}
   .seg{grid-area:seg;display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:rgba(3,12,20,.9)}
-  #viewToggle{display:none}
   .top{grid-area:top;height:52px;padding:0 8px;gap:6px}
   .search,.op,#actBtn,#stBtn,#loBtn{display:none}
   .clock b{font-size:13px}
   .clock span{display:none}
-  .chipst{font-size:10px;padding:4px 6px;letter-spacing:.08em;white-space:nowrap}
+  .chipst{font-size:0;padding:5px;letter-spacing:0;gap:0}
+  .chipst i{margin:0}
+  .clock b{font-size:13px;letter-spacing:.02em}
+  .top{overflow:hidden}
+  body{overflow-x:hidden}
   .mark.sm{width:22px;height:22px}
-  #viewToggle{display:inline-flex}
   .grid{grid-area:stage;grid-template-columns:1fr;grid-template-areas:"ov" "core" "ag" "mis" "quick" "feed";padding:10px;gap:10px}
   .chat,.grid{grid-area:stage}
   .chat{height:100%;max-height:100%;border-left:0}
   body.view-console .chat{display:none}
   body.view-chat .grid{display:none}
-  .core{min-height:300px}
-  .sphere{width:210px;height:210px}
+  .core{display:none}
   .agents{grid-template-columns:1fr}
   .quick{grid-template-columns:1fr}
   .pnl:before,.pnl:after{display:none}
@@ -435,7 +436,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2400";
+var BUILD="20261221-2415";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -560,7 +561,16 @@ function bubble(role,text,ts,who){
   col.appendChild(m);
   row.appendChild(col); return row;
 }
-function setSt(){ var s=$("st"); if(waiting){ s.textContent="IN FLIGHT"; s.style.color="#46e6ff"; } else { s.textContent="LINK ACTIVE"; s.style.color="" } }
+function paintChip(){
+  var c=$("st"); if(!c) return;
+  var st=agentState("jarvis");
+  var label=(st==="online"||st==="busy")?"SYSTEM STATUS · OPTIMAL":"SYSTEM STATUS · IDLE";
+  var dot=c.querySelector("i");
+  c.textContent="";
+  if(dot) c.appendChild(dot); else { dot=el("i"); c.appendChild(dot); }
+  c.appendChild(document.createTextNode(label));
+}
+function setSt(){ paintChip(); var s=$("st"); if(waiting){ s.textContent="IN FLIGHT"; s.style.color="#46e6ff"; } else { s.textContent="LINK ACTIVE"; s.style.color="" } }
 var waitT0=0, waitTick=null;
 function removeFlight(){ var f=$("flight"); if(f&&f.parentNode) f.parentNode.removeChild(f); if(waitTick){clearInterval(waitTick);waitTick=null} document.body.classList.remove("flying"); }
 function showFlight(who){
@@ -580,6 +590,15 @@ function render(all){
   var box=$("msgs");
   var msgs=(all||[]).filter(function(m){ return (m.agent||"jarvis")===cur; });
   paintDots(all||[]);
+  paintChip();
+  var old=box.querySelector(".empty");
+  if(old) old.parentNode.removeChild(old);
+  if(!msgs.length){
+    var em=el("div","empty");
+    em.appendChild(el("div","e1 mono","NO MESSAGES IN THIS THREAD YET"));
+    em.appendChild(el("div","e2","Type below and it goes straight to the operator."));
+    box.appendChild(em);
+  }
   if(!sysShown){ box.appendChild(el("div","sys mono","PRIVATE LINK ESTABLISHED")); sysShown=true; }
   for(var i=shown;i<msgs.length;i++){ var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var rw=bubble(mm.role,mm.text,mm.ts,mm.agent); if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp"); box.appendChild(rw); }
   if(msgs.length!==shown){ var wasEmpty=(shown===0); var added=msgs.length-shown; shown=msgs.length; var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ waiting=false; clearRetries(); if(AUTO) speak(last.text); } if(wasEmpty||nearBottom(box)){ box.scrollTop=box.scrollHeight; requestAnimationFrame(function(){ box.scrollTop=box.scrollHeight; }); setTimeout(function(){ box.scrollTop=box.scrollHeight; },350); hideLatest(); } else { pendingNew+=added; showLatest(); } }
@@ -841,6 +860,9 @@ function bind(){
   for(var i=0;i<segs.length;i++){ (function(b){ b.onclick=function(){ setView(b.getAttribute("data-v")); }; })(segs[i]); }
   if(VT){ VT.onclick=function(){ setView(document.body.classList.contains("view-chat")?"console":"chat"); }; }
   setView("chat");
+  var mq=window.matchMedia("(max-width:900px)");
+  var onMq=function(){ setView(document.body.classList.contains("view-chat")?"chat":"console"); };
+  if(mq.addEventListener) mq.addEventListener("change",onMq); else if(mq.addListener) mq.addListener(onMq);
   var mb=$("menuBtn"); if(mb) mb.onclick=function(){ var m=$("menu"); if(m) m.classList.toggle("hidden"); };
   $("mAct").onclick=function(){ $("menu").classList.add("hidden"); openAct(); };
   $("mSt").onclick=function(){ $("menu").classList.add("hidden"); openPanel(); };
