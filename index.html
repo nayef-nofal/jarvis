@@ -87,6 +87,11 @@ input,textarea{font-family:inherit}
 .search input{background:none;border:0;outline:none;color:var(--fg);font-size:13px;width:100%}
 .search span{color:var(--dim);font-size:13px}
 #viewToggle{display:none}
+#showChat{display:none}
+body.chat-hidden #showChat{display:inline-flex}
+.hbtn{margin-left:8px;background:none;border:1px solid rgba(40,215,255,.3);color:var(--mut);font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:3px 7px}
+body.chat-hidden .chat{display:none!important}
+body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .seg{display:none}
 #seg button{flex:1;padding:10px 0;border:0;background:transparent;color:var(--mut);font-family:var(--mono);font-size:10px;letter-spacing:.18em;border-bottom:1px solid var(--line)}
 #seg button.on{color:#eafaff;background:rgba(40,215,255,.10);border-bottom:1px solid var(--accent)}
@@ -342,6 +347,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
     <div class="chipst" id="st"><i></i>SYSTEM STATUS · OPTIMAL</div>
     <div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div>
     <div class="search"><span>⌕</span><input id="q" placeholder="Search feed and tasks" autocomplete="off"></div>
+    <button id="showChat" class="tbtn" aria-label="show the conversation">SHOW CHAT</button>
     <button id="pwBtn" class="tbtn" aria-label="set or change password">PASSWORD</button>
     <div class="op"><b></b><span>Operator<i>Nayef</i></span></div>
   </header>
@@ -393,7 +399,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
     
   </div>
 <section class="pnl chat">
-      <h3>CONVERSATIONS<span class="r" id="chatN">—</span></h3>
+      <h3>CONVERSATIONS<span class="r" id="chatN">—</span><button id="hideChat" class="hbtn" aria-label="hide the conversation">HIDE</button></h3>
       <div class="bd">
         <div class="tabs" style="display:none">
           <div class="ag on" id="ag-jarvis" data-a="jarvis"><span class="agd" id="dot-jarvis"></span>JARVIS</div>
@@ -433,7 +439,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2430";
+var BUILD="20261221-2440";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -557,6 +563,11 @@ function bubble(role,text,ts,who){
   if(role!="user"){ var sp=el("button","spk","▶"); sp.onclick=function(){ speak(text); }; m.appendChild(sp); }
   col.appendChild(m);
   row.appendChild(col); return row;
+}
+function setChatHidden(h){
+  document.body.classList.toggle("chat-hidden",h);
+  try{ localStorage.setItem("jarvis_chat_hidden",h?"1":"0"); }catch(e){}
+  if(h && window.matchMedia("(max-width:900px)").matches && window.setView) window.setView("console");
 }
 function paintChip(){
   var c=$("st"); if(!c) return;
@@ -856,7 +867,12 @@ function bind(){
   }
   var segs=document.querySelectorAll("#seg button");
   for(var i=0;i<segs.length;i++){ (function(b){ b.onclick=function(){ setView(b.getAttribute("data-v")); }; })(segs[i]); }
+  window.setView=setView;
   if(VT){ VT.onclick=function(){ setView(document.body.classList.contains("view-chat")?"console":"chat"); }; }
+  var hb=$("hideChat"), sb=$("showChat");
+  if(hb) hb.onclick=function(){ setChatHidden(true); };
+  if(sb) sb.onclick=function(){ setChatHidden(false); };
+  try{ if(localStorage.getItem("jarvis_chat_hidden")==="1") setChatHidden(true); }catch(e){}
   setView("chat");
   var mq=window.matchMedia("(max-width:900px)");
   var onMq=function(){ setView(document.body.classList.contains("view-chat")?"chat":"console"); };
