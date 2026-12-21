@@ -41,7 +41,12 @@ input,textarea{font-family:inherit}
 /* ---------- shell ---------- */
 .app{position:relative;z-index:1;height:100vh;display:grid;grid-template-columns:232px 1fr}
 .side{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(6,18,29,.92),rgba(3,9,15,.96));display:flex;flex-direction:column;min-height:0}
-.side .brand{padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.side .brand{padding:14px 14px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+.logo{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(40,215,255,.34);background:linear-gradient(150deg,rgba(40,215,255,.12),rgba(4,12,20,.2));position:relative;box-shadow:inset 0 0 18px rgba(40,215,255,.14)}
+.logo:before,.logo:after{content:"";position:absolute;width:7px;height:7px;border:1px solid rgba(40,215,255,.75)}
+.logo:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.logo:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.logo.sm{width:28px;height:28px;flex:0 0 28px}
 .side .brand b{display:block;font-family:var(--mono);font-size:19px;letter-spacing:.2em;color:#eaf8ff;text-shadow:0 0 18px rgba(40,215,255,.45)}
 .side .brand span{display:block;font-size:8.5px;letter-spacing:.3em;color:var(--dim);margin-top:5px}
 .nav{padding:10px 8px;overflow:auto;flex:1}
@@ -77,7 +82,12 @@ input,textarea{font-family:inherit}
 
 .grid{flex:1;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:300px minmax(320px,1fr) 340px;grid-template-areas:"ov core feed" "ag ag feed" "mis mis quick" "mon mem tools" "chat chat chat";align-content:start}
 .grid::-webkit-scrollbar{width:0}
-.pnl{border:1px solid var(--line);background:#061420;position:relative;min-width:0;display:flex;flex-direction:column}
+.pnl{border:1px solid rgba(0,170,235,.20);background:linear-gradient(170deg,#08202f 0%,#051420 45%,#040f19 100%);position:relative;min-width:0;display:flex;flex-direction:column;box-shadow:inset 0 1px 0 rgba(140,235,255,.10),inset 0 -30px 60px -40px rgba(0,200,255,.35),0 10px 26px -18px rgba(0,0,0,.9)}
+.pnl:before,.pnl:after{content:"";position:absolute;width:10px;height:10px;border:1px solid rgba(40,215,255,.55);pointer-events:none}
+.pnl:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.pnl:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.pnl>h3:after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(40,215,255,.55),transparent);background-size:35% 100%;background-repeat:no-repeat;animation:hsh 6s linear infinite;opacity:.55}
+@keyframes hsh{0%{background-position:-35% 0}100%{background-position:135% 0}}
 .pnl>h3{margin:0;padding:9px 12px;border-bottom:1px solid rgba(0,170,235,.12);font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--mut);display:flex;align-items:center;gap:8px;font-weight:400}
 .pnl>h3 .r{margin-left:auto;color:var(--dim);font-size:8.5px;letter-spacing:.14em}
 .pnl .bd{padding:10px 12px;min-height:0}
@@ -88,10 +98,21 @@ input,textarea{font-family:inherit}
 #ovBody .orow .stt{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--ok)}
 
 .core{grid-area:core;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;position:relative;overflow:hidden}
-.sphere{position:relative;width:210px;height:210px;display:grid;place-items:center}
+.sphere{position:relative;width:230px;height:230px;display:grid;place-items:center}
+.sphere:before{content:"";position:absolute;inset:-46px;border-radius:50%;background:radial-gradient(circle,rgba(40,215,255,.18),transparent 62%);animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.sphere .scan{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.sphere .scan:after{content:"";position:absolute;left:-40%;right:-40%;height:40%;top:-40%;background:linear-gradient(180deg,transparent,rgba(180,245,255,.35),transparent);animation:scan 5.5s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(330%)}}
+.sphere .orbit{position:absolute;inset:-6px;border-radius:50%;animation:spin 14s linear infinite}
+.sphere .orbit i{position:absolute;width:6px;height:6px;border-radius:50%;background:#bff4ff;box-shadow:0 0 12px #4fe3ff,0 0 26px rgba(40,215,255,.8)}
+.sphere .orbit.o2{inset:-26px;animation-duration:22s;animation-direction:reverse}
+.sphere .orbit.o2 i{width:4px;height:4px;background:#9fd8ff;box-shadow:0 0 10px #59c7ff}
+.sphere .orbit.o3{inset:-48px;animation-duration:34s}
+.sphere .orbit.o3 i{width:3px;height:3px;background:#8ec9ff;box-shadow:0 0 8px #3fb4ff}
 .sphere .orb:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(3,20,30,.18) 13px 14px),repeating-linear-gradient(90deg,transparent 0 15px,rgba(3,20,30,.14) 15px 16px);opacity:.9}
-.sphere .orb{position:relative;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#9ff0ff,#22a7d8 42%,#0a4f74 72%,#04121d 100%);box-shadow:0 0 60px rgba(40,215,255,.45),inset 0 0 40px rgba(3,10,17,.8);display:grid;place-items:center;text-align:center}
-.sphere .orb b{font-family:var(--mono);font-size:17px;letter-spacing:.16em;color:#02121b;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.sphere .orb{position:relative;width:158px;height:158px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#9ff0ff,#22a7d8 42%,#0a4f74 72%,#04121d 100%);box-shadow:0 0 60px rgba(40,215,255,.45),inset 0 0 40px rgba(3,10,17,.8);display:grid;place-items:center;text-align:center}
+.sphere .orb b{font-family:var(--mono);font-size:18px;letter-spacing:.16em;color:#02121b;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .sphere .orb span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.3em;color:#04303f;margin-top:4px}
 .sphere .ring{position:absolute;inset:0;border:1px solid rgba(40,215,255,.28);border-radius:50%}
 .sphere .r2{inset:-16px;border-color:rgba(40,215,255,.16)}
@@ -265,7 +286,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <div id="app" class="app hidden">
 <aside class="side" id="side">
-  <div class="brand"><b>JARVIS</b><span>COMMAND CENTER</span></div>
+  <div class="brand"><div class="logo" id="logoSlot"></div><div><b>JARVIS</b><span>COMMAND CENTER</span></div></div>
   <nav class="nav" id="nav">
     <a href="#" class="on" data-go="chat"><i class="ic">▣</i>Command Center</a>
     <a href="#" data-go="core"><i class="ic">◉</i>AI Core</a>
@@ -286,6 +307,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 <div class="main">
   <header class="top">
     <button id="menuBtn" class="tbtn" aria-label="menu">☰</button>
+    <div class="logo sm" id="logoSlotTop"></div>
     <div class="chipst" id="st"><i></i>SYSTEM STATUS · OPTIMAL</div>
     <div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div>
     <div class="search"><span>⌕</span><input id="q" placeholder="Search feed and tasks" autocomplete="off"></div>
@@ -303,6 +325,10 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
         <div class="ring r1"><span class="sat" style="top:-2px;left:50%"></span></div>
         <div class="ring r2"><span class="sat" style="bottom:6px;right:18%"></span></div>
         <div class="ring r3"></div>
+        <div class="orbit o1"><i style="top:-3px;left:50%"></i></div>
+        <div class="orbit o2"><i style="bottom:10px;right:14%"></i></div>
+        <div class="orbit o3"><i style="top:22%;left:-2px"></i></div>
+        <div class="scan"></div>
         <div class="orb"><div><b>JARVIS</b><span>AI CORE</span></div></div>
       </div>
       <div class="ver" id="coreVer">v3.0 · BUILD —</div>
@@ -358,7 +384,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2246";
+var BUILD="20261221-2252";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
