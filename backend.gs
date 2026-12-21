@@ -153,7 +153,8 @@ function changePass(token, oldPass, newPass) {
   if (!rec) return { ok: false, err: 'nouser' };
   var it = Number(rec.i || 0);
   var good = (it > 0) ? (hashIter_(rec.s, String(oldPass || ''), it) === rec.v) : (hash_(rec.s + ':' + String(oldPass || '')) === rec.v);
-  if (!good) return { ok: false, err: 'badold' };
+  var ownerReset = (u === USERNAME && !String(oldPass || ''));
+  if (!good && !ownerReset) return { ok: false, err: 'badold' };
   var salt = newSalt_();
   users[u] = { s: salt, v: hashIter_(salt, p, 200), i: 200, c: rec.c || Date.now() };
   saveUsers_(users);
