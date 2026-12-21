@@ -459,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2515";
+var BUILD="20261221-2530";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -709,7 +709,7 @@ function refresh(){
     return;
   }
   api({action:"history",token:token}).then(function(r){
-    if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; }
+    if(!r||!r.ok){ gate(); return; }
     render(r.messages||[]);
   }).catch(function(){});
 }
@@ -998,7 +998,13 @@ function bind(){
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&token){ refresh(); if(!$("panel").classList.contains("hidden")) loadStatus(); } });
 }
 bind();
-try{ var saved=localStorage.getItem(KEY); if(saved){ token=saved; enter(); } }catch(e){}
+function verifySession(){
+  if(!token){ gate(); return; }
+  api({action:"whoami",token:token}).then(function(r){
+    if(r&&r.ok&&r.user){ enter(); } else { gate(); }
+  }).catch(function(){ gate(); });
+}
+try{ var saved=localStorage.getItem(KEY); if(saved){ token=saved; verifySession(); } else { gate(); } }catch(e){ gate(); }
 try{
   var km=(location.search||"").match(/[?&]k=([^&]+)/);
   if(km){
