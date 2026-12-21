@@ -87,6 +87,10 @@ input,textarea{font-family:inherit}
 .search input{background:none;border:0;outline:none;color:var(--fg);font-size:13px;width:100%}
 .search span{color:var(--dim);font-size:13px}
 #viewToggle{display:none}
+.modebar{display:flex;gap:8px;margin:16px 0 4px}
+.modebtn{flex:1;padding:10px;background:transparent;border:1px solid rgba(40,215,255,.25);color:var(--mut);font-family:var(--mono);font-size:10px;letter-spacing:.16em}
+.modebtn.on{color:#eafaff;border-color:rgba(40,215,255,.8);background:rgba(40,215,255,.12)}
+.hint{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
 #send svg{width:18px;height:18px}
 .staged{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(40,215,255,.35);background:rgba(6,26,38,.97);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--fg)}
 .staged button{margin-left:auto;background:none;border:0;color:var(--mut);font-size:13px}
@@ -329,8 +333,13 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 <label class="mono">USERNAME</label><input id="u" autocapitalize="none" autocorrect="off" spellcheck="false">
 <label class="mono">PASSWORD</label><input id="p" type="password">
       <div id="signupOnly" class="hidden"><label class="mono">INVITE CODE</label><input id="code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX"></div>
+<div class="modebar" role="tablist">
+  <button id="modeLogin" class="modebtn on" role="tab">LOG IN</button>
+  <button id="modeSignup" class="modebtn" role="tab">CREATE ACCOUNT</button>
+</div>
 <button id="go" class="mono">ENTER</button>
-<button id="altMode" class="altbtn mono">CREATE ACCOUNT</button>
+<button id="altMode" class="altbtn mono hidden">BACK TO LOG IN</button>
+<p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
 </div></div></div>
@@ -450,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2500";
+var BUILD="20261221-2515";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -484,8 +493,11 @@ var SIGNUP=false;
 function setMode(su){
   SIGNUP=su;
   var so=$("signupOnly"); if(so) so.classList.toggle("hidden",!su);
-  if($("go")) $("go").textContent=su?"CREATE ACCOUNT":"ENTER";
-  if($("altMode")) $("altMode").textContent=su?"BACK TO SIGN IN":"CREATE ACCOUNT";
+  if($("go")) $("go").textContent=su?"CREATE ACCOUNT":"LOG IN";
+  if($("altMode")) $("altMode").classList.add("hidden");
+  if($("signupHint")) $("signupHint").classList.toggle("hidden",!su);
+  if($("modeLogin")) $("modeLogin").classList.toggle("on",!su);
+  if($("modeSignup")) $("modeSignup").classList.toggle("on",su);
   if($("err")) $("err").textContent="";
 }
 function openPw(){
@@ -494,7 +506,8 @@ function openPw(){
   if($("pwErr")) $("pwErr").textContent="";
 }
 function bindPw(){
-  if($("altMode")) $("altMode").onclick=function(){ setMode(!SIGNUP); };
+  if($("modeLogin")) $("modeLogin").onclick=function(){ setMode(false); };
+  if($("modeSignup")) $("modeSignup").onclick=function(){ setMode(true); };
   if($("pwBtn")) $("pwBtn").onclick=openPw;
   if($("qPass")) $("qPass").onclick=openPw;
   if($("qLogout")) $("qLogout").onclick=doLogout;
@@ -528,7 +541,7 @@ function doLogin(){
         : e2=="taken" ? "THAT USERNAME IS TAKEN"
         : e2=="username" ? "USERNAME: 3-24 CHARS, LETTERS, NUMBERS, . _ -"
         : e2=="weak" ? "PASSWORD MUST BE 10+ CHARACTERS"
-        : "ACCESS DENIED";
+        : "NO ACCOUNT WITH THAT USERNAME AND PASSWORD - CHECK THEM, OR CREATE AN ACCOUNT";
     }
   }).catch(function(){ $("go").disabled=false; $("err").textContent="LINK ERROR"; });
 }
