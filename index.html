@@ -13,7 +13,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 700px at 50% -10%,#08243a 0%,#03080f 60%),#03080f;color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -10%,#08243a 0%,#03080f 60%),#03080f;color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
 body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,170,235,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,235,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
 .mono{font-family:var(--mono);letter-spacing:.1em}
 .hidden{display:none!important}
@@ -275,7 +275,12 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
   .clock b{font-size:14px}
   .clock span{font-size:8px}
   .search,.op{display:none}
-  #logoSlotTop{display:none}
+  #logoSlotTop{display:inline-block;width:22px;height:22px;flex:0 0 22px}
+  #stBtn{display:none}
+  .clock b{font-size:12px}
+  .top{gap:6px;padding:0 8px}
+  .chipst{font-size:7.5px;padding:4px 6px;letter-spacing:.08em}
+  .mark.sm{width:22px;height:22px}
   .pnl:before,.pnl:after{display:none}
   .clock span{display:none}
   #actBtn{display:none}
@@ -407,7 +412,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2300";
+var BUILD="20261221-2302";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
