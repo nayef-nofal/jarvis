@@ -459,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0058";
+var BUILD="20261222-0116";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -488,12 +488,37 @@ var API="https://script.google.com/macros/s/AKfycbz1V-phFifpr9MXF8T7CauH-ATHjcVN
 function api(p){ try{ p=p||{}; p.ts=Date.now(); }catch(e){} return fetch(API,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(function(r){return r.json()}); }
 function el(t,c,x){var d=document.createElement(t); if(c)d.className=c; if(x!=null)d.textContent=x; return d}
 var ME="";
+function addMemberChips(){
+  try{
+    api({action:"users",token:token}).then(function(r){
+      if(!r||!r.ok||!r.users) return;
+      var host=document.getElementById("ag-jarvis"); if(!host||!host.parentNode) return;
+      var parent=host.parentNode;
+      r.users.forEach(function(x){
+        var u=String(x.u||"").toLowerCase();
+        if(!u||u==="nayef") return;
+        var id="ag-m-"+u; if(document.getElementById(id)) return;
+        var d=document.createElement("div");
+        d.className="ag"; d.id=id; d.setAttribute("data-a","member:"+u);
+        d.appendChild(document.createTextNode(u.toUpperCase()));
+        d.onclick=function(){
+          cur="member:"+u;
+          var all=document.querySelectorAll(".ag"); for(var i=0;i<all.length;i++) all[i].classList.remove("on");
+          d.classList.add("on");
+          var box=$("msgs"); if(box) box.innerHTML="";
+          shown=0; sysShown=false; waiting=false; hideLatest(); setSt(); refresh();
+        };
+        parent.appendChild(d);
+      });
+    }).catch(function(){});
+  }catch(e){}
+}
 function applyIdentity(){
   try{
     api({action:"whoami",token:token}).then(function(r){
       if(!r||!r.ok) return;
       ME=String(r.user||"").toLowerCase();
-      if(!ME||ME==="nayef") return;
+      if(!ME||ME==="nayef"){ addMemberChips(); return; }
       var op=document.querySelector(".op span");
       if(op) op.innerHTML="Member<i>"+ME.replace(/[<>&"]/g,"")+"</i>";
       ["jarvis","sanad","bridge"].forEach(function(a){ var e=$("ag-"+a); if(e) e.style.display="none"; });
