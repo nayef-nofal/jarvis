@@ -392,7 +392,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
     
   </div>
-<section class="pnl chat" style="grid-area:chat">
+<section class="pnl chat">
       <h3>CONVERSATIONS<span class="r" id="chatN">—</span></h3>
       <div class="bd">
         <div class="tabs">
@@ -433,7 +433,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2345";
+var BUILD="20261221-2350";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
