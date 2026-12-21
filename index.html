@@ -459,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0010";
+var BUILD="20261222-0020";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -708,7 +708,7 @@ function refresh(){
     api({action:"bridge",token:token}).then(function(r){ if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderBridge(r); }).catch(function(){});
     return;
   }
-  api({action:"history",token:token}).then(function(r){
+  api({action:"history",token:token,thread:cur}).then(function(r){
     if(!r||!r.ok){ gate(); return; }
     render(r.messages||[]);
   }).catch(function(){});
