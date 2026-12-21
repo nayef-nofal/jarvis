@@ -462,7 +462,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0140";
+var BUILD="20261222-0145";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -669,32 +669,38 @@ function attachInto(row,m){
   var holder=row.querySelector(".b")||row;
   for(var i=0;i<list.length;i++) attachOne(holder,list[i]);
 }
+var FILECACHE={};
 function attachOne(holder,f){
   var box=el("div");
   holder.appendChild(box);
+  if(FILECACHE[f.id]){ buildAtt(box,f,FILECACHE[f.id]); return; }
   box.appendChild(el("span","upnote mono","LOADING ATTACHMENT…"));
   api({action:"file",token:token,id:f.id}).then(function(r){
+    if(!r||!r.ok){ box.innerHTML=""; box.appendChild(el("span","upnote mono","ATTACHMENT UNAVAILABLE")); return; }
+    FILECACHE[f.id]=r;
     box.innerHTML="";
-    if(!r||!r.ok){ box.appendChild(el("span","upnote mono","ATTACHMENT UNAVAILABLE")); return; }
-    var mime=r.mime||f.mime||"";
-    if(/^image\//i.test(mime)){
-      var img=new Image(); img.className="att-img"; img.alt=f.name||"image";
-      img.src="data:"+mime+";base64,"+r.data;
-      box.appendChild(img);
-    } else {
-      var a=el("a","att-file mono",(f.name||"file")+" ↓");
-      a.href="#";
-      a.onclick=function(e){
-        e.preventDefault();
-        var byte=atob(r.data), arr=new Uint8Array(byte.length);
-        for(var i=0;i<byte.length;i++) arr[i]=byte.charCodeAt(i);
-        var url=URL.createObjectURL(new Blob([arr],{type:mime||"application/octet-stream"}));
-        var t=document.createElement("a"); t.href=url; t.download=f.name||"file"; t.click();
-        setTimeout(function(){ URL.revokeObjectURL(url); },4000);
-      };
-      box.appendChild(a);
-    }
+    buildAtt(box,f,r);
   }).catch(function(){ box.innerHTML=""; box.appendChild(el("span","upnote mono","ATTACHMENT FAILED")); });
+}
+function buildAtt(box,f,r){
+  var mime=r.mime||f.mime||"";
+  if(/^image\//i.test(mime)){
+    var img=new Image(); img.className="att-img"; img.alt=f.name||"image";
+    img.src="data:"+mime+";base64,"+r.data;
+    box.appendChild(img);
+  } else {
+    var a=el("a","att-file mono",(f.name||"file")+" ↓");
+    a.href="#";
+    a.onclick=function(e){
+      e.preventDefault();
+      var byte=atob(r.data), arr=new Uint8Array(byte.length);
+      for(var i=0;i<byte.length;i++) arr[i]=byte.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([arr],{type:mime||"application/octet-stream"}));
+      var t=document.createElement("a"); t.href=url; t.download=f.name||"file"; t.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    };
+    box.appendChild(a);
+  }
 }
 function render(all){
   var box=$("msgs");
@@ -702,8 +708,12 @@ function render(all){
   paintDots(all||[]);
   paintChip();
   var bc=$("bConvs"); if(bc) bc.textContent=String((all||[]).length);
-  var old=box.querySelector(".empty");
-  if(old) old.parentNode.removeChild(old);
+  var wasEmpty=(shown===0);
+  var added=msgs.length-shown;
+  var atBottom=nearBottom(box);
+  shown=msgs.length;
+  box.innerHTML="";
+  sysShown=false;
   if(!msgs.length){
     var em=el("div","empty");
     em.appendChild(el("div","e1 mono","NO MESSAGES IN THIS THREAD YET"));
@@ -711,11 +721,22 @@ function render(all){
     box.appendChild(em);
   }
   if(!sysShown){ box.appendChild(el("div","sys mono","PRIVATE LINK ESTABLISHED")); sysShown=true; }
-  for(var i=shown;i<msgs.length;i++){ var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var whoLbl=mm.agent; if(cur.indexOf("member:")===0 && String(mm.role)==="user") whoLbl=cur.slice(7); if(cur==="me" && String(mm.role)==="user") whoLbl=""; var rw=bubble(mm.role,mm.text,mm.ts,whoLbl); attachInto(rw,mm); if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp"); box.appendChild(rw); }
-  if(msgs.length!==shown){ var wasEmpty=(shown===0); var added=msgs.length-shown; shown=msgs.length; var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ waiting=false; clearRetries(); if(AUTO) speak(last.text); } if(wasEmpty||nearBottom(box)){ box.scrollTop=box.scrollHeight; requestAnimationFrame(function(){ box.scrollTop=box.scrollHeight; }); setTimeout(function(){ box.scrollTop=box.scrollHeight; },350); hideLatest(); } else { pendingNew+=added; showLatest(); } }
-  if(waiting){ if(!$("flight")) showFlight(cur); else { var bx=$("msgs"); var fl=$("flight"); if(fl&&fl!==bx.lastChild){ bx.appendChild(fl); bx.scrollTop=bx.scrollHeight; } } } else { removeFlight(); }
+  for(var i=0;i<msgs.length;i++){
+    var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var whoLbl=mm.agent;
+    if(cur.indexOf("member:")===0 && String(mm.role)==="user") whoLbl=cur.slice(7);
+    if(cur==="me" && String(mm.role)==="user") whoLbl="";
+    var rw=bubble(mm.role,mm.text,mm.ts,whoLbl);
+    attachInto(rw,mm);
+    if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp");
+    box.appendChild(rw);
+  }
+  if(added>0){ var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ waiting=false; clearRetries(); if(AUTO) speak(last.text); } }
+  if(wasEmpty||atBottom){ box.scrollTop=box.scrollHeight; requestAnimationFrame(function(){ box.scrollTop=box.scrollHeight; }); setTimeout(function(){ box.scrollTop=box.scrollHeight; },350); hideLatest(); }
+  else if(added>0){ pendingNew+=added; showLatest(); }
+  if(waiting){ if(!$("flight")) showFlight(cur); else { var fl=$("flight"); if(fl&&fl!==box.lastChild){ box.appendChild(fl); box.scrollTop=box.scrollHeight; } } } else { removeFlight(); }
   setSt();
 }
+
 function syncChips(){ var ids=["jarvis","sanad","bridge"]; for(var i=0;i<ids.length;i++){ var e2=$("ag-"+ids[i]); if(e2){ if(ids[i]===cur) e2.classList.add("on"); else e2.classList.remove("on"); } } }
 function setAgent(a){
   if(a===cur) return;
@@ -750,15 +771,16 @@ function renderBridge(d){
   }
   box.scrollTop=box.scrollHeight;
 }
+var REFSEQ=0;
 function refresh(){
   if(!token) return;
-  var th=cur;
+  var th=cur, seq=++REFSEQ;
   if(th==="bridge"){
-    api({action:"bridge",token:token}).then(function(r){ if(th!==cur) return; if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderBridge(r); }).catch(function(){});
+    api({action:"bridge",token:token}).then(function(r){ if(th!==cur||seq!==REFSEQ) return; if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderBridge(r); }).catch(function(){});
     return;
   }
   api({action:"history",token:token,thread:th}).then(function(r){
-    if(th!==cur) return;
+    if(th!==cur||seq!==REFSEQ) return;
     if(!r||!r.ok){ if(r&&r.auth===false) gate(); else { render([]); } return; }
     render(r.messages||[]);
   }).catch(function(){});
