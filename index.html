@@ -77,7 +77,7 @@ input,textarea{font-family:inherit}
 
 .grid{flex:1;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:300px minmax(320px,1fr) 340px;grid-template-areas:"ov core feed" "ag ag feed" "mis mis quick" "mon mem tools" "chat chat chat";align-content:start}
 .grid::-webkit-scrollbar{width:0}
-.pnl{border:1px solid var(--line);background:linear-gradient(180deg,rgba(7,20,31,.92),rgba(4,11,18,.94));position:relative;min-width:0;display:flex;flex-direction:column}
+.pnl{border:1px solid var(--line);background:#061420;position:relative;min-width:0;display:flex;flex-direction:column}
 .pnl>h3{margin:0;padding:9px 12px;border-bottom:1px solid rgba(0,170,235,.12);font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--mut);display:flex;align-items:center;gap:8px;font-weight:400}
 .pnl>h3 .r{margin-left:auto;color:var(--dim);font-size:8.5px;letter-spacing:.14em}
 .pnl .bd{padding:10px 12px;min-height:0}
@@ -151,7 +151,7 @@ input,textarea{font-family:inherit}
 #toolsBody .tool span{margin-left:auto;font-family:var(--mono);font-size:8px;color:var(--dim)}
 
 /* chat panel */
-.chat{grid-area:chat;height:420px;position:sticky;bottom:0;z-index:6;box-shadow:0 -18px 40px -20px rgba(0,0,0,.9)}
+.chat{grid-area:chat;height:380px;position:sticky;bottom:0;z-index:6;background:#04101a;box-shadow:0 -22px 44px -18px rgba(0,0,0,.95)}
 .chat .bd{display:flex;flex-direction:column;flex:1;padding:0;min-height:0}
 .tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid rgba(0,170,235,.12)}
 .ag{border:1px solid var(--line);padding:5px 10px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--mut);display:flex;align-items:center;gap:6px}
@@ -352,7 +352,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2236";
+var BUILD="20261221-2238";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
