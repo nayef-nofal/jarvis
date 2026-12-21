@@ -87,6 +87,13 @@ input,textarea{font-family:inherit}
 .search input{background:none;border:0;outline:none;color:var(--fg);font-size:13px;width:100%}
 .search span{color:var(--dim);font-size:13px}
 #viewToggle{display:none}
+#send svg{width:18px;height:18px}
+.staged{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(40,215,255,.35);background:rgba(6,26,38,.97);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--fg)}
+.staged button{margin-left:auto;background:none;border:0;color:var(--mut);font-size:13px}
+.upnote{position:absolute;left:12px;bottom:4px;font-size:10px;letter-spacing:.1em;color:var(--warn)}
+.chat.drop{outline:2px dashed rgba(255,184,107,.7);outline-offset:-8px}
+.att-img{max-width:100%;border:1px solid rgba(40,215,255,.25);margin-top:6px;display:block}
+.att-file{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 9px;border:1px solid rgba(40,215,255,.3);background:rgba(6,26,38,.9);color:var(--fg);font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-decoration:none;cursor:pointer}
 #showChat{display:none}
 body.chat-hidden #showChat{display:inline-flex}
 .hbtn{margin-left:8px;background:none;border:1px solid rgba(40,215,255,.3);color:var(--mut);font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:3px 7px}
@@ -410,9 +417,13 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
         <button id="latest" class="hidden">LATEST</button>
         <footer>
           <textarea id="in" rows="1" dir="auto" placeholder="اكتب رسالتك…"></textarea>
+          <button id="attach" title="attach a file" aria-label="attach a file"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11.5 12.3 19a4.6 4.6 0 0 1-6.5-6.5l7.4-7.4a3 3 0 0 1 4.3 4.3l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.7-6.7"/></svg></button>
           <button id="auto" title="auto-play replies" aria-label="auto-play replies"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></button>
           <button id="mic" title="speak your message" aria-label="speak your message"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
-          <button id="send" class="mono">SEND</button>
+          <button id="send" class="mono" aria-label="send"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12 20 4l-6 8 6 8z"/></svg></button>
+          <input type="file" id="fileIn" accept="image/*,application/pdf,.doc,.docx,.txt,.csv,.zip" hidden>
+          <div id="upNote" class="upnote mono"></div>
+          <div id="staged" class="staged hidden"><span id="stagedName"></span><button id="stagedX" aria-label="remove attachment">✕</button></div>
         </footer>
       </div>
     </section>
@@ -439,7 +450,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2450";
+var BUILD="20261221-2500";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -594,6 +605,36 @@ function showFlight(who){
   waitT0=Date.now();
   waitTick=setInterval(function(){ var e=$("flightclock"); if(!e) return; var n=Math.floor((Date.now()-waitT0)/1000); e.textContent=Math.floor(n/60)+":"+("0"+(n%60)).slice(-2); },1000);
 }
+function attachInto(row,m){
+  if(!m||!m.fid) return;
+  var holder=row.querySelector(".b")||row;
+  var isImg=/^image\//i.test(String(m.fmime||""));
+  var box=el("div");
+  holder.appendChild(box);
+  box.appendChild(el("span","upnote mono","LOADING ATTACHMENT…"));
+  api({action:"file",token:token,id:m.fid}).then(function(r){
+    box.innerHTML="";
+    if(!r||!r.ok){ box.appendChild(el("span","upnote mono","ATTACHMENT UNAVAILABLE")); return; }
+    var mime=r.mime||m.fmime||"";
+    if(/^image\//i.test(mime)){
+      var img=new Image(); img.className="att-img"; img.alt=m.fname||"image";
+      img.src="data:"+mime+";base64,"+r.data;
+      box.appendChild(img);
+    } else {
+      var a=el("a","att-file mono",(m.fname||"file")+" ↓");
+      a.href="#";
+      a.onclick=function(e){
+        e.preventDefault();
+        var byte=atob(r.data), arr=new Uint8Array(byte.length);
+        for(var i=0;i<byte.length;i++) arr[i]=byte.charCodeAt(i);
+        var url=URL.createObjectURL(new Blob([arr],{type:mime||"application/octet-stream"}));
+        var t=document.createElement("a"); t.href=url; t.download=m.fname||"file"; t.click();
+        setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+      };
+      box.appendChild(a);
+    }
+  }).catch(function(){ box.innerHTML=""; box.appendChild(el("span","upnote mono","ATTACHMENT FAILED")); });
+}
 function render(all){
   var box=$("msgs");
   var msgs=(all||[]).filter(function(m){ return String(m.agent||"jarvis").toLowerCase()===cur; });
@@ -609,7 +650,7 @@ function render(all){
     box.appendChild(em);
   }
   if(!sysShown){ box.appendChild(el("div","sys mono","PRIVATE LINK ESTABLISHED")); sysShown=true; }
-  for(var i=shown;i<msgs.length;i++){ var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var rw=bubble(mm.role,mm.text,mm.ts,mm.agent); if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp"); box.appendChild(rw); }
+  for(var i=shown;i<msgs.length;i++){ var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var rw=bubble(mm.role,mm.text,mm.ts,mm.agent); attachInto(rw,mm); if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp"); box.appendChild(rw); }
   if(msgs.length!==shown){ var wasEmpty=(shown===0); var added=msgs.length-shown; shown=msgs.length; var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ waiting=false; clearRetries(); if(AUTO) speak(last.text); } if(wasEmpty||nearBottom(box)){ box.scrollTop=box.scrollHeight; requestAnimationFrame(function(){ box.scrollTop=box.scrollHeight; }); setTimeout(function(){ box.scrollTop=box.scrollHeight; },350); hideLatest(); } else { pendingNew+=added; showLatest(); } }
   if(waiting){ if(!$("flight")) showFlight(cur); else { var bx=$("msgs"); var fl=$("flight"); if(fl&&fl!==bx.lastChild){ bx.appendChild(fl); bx.scrollTop=bx.scrollHeight; } } } else { removeFlight(); }
   setSt();
@@ -661,8 +702,35 @@ function refresh(){
 }
 function startPoll(){ stopPoll(); timer=setInterval(function(){ if(!document.hidden) refresh(); },2000); }
 function stopPoll(){ if(timer){clearInterval(timer); timer=null} }
+var PENDING=null, MAXUP=8*1024*1024;
+function upNote(t){ var n=$("upNote"); if(n) n.textContent=t||""; }
+function stageFile(f){
+  if(!f) return;
+  if(f.size>MAXUP){ upNote("FILE TOO BIG - LIMIT IS 8 MB"); return; }
+  var fr=new FileReader();
+  fr.onload=function(){
+    var d=String(fr.result||""), i=d.indexOf(",");
+    PENDING={name:f.name, mime:f.type||"application/octet-stream", size:f.size, b64:d.slice(i+1)};
+    if($("stagedName")) $("stagedName").textContent=f.name+" · "+(f.size/1024/1024).toFixed(2)+" MB";
+    if($("staged")) $("staged").classList.remove("hidden");
+    upNote("");
+  };
+  fr.readAsDataURL(f);
+}
+function clearStaged(){ PENDING=null; if($("staged")) $("staged").classList.add("hidden"); if($("fileIn")) $("fileIn").value=""; }
+function apiUp(p, onPct){
+  return new Promise(function(res,rej){
+    var x=new XMLHttpRequest();
+    x.open("POST",API,true);
+    x.setRequestHeader("Content-Type","text/plain;charset=utf-8");
+    x.upload.onprogress=function(e){ if(e.lengthComputable&&onPct) onPct(Math.round(e.loaded/e.total*100)); };
+    x.onload=function(){ try{ res(JSON.parse(x.responseText)) }catch(e){ rej(e) } };
+    x.onerror=function(){ rej(new Error("net")) };
+    x.send(JSON.stringify(p));
+  });
+}
 function doSend(){
-  var t=$("in").value.replace(/\s+$/,""); if(!t||busy) return;
+  var t=$("in").value.replace(/\s+$/,""); if((!t&&!PENDING)||busy) return;
   busy=true; $("send").disabled=true;
   if(cur==="bridge"){
     api({action:"bridgePost",token:token,text:t}).then(function(r){
@@ -671,6 +739,23 @@ function doSend(){
       else if(r&&r.auth===false){ gate(); }
       else { $("st").textContent="SEND FAILED"; }
     }).catch(function(){ busy=false; $("send").disabled=false; $("st").textContent="SEND FAILED"; });
+    return;
+  }
+  function finish(fid,fname,fmime){
+    api({action:"send",token:token,text:t,agent:cur,fid:fid||"",fname:fname||"",fmime:fmime||""}).then(function(r){
+      busy=false; $("send").disabled=false;
+      if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; clearStaged(); upNote(""); waiting=true; showFlight(cur); setSt(); scheduleRetries(r.row||0); setTimeout(refresh,600); setTimeout(refresh,2000); }
+      else if(r&&r.auth===false){ gate(); }
+      else { waiting=false; removeFlight(); upNote("SEND FAILED"); }
+    }).catch(function(){ busy=false; $("send").disabled=false; waiting=false; removeFlight(); upNote("SEND FAILED"); });
+  }
+  if(PENDING){
+    upNote("UPLOADING 0%");
+    apiUp({action:"upload",token:token,name:PENDING.name,mime:PENDING.mime,data:PENDING.b64},function(pc){ upNote("UPLOADING "+pc+"%"); })
+      .then(function(r){
+        if(r&&r.ok){ upNote(""); finish(r.id,r.name,r.mime); }
+        else { busy=false; $("send").disabled=false; upNote((r&&r.err==="big")?"FILE TOO BIG - LIMIT IS 8 MB":"UPLOAD FAILED"); }
+      }).catch(function(){ busy=false; $("send").disabled=false; upNote("UPLOAD FAILED"); });
     return;
   }
   api({action:"send",token:token,text:t,agent:cur}).then(function(r){
@@ -886,6 +971,15 @@ function bind(){
   $("plo").onclick=doLogout;
   var stB=$("stBtn"); if(stB) stB.onclick=openPanel;
   $("pclose").onclick=closePanel;
+  if($("attach")) $("attach").onclick=function(){ $("fileIn").click(); };
+  if($("fileIn")) $("fileIn").onchange=function(){ stageFile(this.files&&this.files[0]); };
+  if($("stagedX")) $("stagedX").onclick=clearStaged;
+  var dock=document.querySelector(".chat");
+  if(dock){
+    ["dragenter","dragover"].forEach(function(ev){ dock.addEventListener(ev,function(e){ e.preventDefault(); dock.classList.add("drop"); }); });
+    ["dragleave","dragend"].forEach(function(ev){ dock.addEventListener(ev,function(e){ if(e.target===dock||!dock.contains(e.relatedTarget)) dock.classList.remove("drop"); }); });
+    dock.addEventListener("drop",function(e){ e.preventDefault(); dock.classList.remove("drop"); var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) stageFile(f); });
+  }
   $("in").addEventListener("input",function(){ this.style.height="auto"; this.style.height=Math.min(this.scrollHeight,118)+"px"; });
   $("in").addEventListener("keydown",function(e){ if(e.key=="Enter"&&!e.shiftKey){ e.preventDefault(); doSend(); } });
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&token){ refresh(); if(!$("panel").classList.contains("hidden")) loadStatus(); } });
