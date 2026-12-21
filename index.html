@@ -296,7 +296,8 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
   .mark.sm{width:22px;height:22px}
   #viewToggle{display:inline-flex}
   .grid{grid-area:stage;grid-template-columns:1fr;grid-template-areas:"ov" "core" "ag" "mis" "quick" "feed";padding:10px;gap:10px}
-  .chat{grid-area:stage;height:100%;max-height:100%;border-left:0}
+  .chat,.grid{grid-area:stage}
+  .chat{height:100%;max-height:100%;border-left:0}
   body.view-console .chat{display:none}
   body.view-chat .grid{display:none}
   .agents{grid-template-columns:1fr}
@@ -432,7 +433,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2335";
+var BUILD="20261221-2345";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
