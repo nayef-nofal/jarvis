@@ -459,7 +459,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0052";
+var BUILD="20261222-0055";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -487,7 +487,23 @@ function $(i){return document.getElementById(i)}
 var API="https://script.google.com/macros/s/AKfycbz1V-phFifpr9MXF8T7CauH-ATHjcVNsrg5G1jSeNg-zC9nH9koyAIwo9dDy1s7H2_dpw/exec";
 function api(p){ try{ p=p||{}; p.ts=Date.now(); }catch(e){} return fetch(API,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(function(r){return r.json()}); }
 function el(t,c,x){var d=document.createElement(t); if(c)d.className=c; if(x!=null)d.textContent=x; return d}
-function enter(){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); }
+var ME="";
+function applyIdentity(){
+  try{
+    api({action:"whoami",token:token}).then(function(r){
+      if(!r||!r.ok) return;
+      ME=String(r.user||"").toLowerCase();
+      if(!ME||ME==="nayef") return;
+      var op=document.querySelector(".op span");
+      if(op) op.innerHTML="Member<i>"+ME.replace(/[<>&"]/g,"")+"</i>";
+      ["jarvis","sanad","bridge"].forEach(function(a){ var e=$("ag-"+a); if(e) e.style.display="none"; });
+      cur="me";
+      var box=$("msgs"); if(box) box.innerHTML="";
+      shown=0; sysShown=false; waiting=false; hideLatest(); setSt(); refresh();
+    }).catch(function(){});
+  }catch(e){}
+}
+function enter(){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
 function gate(){ $("app").classList.add("hidden"); $("gate").classList.remove("hidden"); stopPoll(); closePanel(); token=""; try{localStorage.removeItem(KEY)}catch(e){} }
 var SIGNUP=false;
 function setMode(su){
