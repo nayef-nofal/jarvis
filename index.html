@@ -105,6 +105,26 @@ footer{display:flex;align-items:flex-end;gap:var(--s2);padding:var(--s3) var(--s
 #pclose{margin-inline-start:auto}
 #plo:hover{border-color:var(--bad);color:var(--bad)}
 .pbody{flex:1;overflow-y:auto;padding:var(--s4)}
+.sum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:var(--s4)}
+.pill{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#5d7383;border:1px solid var(--line);padding:4px 7px;display:inline-flex;gap:6px;align-items:center}
+.pill b{color:var(--fg);font-weight:500;font-size:11px}
+.pill.on{color:var(--ok);border-color:rgba(61,220,151,.4)}
+.pill.warn{color:var(--warn);border-color:rgba(240,180,41,.4)}
+.sync{margin-left:auto;font-size:10px;letter-spacing:.1em;color:#41525f;text-transform:uppercase}
+.pbody .it{position:relative;padding:11px 0;border-top:1px solid rgba(255,255,255,.045)}
+.pbody .it:first-child{border-top:0}
+.pbody .it .t{padding-right:46px}
+.pbody .it .age{position:absolute;right:0;top:13px;font-size:10px;letter-spacing:.08em;color:#3c4c59;font-family:var(--mono)}
+.pbody .it .d{margin-top:3px;padding-right:46px}
+.pbody .sech .n{margin-left:auto;color:#41525f;font-size:10px}
+.inflight{display:flex;align-items:center;gap:9px;padding:14px 2px 6px;color:#7d93a3;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.inflight .dts{display:flex;gap:4px}
+.inflight .dts i{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.3;animation:pl 1.15s ease-in-out infinite}
+.inflight .dts i:nth-child(2){animation-delay:.16s}
+.inflight .dts i:nth-child(3){animation-delay:.32s}
+@keyframes pl{0%,100%{opacity:.22;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+body.flying main:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.9),transparent);background-size:45% 100%;background-repeat:no-repeat;animation:sweep 1.15s linear infinite;z-index:6;pointer-events:none}
+@keyframes sweep{0%{background-position:-45% 0}100%{background-position:145% 0}}
 .asof{font-size:var(--label);letter-spacing:.12em;text-transform:uppercase;color:#4a5c6b;margin-bottom:var(--s4)}
 .asof b{color:var(--ok);font-weight:400}
 .asof i{color:var(--warn);font-style:normal}
@@ -195,7 +215,7 @@ footer{padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom))}
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
 </div></div></div>
 <div id="app" class="app hidden">
-<header><div class="hx"><b></b></div><div><div class="ttl mono">JARVIS</div><div class="sub2 mono">AI CORE</div></div><div class="bld mono" id="bld">B 21:52</div><div class="st mono" id="st">LINK ACTIVE</div><button id="actBtn" class="mono">ACTIVITY</button><button id="stBtn" class="mono">STATUS</button><button id="loBtn" class="mono">LOGOUT</button><button id="menuBtn" aria-label="menu">&#8943;</button></header><div id="menu" class="hidden"><button id="mAct">Activity</button><button id="mSt">Status</button><button id="mLo" class="danger">Logout</button></div>
+<header><div class="hx"><b></b></div><div><div class="ttl mono">JARVIS</div><div class="sub2 mono">AI CORE</div></div><div class="bld mono" id="bld">B 21:58</div><div class="st mono" id="st">LINK ACTIVE</div><button id="actBtn" class="mono">ACTIVITY</button><button id="stBtn" class="mono">STATUS</button><button id="loBtn" class="mono">LOGOUT</button><button id="menuBtn" aria-label="menu">&#8943;</button></header><div id="menu" class="hidden"><button id="mAct">Activity</button><button id="mSt">Status</button><button id="mLo" class="danger">Logout</button></div>
 <div class="agents" id="agents"><div class="ag on" id="ag-jarvis" data-a="jarvis"><span class="agd" id="dot-jarvis"></span>JARVIS</div><div class="ag" id="ag-sanad" data-a="sanad"><span class="agd" id="dot-sanad"></span>SANAD</div><div class="ag ch" id="ag-bridge" data-a="bridge"><span class="agd online" id="dot-bridge"></span>BRIDGE</div></div>
 <main id="msgs"></main><button id="latest" class="hidden">LATEST</button>
 <footer><textarea id="in" rows="1" dir="auto" placeholder="اكتب رسالتك…"></textarea><button id="auto" title="auto-play replies" aria-label="auto-play replies"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></button><button id="mic" title="speak your message" aria-label="speak your message"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button id="send" class="mono">SEND</button></footer>
@@ -205,7 +225,7 @@ footer{padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom))}
 <div class="pbody" id="pbody"></div>
 </section>
 <script>
-var BUILD="20261221-2152";
+var BUILD="20261221-2158";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -287,7 +307,22 @@ function bubble(role,text,ts,who){
   col.appendChild(m);
   row.appendChild(col); return row;
 }
-function setSt(){ var s=$("st"); if(waiting){s.textContent="AWAITING REPLY"; s.style.color="#46e6ff"} else {s.textContent="LINK ACTIVE"; s.style.color=""} }
+function setSt(){ var s=$("st"); if(waiting){ s.textContent="IN FLIGHT"; s.style.color="#46e6ff"; } else { s.textContent="LINK ACTIVE"; s.style.color="" } }
+var waitT0=0, waitTick=null;
+function removeFlight(){ var f=$("flight"); if(f&&f.parentNode) f.parentNode.removeChild(f); if(waitTick){clearInterval(waitTick);waitTick=null} document.body.classList.remove("flying"); }
+function showFlight(who){
+  removeFlight();
+  var box=$("msgs"); if(!box) return;
+  var f=el("div","inflight grp"); f.id="flight";
+  var d=el("div","dts"); d.appendChild(el("i")); d.appendChild(el("i")); d.appendChild(el("i"));
+  f.appendChild(d);
+  f.appendChild(el("span","","WAITING FOR "+String(who||cur).toUpperCase()));
+  var c=el("span","","0:00"); c.id="flightclock"; f.appendChild(c);
+  box.appendChild(f); box.scrollTop=box.scrollHeight;
+  document.body.classList.add("flying");
+  waitT0=Date.now();
+  waitTick=setInterval(function(){ var e=$("flightclock"); if(!e) return; var n=Math.floor((Date.now()-waitT0)/1000); e.textContent=Math.floor(n/60)+":"+("0"+(n%60)).slice(-2); },1000);
+}
 function render(all){
   var box=$("msgs");
   var msgs=(all||[]).filter(function(m){ return (m.agent||"jarvis")===cur; });
@@ -295,6 +330,7 @@ function render(all){
   if(!sysShown){ box.appendChild(el("div","sys mono","PRIVATE LINK ESTABLISHED")); sysShown=true; }
   for(var i=shown;i<msgs.length;i++){ var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var rw=bubble(mm.role,mm.text,mm.ts,mm.agent); if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp"); box.appendChild(rw); }
   if(msgs.length!==shown){ var wasEmpty=(shown===0); var added=msgs.length-shown; shown=msgs.length; var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ waiting=false; clearRetries(); if(AUTO) speak(last.text); } if(wasEmpty||nearBottom(box)){ box.scrollTop=box.scrollHeight; requestAnimationFrame(function(){ box.scrollTop=box.scrollHeight; }); setTimeout(function(){ box.scrollTop=box.scrollHeight; },350); hideLatest(); } else { pendingNew+=added; showLatest(); } }
+  if(waiting){ if(!$("flight")) showFlight(cur); else { var bx=$("msgs"); var fl=$("flight"); if(fl&&fl!==bx.lastChild){ bx.appendChild(fl); bx.scrollTop=bx.scrollHeight; } } } else { removeFlight(); }
   setSt();
 }
 function syncChips(){ var ids=["jarvis","sanad","bridge"]; for(var i=0;i<ids.length;i++){ var e2=$("ag-"+ids[i]); if(e2){ if(ids[i]===cur) e2.classList.add("on"); else e2.classList.remove("on"); } } }
@@ -357,10 +393,10 @@ function doSend(){
   }
   api({action:"send",token:token,text:t,agent:cur}).then(function(r){
     busy=false; $("send").disabled=false;
-    if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; waiting=true; setSt(); scheduleRetries(r.row||0); setTimeout(refresh,1200); }
+    if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; waiting=true; showFlight(cur); setSt(); scheduleRetries(r.row||0); setTimeout(refresh,600); setTimeout(refresh,2000); }
     else if(r&&r.auth===false){ gate(); }
-    else { $("st").textContent="SEND FAILED"; }
-  }).catch(function(){ busy=false; $("send").disabled=false; $("st").textContent="SEND FAILED"; });
+    else { waiting=false; removeFlight(); $("st").textContent="SEND FAILED"; }
+  }).catch(function(){ busy=false; $("send").disabled=false; waiting=false; removeFlight(); $("st").textContent="SEND FAILED"; });
 }
 function sec(title){ var s=el("div","sec"); s.appendChild(el("div","sech mono",title)); return s }
 function item(cls,chip,txt,detail,owner){
@@ -372,15 +408,43 @@ function item(cls,chip,txt,detail,owner){
   if(owner) it.appendChild(el("div","own mono",owner));
   return it;
 }
+function statusKey(r){ return String(r.kind||"")+"|"+String(r.label||"") }
+function statusAge(r){
+  var now=Date.now(), m={};
+  try{ m=JSON.parse(localStorage.getItem("jarvis_status_seen")||"{}") }catch(e){ m={} }
+  var k=statusKey(r);
+  var txt=String(r.label||"")+"|"+String(r.detail||"")+"|"+String(r.state||"")+"|"+String(r.owner||"");
+  var rec=m[k];
+  if(!rec||rec.t!==txt){ rec={t:txt,at:now}; m[k]=rec; try{ localStorage.setItem("jarvis_status_seen",JSON.stringify(m)) }catch(e){} }
+  return now-rec.at;
+}
+function ageTxt(ms){ if(ms<60000) return "NOW"; var m=Math.round(ms/60000); if(m<60) return m+"M"; var h=Math.round(m/60); return h+"H" }
+function pill(label,n,cls){ var p=el("span","pill"+(cls?" "+cls:""),label); p.appendChild(el("b","",String(n))); return p }
 function renderStatus(d){
   var body=$("pbody"); body.innerHTML="";
   var rows=(d&&d.rows)||[];
-  if(d&&d.updated){
-    var a=el("div","asof mono");
-    var fresh=(d.ageMin==null)||(d.ageMin<720);
-    a.innerHTML="PUBLISHED "+(fresh?"<b>":"<i>")+String(d.updated).replace(/</g,"&lt;")+(fresh?"</b>":"</i>")+(d.ageMin!=null?" &middot; "+(d.ageMin<1?"JUST NOW":d.ageMin+" MIN AGO"):"");
-    body.appendChild(a);
+  var doing=[],open=[],blocked=[],tools=[];
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i], k=String(r.kind||"").toLowerCase(), st=String(r.state||"").toLowerCase();
+    if(k==="tool") tools.push(r);
+    else if(k==="doing"||st==="doing") doing.push(r);
+    else if(k==="blocked"||st==="blocked") blocked.push(r);
+    else open.push(r);
   }
+  var sum=el("div","sum");
+  sum.appendChild(pill("ACTIVE",doing.length,"on"));
+  sum.appendChild(pill("OPEN",open.length,""));
+  sum.appendChild(pill("BLOCKED",blocked.length,"warn"));
+  sum.appendChild(pill("TOOLS",tools.length,""));
+  var sync=el("span","sync","");
+  if(d&&d.updated){
+    var parts=String(d.updated).split(" ");
+    var hhmm=parts.length>1?parts[1]:parts[0];
+    var ag=(d.ageMin==null?null:d.ageMin);
+    sync.textContent="SYNC "+hhmm+(ag!=null?(ag<1?" · NOW":" · "+ag+"M"):"");
+  }
+  sum.appendChild(sync);
+  body.appendChild(sum);
   if(!rows.length){
     var e=el("div","empty");
     e.appendChild(el("div","e1 mono","NO STATUS FEED YET"));
@@ -388,16 +452,24 @@ function renderStatus(d){
     body.appendChild(e);
     return;
   }
-  var doing=[],todo=[],blocked=[],tool=[];
-  for(var i=0;i<rows.length;i++){ var r=rows[i], k=String(r.kind||"").toLowerCase();
-    if(k=="doing") doing.push(r); else if(k=="todo") todo.push(r); else if(k=="blocked") blocked.push(r); else if(k=="tool") tool.push(r); }
-  function push(name,arr,clsFn){ if(!arr.length) return; var s=sec(name);
-    for(var j=0;j<arr.length;j++){ var r=arr[j]; var cls=clsFn(r); s.appendChild(item(cls,String(r.state||"").toUpperCase(),r.label||"",r.detail||"",r.owner?("OWNER: "+String(r.owner).toUpperCase()):"")); }
-    body.appendChild(s); }
-  push("NOW / ACTIVE OPERATION",doing,function(){return "c-doing"});
-  push("TASKS",todo,function(r){var s=String(r.state||"open").toLowerCase(); return "c-"+(s=="doing"?"doing":s=="blocked"?"blocked":s=="done"?"done":"open")});
-  push("BLOCKED / MISSING",blocked,function(){return "c-blocked"});
-  push("TOOLS AND LINKS",tool,function(r){var s=String(r.state||"").toLowerCase(); return (s=="connected"||s=="on"||s=="ok")?"c-on":"c-off"});
+  function put(title,arr,clsFn){
+    if(!arr.length) return;
+    var sc=el("div","sec");
+    var h=el("div","sech mono",title);
+    h.appendChild(el("span","n",String(arr.length)));
+    sc.appendChild(h);
+    for(var j=0;j<arr.length;j++){
+      var row=arr[j];
+      var it=item(clsFn(row),String(row.state||"").toUpperCase(),row.label||"",row.detail||"",row.owner?("OWNER: "+String(row.owner).toUpperCase()):"");
+      it.appendChild(el("span","age mono",ageTxt(statusAge(row))));
+      sc.appendChild(it);
+    }
+    body.appendChild(sc);
+  }
+  put("ACTIVE OPERATION",doing,function(){ return "c-doing" });
+  put("OPEN",open,function(row){ var s2=String(row.state||"open").toLowerCase(); return "c-"+((s2==="doing"||s2==="blocked")?s2:"open") });
+  put("BLOCKED",blocked,function(){ return "c-blocked" });
+  put("TOOLS AND LINKS",tools,function(row){ var s2=String(row.state||"").toLowerCase(); return (s2==="connected"||s2==="on"||s2==="ok")?"c-on":"c-off" });
 }
 function loadStatus(){
   if(!token) return;
