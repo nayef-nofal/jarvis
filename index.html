@@ -234,6 +234,12 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
   .clock b{font-size:14px}
   .clock span{font-size:8px}
   .search,.op{display:none}
+  .clock span{display:none}
+  #actBtn{display:none}
+  .chipst{font-size:8px;padding:5px 7px;white-space:nowrap;letter-spacing:.1em}
+  .clock b{font-size:13px}
+  .top{height:50px;gap:7px}
+  .tbtn{padding:6px 8px;font-size:8.5px}
   .grid{grid-template-columns:1fr;grid-template-areas:"chat" "core" "ag" "ov" "mis" "feed" "mon" "mem" "tools" "quick";padding:10px;gap:10px}
   .chat{height:calc(100vh - 70px);min-height:420px;margin-bottom:76px}
   footer{left:0}
@@ -353,7 +359,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261221-2240";
+var BUILD="20261221-2242";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
