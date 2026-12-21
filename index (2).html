@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#01060d">
-<title>INSTINCT</title><style>
+<title>JARVIS</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--cy:#46e6ff;--cy2:#0b93b3;--txt:#dbeaf7;--mut:#5d7f99;--line:rgba(70,230,255,.28);--ok:#43ffc0}
 html,body{margin:0;height:100%;background:#01060d;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Sans Arabic",sans-serif;-webkit-text-size-adjust:100%}
@@ -39,6 +39,13 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .st{margin-inline-start:auto;font-size:8px;letter-spacing:1.8px;color:var(--cy2);text-align:left}
 #stBtn{background:none;border:1px solid rgba(70,230,255,.3);color:#8fd8e8;padding:6px 8px;font-size:9px;letter-spacing:2px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 11px 6px;display:flex;flex-direction:column;gap:11px;background:radial-gradient(75% 45% at 50% 0%,rgba(70,230,255,.05),transparent 72%)}
+.agents{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(2,9,16,.75);overflow-x:auto}
+.ag{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(70,230,255,.2);font-size:10px;letter-spacing:2px;color:#5d7f99;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);white-space:nowrap;cursor:pointer}
+.ag.on{color:#eafaff;border-color:rgba(70,230,255,.7);background:rgba(70,230,255,.1)}
+.agd{width:6px;height:6px;border-radius:50%;background:#3a4b5c}
+.agd.online{background:#43ffc0;box-shadow:0 0 8px #43ffc0}
+.agd.busy{background:#ffc861;box-shadow:0 0 8px #ffc861;animation:pulse 1.2s ease-in-out infinite}
+.agd.offline{background:#5a3a42}
 .row{display:flex}
 .row.u{justify-content:flex-start}
 .row.a{justify-content:flex-end}
@@ -90,7 +97,7 @@ footer{padding:8px 9px calc(9px + env(safe-area-inset-bottom));border-top:1px so
 </style></head><body>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
-<div class="brand mono">INSTINCT<i>_</i></div>
+<div class="brand mono">JARVIS<i>_</i></div>
 <div class="rule"></div>
 <label class="mono">USERNAME</label><input id="u" autocapitalize="none" autocorrect="off" spellcheck="false">
 <label class="mono">PASSWORD</label><input id="p" type="password">
@@ -99,16 +106,17 @@ footer{padding:8px 9px calc(9px + env(safe-area-inset-bottom));border-top:1px so
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
 </div></div></div>
 <div id="app" class="app hidden">
-<header><div class="hx"><b></b></div><div><div class="ttl mono">INSTINCT</div><div class="sub2 mono">AI CORE</div></div><div class="st mono" id="st">LINK ACTIVE</div><button id="stBtn" class="mono">STATUS</button></header>
+<header><div class="hx"><b></b></div><div><div class="ttl mono">JARVIS</div><div class="sub2 mono">AI CORE</div></div><div class="st mono" id="st">LINK ACTIVE</div><button id="stBtn" class="mono">STATUS</button></header>
+<div class="agents" id="agents"><div class="ag on" id="ag-jarvis" data-a="jarvis"><span class="agd" id="dot-jarvis"></span>JARVIS</div><div class="ag" id="ag-sanad" data-a="sanad"><span class="agd" id="dot-sanad"></span>SANAD</div></div>
 <main id="msgs"></main>
-<footer><textarea id="in" rows="1" placeholder="اكتب رسالتك…"></textarea><button id="auto" title="auto-play replies">🔊</button><button id="mic" title="speak your message">🎤</button><button id="send" class="mono">SEND</button></footer>
+<footer><textarea id="in" rows="1" placeholder="Type a message…"></textarea><button id="auto" title="auto-play replies">🔊</button><button id="mic" title="speak your message">🎤</button><button id="send" class="mono">SEND</button></footer>
 </div>
 <section id="panel" class="panel hidden">
 <div class="phead"><div class="pttl mono">SYSTEM STATUS</div><button id="pclose" class="mono">CLOSE</button></div>
 <div class="pbody" id="pbody"></div>
 </section>
 <script>
-var KEY="instinct_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, AUTO=(function(){ try{ return localStorage.getItem("instinct_auto")=="1"; }catch(e){ return false; } })();
+var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur=(function(){try{return localStorage.getItem("jarvis_agent")||"jarvis"}catch(e){return "jarvis"}})(), AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 function fmt(ts){
   var s=String(ts||"");
   var m=s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
@@ -136,18 +144,41 @@ function bubble(role,text,ts){
   var row=el("div","row "+(role=="user"?"u":"a")), col=el("div","col");
   var b=el("div","b"); b.setAttribute("dir","auto"); b.textContent=text;
   col.appendChild(b);
-  var m=el("div","meta mono",(role=="user"?"YOU ":"INSTINCT ")+fmt(ts));
+  var m=el("div","meta mono",(role=="user"?"YOU ":"JARVIS ")+fmt(ts));
   if(role!="user"){ var sp=el("button","spk","▶"); sp.onclick=function(){ speak(text); }; m.appendChild(sp); }
   col.appendChild(m);
   row.appendChild(col); return row;
 }
 function setSt(){ var s=$("st"); if(waiting){s.textContent="AWAITING REPLY"; s.style.color="#46e6ff"} else {s.textContent="LINK ACTIVE"; s.style.color=""} }
-function render(msgs){
+function render(all){
   var box=$("msgs");
+  var msgs=(all||[]).filter(function(m){ return (m.agent||"jarvis")===cur; });
+  paintDots(all||[]);
   if(!sysShown){ box.appendChild(el("div","sys mono","PRIVATE LINK ESTABLISHED")); sysShown=true; }
   for(var i=shown;i<msgs.length;i++){ box.appendChild(bubble(msgs[i].role,msgs[i].text,msgs[i].ts)); }
   if(msgs.length!==shown){ shown=msgs.length; var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ waiting=false; if(AUTO) speak(last.text); } box.scrollTop=box.scrollHeight; }
   setSt();
+}
+function setAgent(a){
+  if(a===cur) return;
+  cur=a; try{localStorage.setItem("jarvis_agent",a)}catch(e){}
+  var ids=["jarvis","sanad"];
+  for(var i=0;i<ids.length;i++){ var e2=$("ag-"+ids[i]); if(e2){ if(ids[i]===cur) e2.classList.add("on"); else e2.classList.remove("on"); } }
+  var box=$("msgs"); box.innerHTML=""; shown=0; sysShown=false; waiting=false; setSt(); refresh();
+}
+function paintDots(all){
+  var ids=["jarvis","sanad"], now=Date.now();
+  for(var i=0;i<ids.length;i++){
+    var last=null;
+    for(var j=all.length-1;j>=0;j--){ if((all[j].agent||"jarvis")===ids[i]){ last=all[j]; break; } }
+    var d=$("dot-"+ids[i]); if(!d) continue;
+    var st="offline";
+    if(last){
+      var t=new Date(String(last.ts).replace(" ","T")).getTime();
+      if(!isNaN(t) && (now-t) < 1800000){ st = (last.role==="user") ? "busy" : "online"; }
+    }
+    d.className="agd "+st;
+  }
 }
 function refresh(){
   if(!token) return;
@@ -161,7 +192,7 @@ function stopPoll(){ if(timer){clearInterval(timer); timer=null} }
 function doSend(){
   var t=$("in").value.replace(/\s+$/,""); if(!t||busy) return;
   busy=true; $("send").disabled=true;
-  api({action:"send",token:token,text:t}).then(function(r){
+  api({action:"send",token:token,text:t,agent:cur}).then(function(r){
     busy=false; $("send").disabled=false;
     if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; waiting=true; setSt(); setTimeout(refresh,1200); }
     else if(r&&r.auth===false){ gate(); }
@@ -256,7 +287,10 @@ function bind(){
   $("u").onkeydown=function(e){ if(e.key=="Enter") $("p").focus(); };
   $("send").onclick=doSend;
   $("mic").onclick=toggleMic;
-  $("auto").onclick=function(){ AUTO=!AUTO; try{localStorage.setItem("instinct_auto",AUTO?"1":"0")}catch(e){} paintAuto(); if(!AUTO){ try{speechSynthesis.cancel()}catch(e){} } };
+  var _ags=document.querySelectorAll(".ag");
+  for(var i=0;i<_ags.length;i++){ (function(n){ n.onclick=function(){ setAgent(n.getAttribute("data-a")); }; })(_ags[i]); }
+  if(cur!=="jarvis"){ var jv=$("ag-jarvis"); if(jv) jv.classList.remove("on"); var sv=$("ag-"+cur); if(sv) sv.classList.add("on"); }
+  $("auto").onclick=function(){ AUTO=!AUTO; try{localStorage.setItem("jarvis_auto",AUTO?"1":"0")}catch(e){} paintAuto(); if(!AUTO){ try{speechSynthesis.cancel()}catch(e){} } };
   paintAuto();
   $("stBtn").onclick=openPanel;
   $("pclose").onclick=closePanel;
