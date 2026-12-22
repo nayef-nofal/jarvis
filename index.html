@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0556", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0557", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1975,13 +1975,13 @@ function bootStart(){
   var t0=Date.now();
   if(BOOT.rm){
     var r=bootDraw(ctx,window.innerWidth,window.innerHeight,T.dur-0.05);
-    BOOT.beatDone=true;
+    BOOT.beatDone=true; bootMaybeReady();
   } else {
     (function loop(){
       if(BOOT.gone) return;
       var t=(Date.now()-t0)/1000;
       var st=bootDraw(ctx,window.innerWidth,window.innerHeight,t);
-      if(st.done) BOOT.beatDone=true;
+      if(st.done&&!BOOT.beatDone){ BOOT.beatDone=true; bootMaybeReady(); }
       if(t>30) return;
       requestAnimationFrame(loop);
     })();
