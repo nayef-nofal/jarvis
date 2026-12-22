@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0568", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0569", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1272,7 +1272,9 @@ function renderActivity(d){
   }
   var s=sec("LATEST FIRST");
   for(var i=0;i<lines.length&&i<50;i++){
-    var l=lines[i], it=el("div","it line");
+    var l=lines[i];
+    if(/^TESTAGENT$/i.test(String(l.actor||""))) continue;   /* test traffic never reaches the panel */
+    var it=el("div","it line");
     it.appendChild(el("span","tm mono",fmt(l.t)));
     it.appendChild(el("span","who mono",String(l.actor||"")));
     it.appendChild(el("span","say",shortLog(l)));
@@ -2344,7 +2346,7 @@ function agentLight(a,sec){
   if(st==="doing") return {col:"#7CEBFF",a:0.55+0.45*Math.abs(Math.sin(sec*2.1+a.ph)),pulse:1};
   if(st==="open") return {col:"#00D9FF",a:0.55,pulse:0};
   if(a.band==="inner") return {col:"#00D9FF",a:0.34,pulse:0};
-  return {col:"#6C8BA3",a:0.20,pulse:0};
+  return {col:"#8FA9BD",a:0.58,pulse:0};   /* parked: present, never competing */
 }
 function hexA(h,a){
   h=String(h||"#00D9FF").replace("#","");
@@ -2517,11 +2519,11 @@ function orrFrame(now){
       ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:light.col,al:a.band==="inner"?light.a:light.a*0.62,ms:ms,seen:health.seen,band:a.band});
       if(!bh){
         var core=a.band==="inner";
-        ctx.globalAlpha=Math.min(1,light.a*(core?0.34:0.18));
-        ctx.fillStyle=light.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],core?(light.pulse?9:7):5,0,7); ctx.fill();
+        ctx.globalAlpha=Math.min(1,light.a*(core?0.34:0.26));
+        ctx.fillStyle=light.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],core?(light.pulse?9:7):6,0,7); ctx.fill();
         ctx.globalAlpha=1;
-        ctx.fillStyle=hexA(light.col,Math.min(1,light.a+(core?0.25:0.05)));
-        ctx.beginPath(); ctx.arc(bs[0],bs[1],core?3.0:1.7,0,7); ctx.fill();
+        ctx.fillStyle=hexA(light.col,Math.min(1,light.a+(core?0.25:0.20)));
+        ctx.beginPath(); ctx.arc(bs[0],bs[1],core?3.0:2.2,0,7); ctx.fill();
         if(light.pulse){
           ctx.strokeStyle=hexA(light.col,0.35*light.a); ctx.lineWidth=1;
           ctx.beginPath(); ctx.arc(bs[0],bs[1],6+3*Math.sin(sec*2.1+a.ph),0,7); ctx.stroke();
@@ -2556,7 +2558,11 @@ function orrFrame(now){
     var b=ORR.bodies[bi]; if(b.hidden) continue;
     if(b.band==="outer"&&(narrow||b.al<0.30)) continue;    /* the thirteen give way first, always */
     var EM=tiny?98:12;
-    var lx=Math.max(EM,Math.min(ORR.W-EM-58,b.x+12)), ly=b.y-6;
+    var panelL=(function(){ var fd=$("pnl-fd"); if(!fd) return ORR.W; var rr=fd.getBoundingClientRect(), cc=ORR.cv.getBoundingClientRect(); return rr.left-cc.left; })();
+    var tw=ctx.measureText(b.nm).width, right=b.x+12+tw+8;
+    var lx = (right>panelL-6) ? Math.max(EM,b.x-12-tw) : Math.max(EM,b.x+12);
+    lx=Math.min(lx,Math.max(EM,panelL-6-tw));
+    var ly=b.y-6;
     for(var pz=0;pz<placed.length;pz++){
       if(Math.abs(placed[pz].x-lx)<78 && Math.abs(placed[pz].y-ly)<15){ ly=placed[pz].y+15; pz=-1; }
     }
