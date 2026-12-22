@@ -380,6 +380,22 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 .tk .ch:hover{background:rgba(40,215,255,.12)}
 .tk .asg{background:none;border:1px solid rgba(159,179,194,.3);color:var(--mut);font-family:var(--mono);font-size:10px;padding:1px 5px;cursor:pointer;margin-left:4px}
 .tk .asg:hover{color:var(--accent);border-color:rgba(40,215,255,.45)}
+/* ---- orrery scene ---- */
+#orrery{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:crosshair}
+body.scene .grid{position:relative;overflow:hidden;padding:0}
+body.scene .grid > .pnl{position:absolute;right:10px;top:10px;bottom:54px;width:min(430px,44vw);z-index:22;display:none;background:rgba(4,16,26,.96);box-shadow:-24px 0 60px rgba(0,0,0,.55)}
+body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov{display:flex}
+body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
+.orbar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;z-index:24;background:linear-gradient(180deg,rgba(3,10,18,0),rgba(3,10,18,.85) 40%)}
+.orbar button{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mut);border:1px solid rgba(40,215,255,.22);background:rgba(4,16,26,.7);padding:7px 11px;cursor:pointer}
+.orbar button.on,body.scene .orbar button:hover{color:#00d9ff;border-color:rgba(0,217,255,.5)}
+.orbar .sp{flex:1}
+.orsync{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--steel,#6C8BA3)}
+.acardx{position:absolute;z-index:26;width:236px;border:1px solid rgba(40,215,255,.35);background:rgba(4,16,26,.97);padding:10px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mut);display:none}
+.acardx b{display:block;color:#eaf8ff;font-size:12px;letter-spacing:.18em;margin-bottom:4px}
+.acardx .r{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(40,215,255,.10)}
+.acardx .btns{display:flex;gap:6px;margin-top:8px}
+.acardx .btns button{flex:1;border:1px solid rgba(40,215,255,.35);background:none;color:#9fd8ea;padding:5px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;cursor:pointer}
 </style></head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
@@ -432,7 +448,17 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
     <button data-v="console">CONSOLE</button>
   </div>
 
-  <div class="grid">
+  <div class="grid" id="grid">
+    <canvas id="orrery" aria-label="agent orrery"></canvas>
+    <div class="acardx" id="acardx"></div>
+    <div class="orbar" id="orbar">
+      <button data-ov="ov">CORE</button>
+      <button data-ov="ag">AGENTS</button>
+      <button data-ov="tk">TASKS</button>
+      <button data-ov="fd">ACTIVITY</button>
+      <span class="sp"></span>
+      <span class="orsync" id="orSync">&mdash;</span>
+    </div>
     <section class="pnl" style="grid-area:ov"><h3>AI CORE OVERVIEW<span class="r">LIVE</span></h3><div class="bd" id="ovBody"></div></section>
 
     <section class="pnl core" style="grid-area:core">
@@ -516,7 +542,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0440", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0450", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -575,8 +601,8 @@ function applyIdentity(){
     api({action:"whoami",token:token}).then(function(r){
       if(!r||!r.ok) return;
       ME=String(r.user||"").toLowerCase();
-      if(!ME||ME==="nayef"){ addMemberChips(); return; }
-      MEMBER=true; try{ document.body.classList.add("member"); }catch(e){}
+      if(!ME||ME==="nayef"){ addMemberChips(); try{ document.body.classList.add("scene"); }catch(e){} if(ORR.cv) orrResize(); return; }
+      MEMBER=true; try{ document.body.classList.add("member"); document.body.classList.remove("scene"); }catch(e){}
       var mw=$("mwho"); if(mw) mw.textContent=String(ME).toUpperCase();
       var op=document.querySelector(".op span");
       if(op) op.innerHTML="Member<i>"+ME.replace(/[<>&"]/g,"")+"</i>";
@@ -1721,11 +1747,260 @@ function fillTickers(){
   }
 }
 
+/* ================= ORRERY SCENE ================= */
+var ORR={cv:null,ctx:null,W:0,H:0,dpr:1,R:1.05,fov:50,lat:{},start:Date.now(),busyUntil:0,sel:null};
+var ORR_AGENTS=[
+  {id:"jarvis",nm:"JARVIS",n:[0.10,1.00,0.22],ph:0.0,spd:0.11},
+  {id:"sanad", nm:"SANAD", n:[0.35,0.62,-0.70],ph:2.1,spd:0.08},
+  {id:"bridge",nm:"BRIDGE",n:[-0.55,0.44,0.71],ph:4.2,spd:0.06}
+];
+function vnorm(v){var m=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return [v[0]/m,v[1]/m,v[2]/m]}
+function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function planeBasis(n){
+  var nn=vnorm(n);
+  var a=Math.abs(nn[1])>0.9?[1,0,0]:[0,1,0];
+  var u=vnorm(vcross(nn,a));
+  var w=vcross(nn,u);
+  return {n:nn,u:u,w:w};
+}
+function orrSetup(){
+  ORR.cv=$("orrery"); if(!ORR.cv) return;
+  ORR.ctx=ORR.cv.getContext("2d");
+  window.addEventListener("resize",orrResize);
+  ORR.cv.addEventListener("click",orrClick);
+  orrResize();
+}
+function orrResize(){
+  if(!ORR.cv) return;
+  var r=ORR.cv.getBoundingClientRect();
+  ORR.dpr=Math.min(2,window.devicePixelRatio||1);
+  ORR.W=Math.max(1,Math.round(r.width)); ORR.H=Math.max(1,Math.round(r.height));
+  ORR.cv.width=Math.round(ORR.W*ORR.dpr); ORR.cv.height=Math.round(ORR.H*ORR.dpr);
+  ORR.ctx.setTransform(ORR.dpr,0,0,ORR.dpr,0,0);
+}
+function orrCam(sec){
+  var t=sec/24, az=-0.045+0.115*Math.sin(2*Math.PI*t+0.7);
+  var phone=ORR.W<520;
+  var dist=phone?10.35:9.55, fov=phone?56:50;
+  var eye=[dist*Math.sin(az), 2.72+(phone?0.13:0.26)*Math.sin(2*Math.PI*t), dist*Math.cos(az)];
+  var tgt=[0.42*Math.sin(az*0.6),0.10,0];
+  var f=vnorm([tgt[0]-eye[0],tgt[1]-eye[1],tgt[2]-eye[2]]);
+  var rr=vnorm(vcross(f,[0,1,0])), u=vcross(rr,f);
+  return {eye:eye,f:f,r:rr,u:u,fov:fov,phone:phone};
+}
+function orrProj(P,cam){
+  var d=[P[0]-cam.eye[0],P[1]-cam.eye[1],P[2]-cam.eye[2]];
+  var z=vdot(d,cam.f);
+  if(z<=0.12) return null;
+  var x=vdot(d,cam.r), y=vdot(d,cam.u);
+  var fpx=0.5*ORR.H/Math.tan(cam.fov*Math.PI/360);
+  return [ORR.W/2+fpx*x/z, ORR.H/2-fpx*y/z, z];
+}
+function orrHidden(P,cam){
+  var v=[P[0]-cam.eye[0],P[1]-cam.eye[1],P[2]-cam.eye[2]];
+  var vv=vdot(v,v); if(vv<=0) return false;
+  var t=-vdot(cam.eye,v)/vv;
+  if(t<=0||t>=1) return false;
+  var c=[cam.eye[0]+t*v[0],cam.eye[1]+t*v[1],cam.eye[2]+t*v[2]];
+  return vdot(c,c)<ORR.R*ORR.R;
+}
+function latBand(ms){
+  if(ms==null) return {r:4.40,dash:true};
+  if(ms<1000) return {r:2.45};
+  if(ms<=3000) return {r:3.30};
+  return {r:4.10};
+}
+function agentHealth(id){
+  var seen=agentLastSeen(id);
+  if(!seen) return {col:"#6C8BA3",seen:null};
+  var t=tsMs(seen.last), age=Date.now()-t;
+  if(isNaN(t)) return {col:"#6C8BA3",seen:seen};
+  return {col: age<7200000?"#00F5B0":"#FFB547", seen:seen, age:age};
+}
+function orrFrame(){
+  requestAnimationFrame(orrFrame);
+  if(!ORR.ctx) return;
+  var scene=document.body.classList.contains("scene");
+  if(!scene||!ORR.W){ return; }
+  var ctx=ORR.ctx, W=ORR.W, H=ORR.H;
+  var sec=(Date.now()-ORR.start)/1000;
+  var cam=orrCam(sec);
+  ctx.clearRect(0,0,W,H);
+  var cx=orrProj([0,0,0],cam), fpx=0.5*H/Math.tan(cam.fov*Math.PI/360);
+  var Rpx=cx?fpx*ORR.R/cx[2]:0;
+  // halo
+  if(cx){
+    var g=ctx.createRadialGradient(cx[0],cx[1],Rpx*0.2,cx[0],cx[1],Rpx*2.4);
+    g.addColorStop(0,"rgba(0,217,255,.16)"); g.addColorStop(1,"rgba(0,217,255,0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*2.4,0,7); ctx.fill();
+  }
+  // orbits + bodies
+  var busy=Date.now()<ORR.busyUntil;
+  var pulsePeriod=busy?1.4:3.7;
+  ORR.bodies=[];
+  for(var i=0;i<ORR_AGENTS.length;i++){
+    var a=ORR_AGENTS[i], pb=planeBasis(a.n);
+    var ms=ORR.lat[a.id], band=latBand(ms), rad=band.r;
+    var health=agentHealth(a.id);
+    // orbit polyline split by occlusion
+    var N=180, prev=null;
+    ctx.lineWidth=1;
+    for(var k=0;k<=N;k++){
+      var ang=k/N*Math.PI*2;
+      var P=[rad*(Math.cos(ang)*pb.u[0]+Math.sin(ang)*pb.w[0]),
+             rad*(Math.cos(ang)*pb.u[1]+Math.sin(ang)*pb.w[1]),
+             rad*(Math.cos(ang)*pb.u[2]+Math.sin(ang)*pb.w[2])];
+      var s=orrProj(P,cam), h=orrHidden(P,cam);
+      if(prev&&s&&prev.s){
+        ctx.strokeStyle=h?"rgba(0,217,255,.10)":"rgba(0,217,255,.42)";
+        if(band.dash){ ctx.setLineDash([4,6]); ctx.strokeStyle=h?"rgba(108,139,163,.10)":"rgba(108,139,163,.38)"; }
+        else ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(prev.s[0],prev.s[1]); ctx.lineTo(s[0],s[1]); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      prev={s:s,h:h};
+    }
+    // body position
+    var th=sec*a.spd+a.ph;
+    var B=[rad*(Math.cos(th)*pb.u[0]+Math.sin(th)*pb.w[0]),
+           rad*(Math.cos(th)*pb.u[1]+Math.sin(th)*pb.w[1]),
+           rad*(Math.cos(th)*pb.u[2]+Math.sin(th)*pb.w[2])];
+    var bs=orrProj(B,cam), bh=orrHidden(B,cam);
+    // work pulses: core -> body
+    if(cx&&bs){
+      for(var pi=0;pi<2;pi++){
+        var ph=((sec/pulsePeriod)+pi*0.5+i*0.17)%1;
+        var Pp=[B[0]*ph,B[1]*ph,B[2]*ph];
+        var ps=orrProj(Pp,cam), ph2=orrHidden(Pp,cam);
+        if(ps&&!ph2){
+          ctx.fillStyle="rgba(124,235,255,"+(0.9*(1-Math.abs(ph-0.5)*0.6)).toFixed(2)+")";
+          ctx.beginPath(); ctx.arc(ps[0],ps[1],1.9,0,7); ctx.fill();
+        }
+      }
+    }
+    if(bs){
+      ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:health.col,ms:ms,seen:health.seen});
+      if(!bh){
+        var rg=ctx.createRadialGradient(bs[0],bs[1],0,bs[0],bs[1],10);
+        rg.addColorStop(0,health.col); rg.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(bs[0],bs[1],10,0,7); ctx.fill();
+        ctx.fillStyle=health.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],2.6,0,7); ctx.fill();
+      }
+    }
+  }
+  // sphere wireframe
+  if(cx){
+    var lats=[-60,-36,-12,12,36,60], lons=ORR.W<520?4:8;
+    ctx.lineWidth=1; ctx.strokeStyle="rgba(0,217,255,.30)";
+    for(var li=0;li<lats.length;li++){
+      var phi=lats[li]*Math.PI/180, yr=ORR.R*Math.sin(phi), rr2=ORR.R*Math.cos(phi);
+      var started=false; ctx.beginPath();
+      for(var q=0;q<=72;q++){
+        var aa=q/72*Math.PI*2;
+        var P2=[rr2*Math.cos(aa),yr,rr2*Math.sin(aa)];
+        var s2=orrProj(P2,cam), h2=orrHidden(P2,cam);
+        if(!s2||h2){ started=false; continue; }
+        if(!started){ ctx.moveTo(s2[0],s2[1]); started=true; } else ctx.lineTo(s2[0],s2[1]);
+      }
+      ctx.stroke();
+    }
+    var lonrot=sec*0.02*Math.PI*2;
+    for(var lo=0;lo<lons;lo++){
+      var la=lo/lons*Math.PI+lonrot, started2=false; ctx.beginPath();
+      for(var q2=0;q2<=72;q2++){
+        var ph2b=q2/72*Math.PI*2;
+        var P3=[ORR.R*Math.sin(ph2b)*Math.cos(la), ORR.R*Math.cos(ph2b), ORR.R*Math.sin(ph2b)*Math.sin(la)];
+        var s3=orrProj(P3,cam), h3=orrHidden(P3,cam);
+        if(!s3||h3){ started2=false; continue; }
+        if(!started2){ ctx.moveTo(s3[0],s3[1]); started2=true; } else ctx.lineTo(s3[0],s3[1]);
+      }
+      ctx.stroke();
+    }
+    // rim + nucleus
+    ctx.strokeStyle="rgba(124,235,255,.55)"; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx,0,7); ctx.stroke();
+    ctx.fillStyle="rgba(124,235,255,.80)"; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.12,0,7); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.055,0,7); ctx.fill();
+  }
+  // labels
+  ctx.font="10px ui-monospace,Menlo,monospace";
+  ctx.textAlign="left"; ctx.textBaseline="middle";
+  for(var bi=0;bi<ORR.bodies.length;bi++){
+    var b=ORR.bodies[bi]; if(b.hidden) continue;
+    var lx=b.x+12, ly=b.y-6;
+    ctx.fillStyle=b.col; ctx.fillText(b.nm,lx,ly);
+    ctx.fillStyle="rgba(108,139,163,.95)"; ctx.font="9px ui-monospace,Menlo,monospace";
+    ctx.fillText((b.ms==null?"NO LATENCY":b.ms+"MS")+(b.seen?" · "+String(b.seen.last).slice(11,16):""),lx,ly+11);
+    ctx.font="10px ui-monospace,Menlo,monospace";
+  }
+  // readout
+  var state=busy?"PROCESSING":"IDLE";
+  var txt="CORE · "+state+" · "+(lastMs==null?"NO LINK":lastMs+" MS");
+  ctx.textAlign="center"; ctx.fillStyle="rgba(214,240,255,.85)";
+  ctx.font="11px ui-monospace,Menlo,monospace";
+  ctx.fillText(txt,W/2,H-64);
+}
+function orrClick(e){
+  if(!ORR.bodies||!ORR.bodies.length) return;
+  var r=ORR.cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  var best=null,bd=1e9;
+  for(var i=0;i<ORR.bodies.length;i++){
+    var b=ORR.bodies[i]; if(b.hidden) continue;
+    var d=Math.hypot(b.x-mx,b.y-my); if(d<bd){bd=d;best=b}
+  }
+  var card=$("acardx"); if(!card) return;
+  if(!best||bd>26){ card.style.display="none"; ORR.sel=null; return; }
+  ORR.sel=best.id;
+  var seen=best.seen?("LAST "+String(best.seen.last).slice(11,16)):"NO TRAFFIC";
+  var room=best.seen&&best.seen.room?String(best.seen.room).replace("member:","").toUpperCase():"";
+  card.innerHTML="";
+  card.appendChild(el("b","",best.nm));
+  var r1=el("div","r"); r1.appendChild(el("span","","LATENCY")); r1.appendChild(el("span","",best.ms==null?"—":best.ms+"MS")); card.appendChild(r1);
+  var r2=el("div","r"); r2.appendChild(el("span","","LAST")); r2.appendChild(el("span","",seen+(room?" · "+room:""))); card.appendChild(r2);
+  var r3=el("div","r"); r3.appendChild(el("span","","STATE")); r3.appendChild(el("span","",best.col==="#00F5B0"?"ONLINE":best.col==="#FFB547"?"STALE":"NO DATA")); card.appendChild(r3);
+  var btns=el("div","btns");
+  var o=el("button","","OPEN THREAD"); o.onclick=function(){ goView("chat"); goRoom(best.id); card.style.display="none"; };
+  var g2=el("button","","ORDER"); g2.onclick=function(){ goView("chat"); goRoom(best.id); setTimeout(focusComposer,140); card.style.display="none"; };
+  btns.appendChild(o); btns.appendChild(g2); card.appendChild(btns);
+  card.style.display="block";
+  card.style.left=Math.max(8,Math.min(ORR.W-250,best.x+16))+"px";
+  card.style.top=Math.max(8,Math.min(ORR.H-190,best.y-10))+"px";
+}
+function measureLatency(){
+  if(!token) return;
+  ["jarvis","sanad","bridge"].forEach(function(id){
+    var t0=performance.now();
+    api({action:"history",token:token,thread:id}).then(function(r){
+      if(r&&r.ok) ORR.lat[id]=Math.round(performance.now()-t0);
+    }).catch(function(){});
+  });
+  var s=$("orSync"); if(s) s.textContent="SYNCED "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function orrBoot(){
+  orrSetup();
+  requestAnimationFrame(orrFrame);
+  var bar=$("orbar");
+  if(bar){
+    bar.addEventListener("click",function(e){
+      var b=e.target.closest("button"); if(!b) return;
+      var k=b.getAttribute("data-ov");
+      var on=document.body.classList.contains("ov-"+k);
+      ["ov","ag","tk","fd"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
+      if(!on){ document.body.classList.add("ov-"+k); }
+      var bs=bar.querySelectorAll("button");
+      for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",!on&&bs[i]===b);
+    });
+  }
+}
+
 /* boot */
 (function(){
   var bl=$("bld"); if(bl) bl.textContent="BUILD "+BUILD;
   var cv=$("coreVer"); if(cv) cv.textContent="v3.0 · BUILD "+BUILD;
   fillAgents(); fillMemory(); gauges(); fillOverview({});
+  orrBoot();
+  setTimeout(measureLatency,2200); setInterval(measureLatency,60000);
   setTimeout(probe,1200);
   setTimeout(function(){ if(token){ loadStatus(); loadActivity(); loadRooms(); } },1800);
 })();
