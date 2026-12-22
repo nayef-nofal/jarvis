@@ -31,7 +31,7 @@ input,textarea{font-family:inherit}
 .gate .frame:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
 .gate .kicker{font-size:var(--label);color:var(--dim);letter-spacing:.28em}
 .lockup{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
-.lockup .wm{font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:26px;letter-spacing:.10em;color:#eaf8ff;text-shadow:0 0 26px rgba(255,184,107,.35)}
+.lockup .wm{font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.10em;color:#eaf8ff;text-shadow:0 0 26px rgba(255,184,107,.35)}
 .lockup .wm i{color:#ffb86b;font-style:normal;animation:blink 1.5s steps(1) infinite}
 .mark.lg{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 0 14px rgba(255,184,107,.45))}
 .gate .brand i{color:var(--accent);font-style:normal}
@@ -81,7 +81,7 @@ input,textarea{font-family:inherit}
 .chipst{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ok);border:1px solid rgba(61,220,151,.35);padding:6px 10px;background:rgba(61,220,151,.06)}
 .chipst i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pl 1.6s infinite}
 .clock{margin-left:auto;text-align:right;line-height:1.15}
-.clock b{display:block;font-family:var(--mono);font-size:15px;line-height:1.1;letter-spacing:.06em;color:#eaf8ff;white-space:nowrap}
+.clock b{display:block;font-family:var(--mono);font-size:26px;line-height:1.1;letter-spacing:.06em;color:#eaf8ff;white-space:nowrap}
 .clock span{font-size:10px;letter-spacing:.14em;color:var(--dim);white-space:nowrap}
 .search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:7px 10px;min-width:190px;background:rgba(3,10,17,.7)}
 .search input{background:none;border:0;outline:none;color:var(--fg);font-size:13px;width:100%}
@@ -466,7 +466,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0255";
+var BUILD="20261222-0310", SELF_BUILD=BUILD;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1137,7 +1137,11 @@ try{
 function buildSync(){
   try{
     fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
-      if(!v||!v.build||v.build===BUILD) return;
+      if(v&&v.build){ BUILD=v.build;
+        var bl=$("bld"); if(bl) bl.textContent="BUILD "+BUILD;
+        var cv=$("coreVer"); if(cv) cv.textContent="v3.0 · BUILD "+BUILD;
+      }
+      if(!v||!v.build||v.build===SELF_BUILD) return;
       var key="jarvis_sync_"+v.build;
       try{ if(sessionStorage.getItem(key)) return; sessionStorage.setItem(key,"1"); }catch(e){}
       var u;
