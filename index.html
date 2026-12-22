@@ -634,7 +634,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0597", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0598", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2675,7 +2675,7 @@ function orrFrame(now){
   }
   /* the thirteen: two columns in the band above the field, dot bound to its body */
   if(outers.length){
-    var COLW=50.5, ROWH=15, bx0=Math.max(8,(ORR.W-100.9)/2), by0=Math.max(96, Math.round(ORR.H*0.18));
+    var COLW=50.5, ROWH=15, bx0=Math.max(8,(ORR.W-100.9)/2), by0=Math.max(18, Math.round(ORR.H*0.06));
     var rows=Math.ceil(outers.length/2);
     var legendH=rows*ROWH;
     var maxY=Math.min.apply(null, (ORR.bodies.filter(function(x){return x.band==="inner";}).map(function(x){return x.y;})).concat([ORR.H-40]));
@@ -2734,7 +2734,8 @@ function measureLatency(){
       if(r&&r.ok) ORR.lat[id]=Math.round(performance.now()-t0);
     }).catch(function(){});
   });
-  var s=$("orSync"); if(s) s.textContent="SYNCED "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  var s=$("orSync"); if(s){ var nt=new Date();
+    s.textContent=(window.innerWidth<520?"SYNC ":"SYNCED ")+nt.toLocaleTimeString("en-GB",window.innerWidth<520?{hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
 }
 function orrIds(){
   var ps=document.querySelectorAll(".grid > .pnl");
