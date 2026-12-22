@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0567", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0568", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2189,39 +2189,22 @@ function earthRotate(lon,lat,spin){
   return [Math.cos(la)*Math.cos(lo), Math.sin(la), Math.cos(la)*Math.sin(lo)];
 }
 function earthDraw(ctx,cx,cy,Rpx,cam,spin,light){
-  var L=vnorm(light||[-0.58,0.46,0.68]);
-  var lx=cx+L[0]*Rpx*0.72, ly=cy-L[1]*Rpx*0.72;   /* sub-solar point on the disc */
-  var RE=Rpx*1.95;                                 /* the falloff runs well past the limb: no hard edge */
+  /* evenly lit: every continent visible at once. No light direction, no terminator.
+     Depth comes from the limb falloff, the atmosphere rim, and land sitting a step above the ocean. */
   ctx.save();
   ctx.beginPath(); ctx.arc(cx,cy,Rpx,0,7); ctx.clip();
-  /* ocean: one continuous roll-off from the lit side to a night side that keeps a little ambient */
-  var og=ctx.createRadialGradient(lx,ly,Rpx*0.03,lx,ly,RE);
-  og.addColorStop(0.00,"#10465f");
-  og.addColorStop(0.14,"#0b3549");
-  og.addColorStop(0.28,"#072636");
-  og.addColorStop(0.42,"#051b27");
-  og.addColorStop(0.55,"#04141e");
-  og.addColorStop(0.68,"#040f17");
-  og.addColorStop(0.82,"#050d14");
-  og.addColorStop(0.92,"#071019");
-  og.addColorStop(1.00,"#0a151f");
+  var og=ctx.createRadialGradient(cx,cy,Rpx*0.10,cx,cy,Rpx);
+  og.addColorStop(0.00,"#0c3044");
+  og.addColorStop(0.45,"#0a2634");
+  og.addColorStop(0.72,"#071d29");
+  og.addColorStop(0.88,"#051520");
+  og.addColorStop(1.00,"#03101a");
   ctx.fillStyle=og; ctx.fillRect(cx-Rpx,cy-Rpx,Rpx*2,Rpx*2);
-  /* land: same light, one step above the ocean everywhere, never white */
   var ex=cam.eye, ey0=ex[0], ey1=ex[1], ey2=ex[2];
-  var lg=ctx.createRadialGradient(lx,ly,Rpx*0.03,lx,ly,RE);
-  lg.addColorStop(0.00,"rgba(150,242,255,.96)");
-  lg.addColorStop(0.13,"rgba(104,222,246,.90)");
-  lg.addColorStop(0.26,"rgba(62,176,208,.84)");
-  lg.addColorStop(0.40,"rgba(34,120,152,.80)");
-  lg.addColorStop(0.54,"rgba(20,76,102,.78)");
-  lg.addColorStop(0.68,"rgba(13,48,68,.80)");
-  lg.addColorStop(0.82,"rgba(10,34,49,.82)");
-  lg.addColorStop(0.93,"rgba(11,32,46,.84)");
-  lg.addColorStop(1.00,"rgba(13,36,50,.86)");
   for(var r=0;r<EARTH_RINGS.length;r++){
     var ring=EARTH_RINGS[r], n=ring.length/2, pts=[], vis=[];
-    for(var i=0;i<n;i++){
-      var v=earthRotate(ring[i*2],ring[i*2+1],spin);
+    for(var i2=0;i2<n;i2++){
+      var v=earthRotate(ring[i2*2],ring[i2*2+1],spin);
       var px=v[0]*ORR.R, py=v[1]*ORR.R, pz=v[2]*ORR.R;
       var nx=px-ey0, ny=py-ey1, nz=pz-ey2;
       var facing=(v[0]*nx+v[1]*ny+v[2]*nz)<0;
@@ -2237,28 +2220,25 @@ function earthDraw(ctx,cx,cy,Rpx,cam,spin,light){
       } else started=false;
     }
     ctx.closePath();
-    ctx.fillStyle=lg; ctx.fill();
-    ctx.strokeStyle="rgba(180,240,255,.14)"; ctx.lineWidth=0.6; ctx.stroke();
+    ctx.fillStyle="rgba(96,216,242,.92)";
+    ctx.fill();
+    ctx.strokeStyle="rgba(178,246,255,.26)"; ctx.lineWidth=0.7; ctx.stroke();
   }
-  /* the sphere keeps its own body on the night side: a soft edge, not a cut */
-  var vg=ctx.createRadialGradient(cx,cy,Rpx*0.80,cx,cy,Rpx*1.0);
-  vg.addColorStop(0,"rgba(0,3,8,0)"); vg.addColorStop(0.8,"rgba(0,3,8,.10)"); vg.addColorStop(1,"rgba(0,4,10,.34)");
+  /* the limb: a soft roll-off over the outer third, so the disc still reads as a sphere */
+  var vg=ctx.createRadialGradient(cx,cy,Rpx*0.60,cx,cy,Rpx);
+  vg.addColorStop(0,"rgba(0,3,8,0)");
+  vg.addColorStop(0.55,"rgba(0,3,8,.12)");
+  vg.addColorStop(0.82,"rgba(0,3,8,.30)");
+  vg.addColorStop(1,"rgba(0,4,10,.46)");
   ctx.fillStyle=vg; ctx.fillRect(cx-Rpx,cy-Rpx,Rpx*2,Rpx*2);
   ctx.restore();
-  /* atmosphere: a wide glow, brightest at the lit limb, still present on the night limb */
-  var ag=ctx.createRadialGradient(lx,ly,Rpx*0.55,lx,ly,Rpx*1.30);
-  ag.addColorStop(0,"rgba(150,240,255,.26)");
-  ag.addColorStop(0.35,"rgba(110,220,250,.17)");
-  ag.addColorStop(0.62,"rgba(80,190,230,.09)");
-  ag.addColorStop(0.85,"rgba(70,170,215,.05)");
-  ag.addColorStop(1,"rgba(70,170,215,0)");
-  ctx.fillStyle=ag; ctx.beginPath(); ctx.arc(cx,cy,Rpx*1.30,0,7); ctx.fill();
-  var rg=ctx.createRadialGradient(lx,ly,Rpx*0.75,lx,ly,Rpx*1.12);
-  rg.addColorStop(0,"rgba(206,250,255,.85)");
-  rg.addColorStop(0.40,"rgba(130,228,252,.45)");
-  rg.addColorStop(0.70,"rgba(70,170,205,.22)");
-  rg.addColorStop(1,"rgba(40,110,140,.14)");
-  ctx.strokeStyle=rg; ctx.lineWidth=1.2;
+  var ag=ctx.createRadialGradient(cx,cy,Rpx*0.88,cx,cy,Rpx*1.26);
+  ag.addColorStop(0,"rgba(150,240,255,.30)");
+  ag.addColorStop(0.40,"rgba(110,220,250,.16)");
+  ag.addColorStop(0.75,"rgba(80,190,230,.07)");
+  ag.addColorStop(1,"rgba(80,190,230,0)");
+  ctx.fillStyle=ag; ctx.beginPath(); ctx.arc(cx,cy,Rpx*1.26,0,7); ctx.fill();
+  ctx.strokeStyle="rgba(176,244,255,.46)"; ctx.lineWidth=1.1;
   ctx.beginPath(); ctx.arc(cx,cy,Rpx,0,7); ctx.stroke();
 }
 
@@ -2306,7 +2286,7 @@ var GOLD=2.399963229728653;
 var NRINGS=10, RINGS=[];
 /* one orbit per agent, all in one shared plane: concentric rings, distinct radii,
    so no two rings can ever cross. One modest common tilt for depth, nothing per-ring. */
-var SHARED_N=(function(){ var inc=0.30, az=-0.35; return [Math.sin(inc)*Math.cos(az), Math.cos(inc), Math.sin(inc)*Math.sin(az)]; })();
+var SHARED_N=vnorm([0.05,-0.34,-0.94]);   /* near the view axis: one family of concentric rings, slight tilt for depth */
 function buildRings(){
   RINGS=[];
   for(var i=0;i<NRINGS;i++){
