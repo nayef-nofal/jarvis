@@ -484,7 +484,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 body.scene .side > .brand:last-child{padding-bottom:18px}
 body:not(.scene) #orrery{display:none!important}
 @media (max-width:520px){
-  body.scene .grid > .pnl{left:8px!important;right:8px!important;width:auto!important;top:56px!important;bottom:52px!important;max-height:none!important}
+  body.scene .grid > .pnl{left:8px!important;right:8px!important;width:auto!important;top:56px!important;bottom:52px!important;max-height:none!important;background:#040c12!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 1px rgba(0,245,176,.18),0 18px 60px rgba(0,0,0,.75)!important}
   body.scene.wide #pnl-ag,body.scene.wide #pnl-tk,body.scene.wide #pnl-fd{left:8px!important;right:8px!important;width:auto!important}
   body.scene .grid > .pnl h3{flex-wrap:wrap;gap:6px;white-space:normal}
   body.scene .grid > .pnl .bd{overflow-x:hidden}
@@ -494,6 +494,10 @@ body:not(.scene) #orrery{display:none!important}
 /* console view has no conversation column at any width: the drawer takes that space */
 body.view-console .chat{display:none!important}
 body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
+/* boot: the artwork must dissolve into the wash, never sit in a rectangle. Screen blending drops the
+   video's and poster's own black/blue background, the radial mask fades the outer edge. */
+#bootVid,#bootImg{mix-blend-mode:screen!important;-webkit-mix-blend-mode:screen!important}
+#boot{background-color:#00080b!important}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
@@ -642,7 +646,7 @@ body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
 
 <script>
 
-var BUILD="20261222-0613", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0616", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1736,11 +1740,11 @@ function fillTools(d){
 function fillFeed(d){
   var b=$("feedBody"); if(!b) return;
   var lines=(d&&d.lines)||[]; lastAct=d||{}; memFeed=lines.length;
-  var fn=$("bFeed"); if(fn) fn.textContent=lines.length+" ENTRIES";
+  var fn=$("bFeed");
   b.innerHTML="";
   if(!lines.length){ var e=el("div","empty"); e.appendChild(el("div","e1 mono","NO ACTIVITY YET")); b.appendChild(e); return; }
   var q=(($("q")||{}).value||"").toLowerCase(), matched=0;
-  if(fn) fn.textContent=q?"0 MATCH":lines.length+" ENTRIES";
+  if(fn) fn.textContent=q?"0 MATCH":"";
   for(var i=0;i<lines.length&&i<40;i++){
     var l=lines[i], tx=String(l.x||"");
     if(/^TESTAGENT$/i.test(String(l.actor||""))||/TESTAGENT/i.test(tx)) continue;   /* test traffic never reaches the panel */
@@ -1752,6 +1756,7 @@ function fillFeed(d){
     f.appendChild(el("span","say",shortLog(l)));
     b.appendChild(f);
   }
+  if(fn) fn.textContent=q?(matched+" MATCH"):(matched+" ENTRIES");
   if(q && !matched){ var eq=el("div","empty"); eq.appendChild(el("div","e1 mono","NO FEED MATCH \u201c"+q.toUpperCase()+"\u201d")); b.appendChild(eq); }
 }
 
