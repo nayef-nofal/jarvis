@@ -516,7 +516,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0435", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0440", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -824,6 +824,7 @@ function setAgent(a){
   var box=$("msgs"); box.innerHTML=""; shown=0; sysShown=false; waiting=false; hideLatest(); setSt(); refresh();
 }
 function paintDots(all){
+  if(Object.keys(ROOMINFO||{}).length){ paintDotsFromRooms(); return; }
   var ids=["jarvis","sanad"], now=Date.now();
   for(var i=0;i<ids.length;i++){
     var last=null;
