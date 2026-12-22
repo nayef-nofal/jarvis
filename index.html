@@ -484,7 +484,11 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
   v.poster = sm ? "./boot/boot2-390-poster.jpg" : "./boot/boot2-poster.jpg";
   v.src = rm ? "./boot/boot2-reduced-379bf42f.mp4" : (sm ? "./boot/boot2-motion-390-80604a66.mp4" : "./boot/boot2-motion-3ed511a4.mp4");
   v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted","");
+  var BOOT_SCALE=0.90;   /* one number: pull the artwork back without shrinking it */
   v.style.display="block";
+  v.style.left="50%"; v.style.top="50%"; v.style.right="auto"; v.style.bottom="auto";
+  v.style.width=(BOOT_SCALE*100)+"%"; v.style.height=(BOOT_SCALE*100)+"%";
+  v.style.transform="translate(-50%,-50%)";
   try{ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
 })();
 </script>
@@ -632,7 +636,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0575", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0576", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2376,7 +2380,7 @@ function loadRoster(){
 /* state by light: a body with a DOING task is bright and pulsing, idle is dim,
    blocked is amber, parked is faint. */
 function agentTaskState(id){
-  var rows=(window.tasks||[]), best="";
+  var rows=(window.tasks||(typeof lastStatus!=="undefined"&&lastStatus&&lastStatus.rows)||[]), best="";
   for(var i=0;i<rows.length;i++){
     if(String(rows[i].agent||"").toUpperCase()!==id) continue;
     var st=String(rows[i].state||"").toUpperCase();
