@@ -96,7 +96,7 @@ input,textarea{font-family:inherit}
 .staged button{margin-left:auto;background:none;border:0;color:var(--mut);font-size:13px}
 .upnote{position:absolute;left:12px;bottom:4px;font-size:10px;letter-spacing:.1em;color:var(--warn)}
 .stagedchip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;border:1px solid rgba(0,170,235,.35);background:rgba(0,170,235,.08);padding:4px 8px;margin:3px 4px 3px 0;color:var(--fg,#cfe9f7)}
-.stagedchip button{background:none;border:0;color:inherit;cursor:pointer;font-size:11px;padding:0 2px}
+.stagedchip button{background:none;border:0;color:inherit;cursor:pointer;font-size:10px;padding:0 2px}
 #staged{display:flex;flex-wrap:wrap;align-items:center}
 .chat.drop{outline:2px dashed rgba(255,184,107,.7);outline-offset:-8px}
 .att-img{max-width:100%;border:1px solid rgba(40,215,255,.25);margin-top:6px;display:block}
@@ -126,7 +126,7 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .op span{font-size:10px;letter-spacing:.12em;color:var(--mut);line-height:1.2}
 .op span i{display:block;color:var(--dim);font-style:normal;font-size:10px}
 
-.grid{grid-area:grid;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);grid-template-areas:"ov core" "ag ag" "quick quick";align-content:start}
+.grid{grid-area:grid;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);grid-template-areas:"ov core" "ag ag" "tk fd" "quick quick";align-content:start}
 .grid::-webkit-scrollbar{width:0}
 .pnl{border:1px solid rgba(0,170,235,.20);background:linear-gradient(170deg,#08202f 0%,#051420 45%,#040f19 100%);position:relative;min-width:0;display:flex;flex-direction:column;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),inset 0 -30px 60px -40px rgba(0,200,255,.35),0 18px 40px -24px rgba(0,0,0,.9);backdrop-filter:blur(6px);animation:pin .5s ease both;animation-delay:calc(var(--i,0)*40ms)}
 @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -400,6 +400,10 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
     
 
+    <section class="pnl" style="grid-area:tk"><h3>TASKS<span class="r" id="misN">—</span></h3><div class="bd" id="taskBody"></div></section>
+
+    <section class="pnl" style="grid-area:fd"><h3>ACTIVITY<span class="r" id="bFeed">—</span></h3><div class="bd" id="feedBody"></div></section>
+
     <section class="pnl" style="grid-area:quick"><h3>QUICK COMMANDS</h3><div class="quick">
       <button id="qChat"><i>▭</i>Open Chat</button>
       <button id="qStatus"><i>≡</i>System Status</button>
@@ -462,7 +466,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0215";
+var BUILD="20261222-0255";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1175,7 +1179,7 @@ function fillOverview(d){
   var tools=rows.filter(function(r){return String(r.kind||"").toLowerCase()==="tool"});
   var on=tools.filter(function(r){return /connect|on|ok/i.test(String(r.state||""))}).length;
   var items=[["◉","AI Core",agentState("jarvis")]];
-  if(memMsgs>0) items.push(["▤","Memory",memMsgs+" stored"]);
+  if(memMsgs>0) items.push(["▤","Thread rows",memMsgs+" stored"]);
   var oc=onlineCount();
   if(oc>0) items.push(["◍","Agents",oc+" online"]);
   if(on>0) items.push(["⚙","Tools",on+" connected"]);
@@ -1241,6 +1245,7 @@ function fillTools(d){
 function fillFeed(d){
   var b=$("feedBody"); if(!b) return;
   var lines=(d&&d.lines)||[]; lastAct=d||{}; memFeed=lines.length;
+  var fn=$("bFeed"); if(fn) fn.textContent=lines.length+" ENTRIES";
   b.innerHTML="";
   if(!lines.length){ var e=el("div","empty"); e.appendChild(el("div","e1 mono","NO ACTIVITY YET")); b.appendChild(e); return; }
   var q=(($("q")||{}).value||"").toLowerCase();
