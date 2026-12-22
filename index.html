@@ -390,7 +390,10 @@ body.scene.wide #pnl-ag{display:flex;left:10px;right:auto;top:10px;bottom:auto;w
 body.scene.wide #pnl-tk{display:flex;left:10px;right:auto;top:274px;bottom:56px;width:308px}
 body.scene.wide #pnl-fd{display:flex;right:10px;left:auto;top:10px;bottom:56px;width:308px}
 body.scene.wide #pnl-ov{display:none!important}
-body.scene.wide .grid > .pnl{background:rgba(4,16,26,.82);backdrop-filter:blur(6px)}
+body.scene.wide .grid > .pnl{background:rgba(4,16,26,.97);backdrop-filter:blur(8px)}
+.grid > .pnl,.grid > .pnl *{min-width:0}
+.pnl .bd{overflow-x:hidden}
+.pnl .bd *{max-width:100%}
 body.scene.wide .acardx{z-index:30}
 .orbar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;z-index:24;background:linear-gradient(180deg,rgba(3,10,18,0),rgba(3,10,18,.85) 40%)}
 .orbar button{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mut);border:1px solid rgba(40,215,255,.22);background:rgba(4,16,26,.7);padding:7px 11px;cursor:pointer}
@@ -548,7 +551,7 @@ body.scene.wide .acardx{z-index:30}
 
 <script>
 
-var BUILD="20261222-0530", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0535", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1467,9 +1470,11 @@ function fillOverview(d){
 }
 
 /* --- tasks / mission timeline --- */
+function updMs(v){ var s=String(v||""); if(!s) return 0; var t=Date.parse(s.replace(" ","T")); if(!isNaN(t)) return t; t=Date.parse(s); return isNaN(t)?0:t }
+function hhmm(v){ var m=String(v||"").match(/(\d{1,2}:\d{2})/); return m?m[1]:String(v||"") }
 function fillTasks(d){
   var b=$("taskBody"); if(!b) return;
-  var rows=(d&&d.rows)||[];
+  var rows=((d&&d.rows)||[]).slice().sort(function(x,y){ return (updMs(y.updated)-updMs(x.updated))||(Number(y.row)-Number(x.row)) });
   lastStatus=d||{};
   memTasks=rows.length;
   var n=$("bTasks"); if(n) n.textContent=String(rows.filter(function(r){return String(r.kind||"")!=="tool"}).length);
@@ -1484,13 +1489,13 @@ function fillTasks(d){
     var st=String(r.state||k||"open").toLowerCase();
     var row=el("div","tk");
     row.setAttribute("data-row",String(r.row||""));
-    row.appendChild(el("span","tm",r.agent?String(r.agent).toUpperCase():(r.owner?String(r.owner).toUpperCase():"—")));
+    row.appendChild(el("span","tm","#"+String(r.row||"")+(r.agent?" "+String(r.agent).toUpperCase():"")));
     var tx=el("div","tx");
     tx.appendChild(el("b","",String(r.label||"")));
     var sub=[];
     if(r.detail) sub.push(String(r.detail));
     if(r.why) sub.push("WHY: "+String(r.why));
-    if(r.updated) sub.push("MOVED "+String(r.updated).slice(-5));
+    if(r.updated) sub.push("MOVED "+hhmm(r.updated));
     if(sub.length) tx.appendChild(el("span","",sub.join(" \u00b7 ")));
     row.appendChild(tx);
     var chip=el("button","ch c-"+st,String(st).toUpperCase());
