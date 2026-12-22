@@ -482,7 +482,7 @@ body.scene.wide .acardx{z-index:30}
 
     
 
-    <section class="pnl" style="grid-area:tk"><h3>TASKS<span class="r" id="misN">—</span></h3><div class="bd" id="taskBody"></div></section>
+    <section class="pnl" style="grid-area:tk"><h3>TASKS<span class="r" id="misN">—</span><button id="tkNew" class="asg mono" title="register a task before work starts">+ NEW</button></h3><div class="bd" id="taskBody"></div></section>
 
     <section class="pnl" style="grid-area:fd"><h3>ACTIVITY<span class="r" id="bFeed">—</span></h3><div class="bd" id="feedBody"></div></section>
 
@@ -548,7 +548,7 @@ body.scene.wide .acardx{z-index:30}
 
 <script>
 
-var BUILD="20261222-0510", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0520", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -576,6 +576,57 @@ function $(i){return document.getElementById(i)}
 var API="https://script.google.com/macros/s/AKfycbz1V-phFifpr9MXF8T7CauH-ATHjcVNsrg5G1jSeNg-zC9nH9koyAIwo9dDy1s7H2_dpw/exec";
 function api(p){ try{ p=p||{}; p.ts=Date.now(); }catch(e){} return fetch(API,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(function(r){return r.json()}); }
 function el(t,c,x){var d=document.createElement(t); if(c)d.className=c; if(x!=null)d.textContent=x; return d}
+
+/* ---- write contract: every write returns the canonical row, then we read it back ---- */
+var WSEQ=0, LASTWRITE=0, SYNCBAD=0, POLLMS=3000;
+function rowIndex(rows,rn){ for(var i=0;i<rows.length;i++){ if(Number(rows[i].row)===Number(rn)) return i } return -1 }
+function applyRow(row){
+  if(!row) return;
+  var d=(lastStatus&&lastStatus.rows)?lastStatus:{ok:true,rows:[],updated:"",ageMin:null};
+  var rows=d.rows.slice(), i=rowIndex(rows,row.row);
+  if(i>=0) rows[i]=row; else rows.push(row);
+  d.rows=rows; lastStatus=d;
+  fillTasks(d); fillTools(d); fillOverview(d);
+  if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(d);
+}
+function flashRow(rn,msg,color){
+  var e=document.querySelector('.tk[data-row="'+rn+'"]'); if(!e) return;
+  var t=el("span","age mono",msg); t.style.color=color||"#ff526b"; e.appendChild(t);
+}
+function verifyRow(expect){
+  if(!expect||!expect.row) return;
+  setTimeout(function(){
+    api({action:"status",token:token}).then(function(r){
+      if(!r||!r.ok) return;
+      var rows=r.rows||[], i=rowIndex(rows,expect.row); if(i<0) return;
+      var got=rows[i];
+      var same=String(got.state||"").toUpperCase()===String(expect.state||"").toUpperCase() &&
+               String(got.owner||"").toUpperCase()===String(expect.owner||"").toUpperCase() &&
+               String(got.agent||"").toUpperCase()===String(expect.agent||"").toUpperCase();
+      if(!same){ applyRow(got); flashRow(expect.row,"NOT SAVED"); syncFail(); }
+      else { flashRow(expect.row,"SAVED","#00f5b0"); }
+    }).catch(function(){ syncFail(); });
+  },700);
+}
+function pushLog(line){
+  if(!line) return;
+  if(!lastAct||!lastAct.lines) lastAct={lines:[]};
+  lastAct.lines.unshift(line);
+  if(pmode==="act" && $("panel") && !$("panel").classList.contains("hidden")) renderActivity(lastAct);
+}
+function doTaskWrite(patch){
+  var s=++WSEQ; LASTWRITE=Date.now();
+  var p={action:"taskSet",token:token};
+  for(var k in patch){ if(patch.hasOwnProperty(k)) p[k]=patch[k] }
+  return api(p).then(function(res){
+    if(!res||!res.ok){ syncFail(); return null }
+    if(res.row) applyRow(res.row);
+    syncMark();
+    if(res.log) pushLog(res.log);
+    verifyRow(res.row);
+    return res;
+  }).catch(function(){ syncFail(); return null });
+}
 var ME="";
 function addMemberChips(){
   try{
@@ -897,7 +948,16 @@ function refresh(){
     render(r.messages||[]);
   }).catch(function(){});
 }
-function startPoll(){ stopPoll(); var tick=0; timer=setInterval(function(){ if(document.hidden) return; refresh(); if(++tick%10===0) loadRooms(); },2000); }
+function startPoll(){
+  stopPoll();
+  var tick=0;
+  timer=setInterval(function(){
+    if(document.hidden) return;
+    loadState();
+    if(++tick%2===0) refresh();
+  },POLLMS);
+}
+function pollNow(){ if(!token) return; loadState(); refresh(); }
 function stopPoll(){ if(timer){clearInterval(timer); timer=null} }
 var PEND=[], MAXUP=8*1024*1024, MAXTOT=24*1024*1024;
 function upNote(t){ var n=$("upNote"); if(n) n.textContent=t||""; }
@@ -1063,8 +1123,30 @@ function renderStatus(d){
 }
 function loadStatus(){
   if(!token) return;
+  var s=WSEQ;
   api({action:"status",token:token}).then(function(r){
-    syncMark(); if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderStatus(r); }).catch(function(){ renderStatus({rows:[]}); });
+    if(WSEQ>s) return;
+    if(!r||!r.ok){ if(r&&r.auth===false) gate(); syncFail(); return; }
+    syncMark(); paintPanels(r);
+  }).catch(function(){ syncFail(); });
+}
+function paintPanels(d){
+  lastStatus=d||lastStatus||{rows:[]};
+  fillTasks(lastStatus); fillTools(lastStatus); fillOverview(lastStatus);
+  if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(lastStatus);
+}
+/* one poll for the whole console: tasks, activity, rooms */
+function loadState(){
+  if(!token) return;
+  var s=WSEQ;
+  api({action:"state",token:token}).then(function(r){
+    if(WSEQ>s) return;                 /* a newer local write already landed */
+    if(!r||!r.ok){ if(r&&r.auth===false) gate(); syncFail(); return; }
+    syncMark();
+    if(r.rows) paintPanels({ok:true,rows:r.rows,updated:r.updated,ageMin:r.ageMin});
+    if(r.lines){ lastAct={lines:r.lines}; if(pmode==="act" && $("panel") && !$("panel").classList.contains("hidden")) renderActivity(lastAct); }
+    if(r.rooms&&r.rooms.length) applyRooms(r.rooms);
+  }).catch(function(){ syncFail(); });
 }
 var pmode="status";
 var rt1=null, rt2=null, pendRow=0;
@@ -1089,8 +1171,12 @@ function doLogout(){
 function setTitle(t){ var e=$("ptitle"); if(e) e.textContent=t; }
 function loadActivity(){
   if(!token) return;
+  var s=WSEQ;
   api({action:"activity",token:token}).then(function(r){
-    syncMark(); if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderActivity(r); }).catch(function(){ renderActivity({lines:[]}); });
+    if(WSEQ>s) return;
+    if(!r||!r.ok){ if(r&&r.auth===false) gate(); syncFail(); return; }
+    syncMark(); lastAct=r; renderActivity(r);
+  }).catch(function(){ syncFail(); });
 }
 function renderActivity(d){
   var body=$("pbody"); body.innerHTML="";
@@ -1104,7 +1190,7 @@ function renderActivity(d){
   var s=sec("LATEST FIRST");
   for(var i=0;i<lines.length&&i<50;i++){
     var l=lines[i], it=el("div","it"), t=el("div","t");
-    t.appendChild(el("span","chip mono c-on",fmt(l.t)));
+    t.appendChild(el("span","chip mono "+(String(l.ok||"")==="failed"?"c-blocked":"c-on"),fmt(l.t)));
     t.appendChild(document.createTextNode(String(l.x||"")));
     it.appendChild(t); s.appendChild(it);
   }
@@ -1207,7 +1293,10 @@ function bind(){
   }
   $("in").addEventListener("input",function(){ this.style.height="auto"; this.style.height=Math.min(this.scrollHeight,118)+"px"; });
   $("in").addEventListener("keydown",function(e){ if(e.key=="Enter"&&!e.shiftKey){ e.preventDefault(); doSend(); } });
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&token){ refresh(); if(!$("panel").classList.contains("hidden")) loadStatus(); } });
+  document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&token){ pollNow(); if(!$("panel").classList.contains("hidden")) loadStatus(); }
+});
+window.addEventListener("focus",function(){ if(token) pollNow(); });
 }
 bind();
 function verifySession(){
@@ -1287,9 +1376,22 @@ function paintDotsFromRooms(){
     d.className="agd "+st;
   }
 }
+function applyRooms(list){
+  if(!list||!list.length) return;
+  for(var i=0;i<list.length;i++){
+    var x=list[i];
+    ROOMINFO[x.room]={n:x.n,last:x.last,role:x.role,by:x.by};
+    if(ROOMSEEN[x.room]===undefined){ ROOMSEEN[x.room]=x.n; saveSeen(); }
+    if(x.room===cur){ ROOMSEEN[x.room]=x.n; saveSeen(); }
+    markRoom(x.room,x.n,x.role);
+  }
+  paintDotsFromRooms(); fillAgents(); fillRing(); fillTickers(); fillOverview(lastStatus);
+}
 function loadRooms(){
   if(!token||MEMBER) return;
+  var s=WSEQ;
   api({action:"rooms",token:token}).then(function(r){
+    if(WSEQ>s) return;
     if(!r||!r.ok||!r.rooms) return;
     for(var i=0;i<r.rooms.length;i++){
       var x=r.rooms[i];
@@ -1381,10 +1483,15 @@ function fillTasks(d){
     if(k==="tool"||k==="meta") continue;
     var st=String(r.state||k||"open").toLowerCase();
     var row=el("div","tk");
-    row.appendChild(el("span","tm",r.owner?String(r.owner).toUpperCase():"—"));
+    row.setAttribute("data-row",String(r.row||""));
+    row.appendChild(el("span","tm",r.agent?String(r.agent).toUpperCase():(r.owner?String(r.owner).toUpperCase():"—")));
     var tx=el("div","tx");
     tx.appendChild(el("b","",String(r.label||"")));
-    if(r.detail) tx.appendChild(el("span","",String(r.detail)));
+    var sub=[];
+    if(r.detail) sub.push(String(r.detail));
+    if(r.why) sub.push("WHY: "+String(r.why));
+    if(r.updated) sub.push("MOVED "+String(r.updated).slice(-5));
+    if(sub.length) tx.appendChild(el("span","",sub.join(" \u00b7 ")));
     row.appendChild(tx);
     var chip=el("button","ch c-"+st,String(st).toUpperCase());
     chip.title="click to move this task on";
@@ -1392,10 +1499,11 @@ function fillTasks(d){
       e.preventDefault(); e.stopPropagation();
       var order=["OPEN","DOING","BLOCKED"];
       var next=order[(order.indexOf(String(cur).toUpperCase())+1)%order.length];
-      chip.textContent="…";
-      api({action:"taskSet",token:token,row:rr.row,state:next}).then(function(res){
-        if(res&&res.ok){ loadStatus(); } else { chip.textContent=String(cur).toUpperCase(); }
-      }).catch(function(){ chip.textContent=String(cur).toUpperCase(); });
+      var was=String(cur).toUpperCase();
+      chip.textContent=next; chip.className="ch c-"+next.toLowerCase();
+      doTaskWrite({row:rr.row,state:next}).then(function(res){
+        if(!res){ chip.textContent=was; chip.className="ch c-"+was.toLowerCase(); }
+      });
     } })(r,st);
     row.appendChild(chip);
     var asg=el("button","asg mono",String(r.owner||"—").toUpperCase()==="AGENT"?"A":"U");
@@ -1403,7 +1511,10 @@ function fillTasks(d){
     asg.onclick=(function(rr,cur){ return function(e){
       e.preventDefault(); e.stopPropagation();
       var next=String(cur||"").toUpperCase()==="AGENT"?"USER":"AGENT";
-      api({action:"taskSet",token:token,row:rr.row,owner:next}).then(function(res){ if(res&&res.ok) loadStatus(); }).catch(function(){});
+      asg.textContent=next==="AGENT"?"A":"U";
+      doTaskWrite({row:rr.row,owner:next}).then(function(res){
+        if(!res){ asg.textContent=String(cur||"").toUpperCase()==="AGENT"?"A":"U"; }
+      });
     } })(r,r.owner);
     row.appendChild(asg);
     b.appendChild(row); shown++;
@@ -1570,6 +1681,19 @@ function navTo(k){
   var q2=$("qStatus"); if(q2) q2.onclick=openPanel;
   var q3=$("qBridge"); if(q3) q3.onclick=function(){ setAgent("bridge"); navTo("chat"); };
   var q4=$("qRefresh"); if(q4) q4.onclick=function(){ refresh(); loadStatus(); loadActivity(); probe(); };
+  var tn=$("tkNew");
+  if(tn) tn.onclick=function(e){
+    e.preventDefault(); e.stopPropagation();
+    var lb=window.prompt("Register a task (it appears before any work starts):");
+    if(!lb||!String(lb).trim()) return;
+    var ag=window.prompt("Which agent owns it? (JARVIS / SANAD / BRIDGE / MAIN)","JARVIS");
+    var s2=++WSEQ;
+    api({action:"taskCreate",token:token,label:String(lb).trim(),agent:String(ag||"JARVIS").toUpperCase(),owner:"AGENT"}).then(function(res){
+      if(!res||!res.ok){ syncFail(); return; }
+      if(res.row) applyRow(res.row);
+      syncMark(); if(res.log) pushLog(res.log); verifyRow(res.row);
+    }).catch(function(){ syncFail(); });
+  };
   var m2=$("mic2"); if(m2) m2.onclick=function(){ toggleMic(); var v=$("vstate"); if(v) v.textContent=recOn?"LISTENING":"IDLE"; m2.classList.toggle("on",recOn); };
   var q=$("q"); if(q) q.oninput=function(){ fillFeed(lastAct); fillTasks(lastStatus); };
   var vw=$("vwave"); if(vw){ for(var j=0;j<22;j++){ var bar=el("i"); bar.style.animationDelay=(j*0.07).toFixed(2)+"s"; vw.appendChild(bar);} }
@@ -1593,11 +1717,14 @@ function navTo(k){
 
 /* ================= command palette + live sync ================= */
 var SYNCAT=0, PALOPEN=false, PALROWS=[], PALSEL=0;
-function syncMark(){ SYNCAT=Date.now(); }
+function syncMark(){ SYNCAT=Date.now(); SYNCBAD=0; }
+function syncFail(){ SYNCBAD=1; }
 setInterval(function(){
   var t=$("stTxt"); if(!t) return;
   if(!SYNCAT){ t.textContent="CONNECTING"; return; }
   var s=Math.max(0,Math.round((Date.now()-SYNCAT)/1000));
+  if(SYNCBAD){ t.textContent="STALE · LAST GOOD "+(s<1?"NOW":s+"S AGO"); t.style.color="#ff5267"; return; }
+  t.style.color="";
   t.textContent="LIVE · SYNCED "+(s<1?"NOW":s+"S AGO");
 },1000);
 function goRoom(room){
@@ -1824,14 +1951,19 @@ function agentHealth(id){
   if(isNaN(t)) return {col:"#6C8BA3",seen:seen};
   return {col: age<7200000?"#00F5B0":"#FFB547", seen:seen, age:age};
 }
-function orrFrame(){
+var ORR_LAST=0, ORR_RC=0;
+function orrFrame(now){
   requestAnimationFrame(orrFrame);
   if(!ORR.ctx) return;
+  if(document.hidden) return;
   var scene=document.body.classList.contains("scene");
   if(!scene||!ORR.W){ return; }
-  if(ORR.cv){
+  now=now||Date.now();
+  if(now-ORR_LAST<30) return;            /* ~30fps: the scene does not need 60 */
+  ORR_LAST=now;
+  if(ORR.cv&&(++ORR_RC%10===0)){
     var r0=ORR.cv.getBoundingClientRect();
-    if(Math.abs(r0.width-ORR.W)>1||Math.abs(r0.height-ORR.H)>1) orrResize();
+    if(Math.abs(r0.width-ORR.W)>1.5||Math.abs(r0.height-ORR.H)>1.5) orrResize();
   }
   var ctx=ORR.ctx, W=ORR.W, H=ORR.H;
   var sec=(Date.now()-ORR.start)/1000;
