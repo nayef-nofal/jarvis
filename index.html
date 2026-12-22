@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0594", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0595", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2638,33 +2638,49 @@ function orrFrame(now){
   }
   if(ORR.front) ctx.drawImage(ORR.front,0,0,W,H);
   bootHit("scene");
-  // labels
-  ctx.font="10px ui-monospace,Menlo,monospace";
+  // labels: core beside their body with a plate and a leader; the thirteen in a two-column legend
   ctx.textAlign="left"; ctx.textBaseline="middle";
-  var placed=[], narrow=ORR.W<760, tiny=ORR.W<520;
-  ORR.bodies.sort(function(p,q){ return (q.al||0)-(p.al||0); });
-  for(var bi=0;bi<ORR.bodies.length;bi++){
-    var b=ORR.bodies[bi]; if(b.hidden) continue;
-    if(b.band==="outer"&&(narrow||b.al<0.30)) continue;    /* the thirteen give way first, always */
-    var EM=tiny?98:12;
-    var panelL=(function(){ var fd=$("pnl-fd"); if(!fd) return ORR.W; var rr=fd.getBoundingClientRect(), cc=ORR.cv.getBoundingClientRect(); return rr.left-cc.left; })();
-    var tw=ctx.measureText(b.nm).width, right=b.x+12+tw+8;
-    var lx = (right>panelL-6) ? Math.max(EM,b.x-12-tw) : Math.max(EM,b.x+12);
-    lx=Math.min(lx,Math.max(EM,panelL-6-tw));
-    var ly=b.y-6;
-    for(var pz=0;pz<placed.length;pz++){
-      if(Math.abs(placed[pz].x-lx)<78 && Math.abs(placed[pz].y-ly)<15){ ly=placed[pz].y+15; pz=-1; }
+  var plateW=function(t,w){ ctx.fillStyle="rgba(2,10,18,.82)"; ctx.fillRect(t-2,w-6,ctx.measureText(plateW._t||"").width+4,12); };
+  var cores=[], outers=[];
+  for(var bi2=0;bi2<ORR.bodies.length;bi2++){ var bb=ORR.bodies[bi2]; if(bb.hidden) continue; (bb.band==="inner"?cores:outers).push(bb); }
+  /* core: name beside the dot, pushed to avoid collisions, leader when pushed past 6px */
+  cores.sort(function(p,q){ return p.y-q.y; });
+  var used=[];
+  for(var ci=0;ci<cores.length;ci++){
+    var b=cores[ci];
+    ctx.font="9px ui-monospace,Menlo,monospace";
+    var tw=ctx.measureText(b.nm).width;
+    var side=(b.x+12+tw+10>ORR.W-10)?"left":"right";
+    var lx=(side==="right")?b.x+12:b.x-12-tw;
+    var ly=b.y-5, baseY=b.y;
+    for(var pz=0;pz<used.length;pz++){ if(Math.abs(used[pz].x-lx)<tw+6 && Math.abs(used[pz].y-ly)<12){ ly=used[pz].y+12; pz=-1; } }
+    used.push({x:lx,y:ly});
+    var push=Math.abs(ly-baseY);
+    if(push>6){
+      ctx.strokeStyle=hexA(b.col,0.55); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(b.x+(side==="right"?3:-3), b.y); ctx.lineTo(lx+(side==="right"?-3:tw+3), ly+3); ctx.stroke();
     }
-    placed.push({x:lx,y:ly});
-    var core2=b.band==="inner";
-    ctx.font=(core2?"10px":"8px")+" ui-monospace,Menlo,monospace";
-    ctx.fillStyle=hexA(b.col,core2?Math.max(0.85,b.al):0.42);
+    ctx.fillStyle="rgba(2,10,18,.82)"; ctx.fillRect(lx-2,ly-6,tw+4,12);
+    ctx.fillStyle=hexA(b.col,Math.max(0.9,b.al));
     ctx.fillText(b.nm,lx,ly);
-    if(b.ms!=null){
-      ctx.fillStyle="rgba(108,139,163,.95)";
-      ctx.fillText(b.ms+"MS"+(b.seen?" · "+String(b.seen.last).slice(11,16):""),lx,ly+11);
+  }
+  /* the thirteen: two columns in the band above the field, dot bound to its body */
+  if(outers.length){
+    var COLW=50.5, ROWH=15, bx0=Math.max(8,(ORR.W-100.9)/2), by0=Math.max(96, Math.round(ORR.H*0.18));
+    var rows=Math.ceil(outers.length/2);
+    var legendH=rows*ROWH;
+    var maxY=Math.min.apply(null, (ORR.bodies.filter(function(x){return x.band==="inner";}).map(function(x){return x.y;})).concat([ORR.H-40]));
+    by0=Math.max(70, Math.min(by0, maxY-legendH-14));
+    outers.sort(function(p,q){ return p.nm<p.nm?-1:1; });
+    ctx.font="9px ui-monospace,Menlo,monospace";
+    for(var oi=0;oi<outers.length;oi++){
+      var o=outers[oi], col=oi%2, row=Math.floor(oi/2);
+      var lx2=bx0+col*COLW, ly2=by0+row*ROWH;
+      ctx.fillStyle=hexA(o.col,Math.min(1,(o.al||0.5)+0.15));
+      ctx.beginPath(); ctx.arc(lx2+3,ly2,2.2,0,7); ctx.fill();
+      ctx.fillStyle=hexA(o.col,0.78);
+      ctx.fillText(o.nm,lx2+9,ly2);
     }
-    ctx.font="10px ui-monospace,Menlo,monospace";
   }
   ORR.lastMs=((window.performance&&performance.now)?performance.now():Date.now())-FT0;
   ORR.slow=ORR.lastMs>45;
