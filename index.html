@@ -386,10 +386,11 @@ body.scene .grid{position:relative;overflow:hidden;padding:0}
 body.scene .grid > .pnl{position:absolute;right:10px;top:10px;bottom:54px;width:min(430px,44vw);z-index:22;display:none;background:rgba(4,16,26,.96);box-shadow:-24px 0 60px rgba(0,0,0,.55)}
 body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov{display:flex}
 body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
-body.scene.wide #pnl-ag{display:flex;left:10px;right:auto;top:10px;bottom:auto;width:300px;height:210px}
-body.scene.wide #pnl-tk{display:flex;left:10px;right:auto;top:230px;bottom:54px;width:300px}
-body.scene.wide #pnl-fd{display:flex;right:10px;left:auto;top:10px;bottom:54px;width:300px}
-body.scene.wide #pnl-ov{display:flex;left:calc(50% - 150px);right:auto;top:10px;bottom:auto;width:300px;height:172px}
+body.scene.wide #pnl-ag{display:flex;left:10px;right:auto;top:10px;bottom:auto;width:308px;height:252px}
+body.scene.wide #pnl-tk{display:flex;left:10px;right:auto;top:274px;bottom:56px;width:308px}
+body.scene.wide #pnl-fd{display:flex;right:10px;left:auto;top:10px;bottom:56px;width:308px}
+body.scene.wide #pnl-ov{display:none!important}
+body.scene.wide .grid > .pnl{background:rgba(4,16,26,.82);backdrop-filter:blur(6px)}
 body.scene.wide .acardx{z-index:30}
 .orbar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;z-index:24;background:linear-gradient(180deg,rgba(3,10,18,0),rgba(3,10,18,.85) 40%)}
 .orbar button{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mut);border:1px solid rgba(40,215,255,.22);background:rgba(4,16,26,.7);padding:7px 11px;cursor:pointer}
@@ -547,7 +548,7 @@ body.scene.wide .acardx{z-index:30}
 
 <script>
 
-var BUILD="20261222-0505", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0510", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
