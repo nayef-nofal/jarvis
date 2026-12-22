@@ -484,7 +484,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
   v.poster = sm ? "./boot/boot2-390-poster.jpg" : "./boot/boot2-poster.jpg";
   v.src = rm ? "./boot/boot2-reduced-379bf42f.mp4" : (sm ? "./boot/boot2-motion-390-80604a66.mp4" : "./boot/boot2-motion-3ed511a4.mp4");
   v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted","");
-  var BOOT_SCALE=0.90;   /* one number: pull the artwork back without shrinking it */
+  var BOOT_SCALE=0.72;   /* one number: pull the artwork back into the dark field */
   v.style.display="block";
   v.style.left="50%"; v.style.top="50%"; v.style.right="auto"; v.style.bottom="auto";
   v.style.width=(BOOT_SCALE*100)+"%"; v.style.height=(BOOT_SCALE*100)+"%";
@@ -636,7 +636,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0576", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0577", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2017,22 +2017,26 @@ function bootStart(){
   BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   BOOT.need=document.body.classList.contains("scene")?2:1;
   var ctx=cv.getContext("2d");
+  var VW=1600, VH=900, BOOTSC=0.72;   /* design box; the same pull-back as the video */
   function size(){
     var dpr=Math.min(2,window.devicePixelRatio||1);
-    cv.width=Math.round(window.innerWidth*dpr); cv.height=Math.round(window.innerHeight*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var w=window.innerWidth, h=window.innerHeight;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    var sc=Math.min(w/VW,h/VH)*BOOTSC;
+    var ox=(w-VW*sc)/2, oy=(h-VH*sc)/2;
+    ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   }
   size(); window.addEventListener("resize",size);
   var T=(window.innerWidth<520)?BOOTT.mobile:BOOTT.desktop;
   var t0=Date.now();
   if(BOOT.rm){
-    var r=bootDraw(ctx,window.innerWidth,window.innerHeight,T.dur-0.05);
+    var r=bootDraw(ctx,VW,VH,T.dur-0.05);
     BOOT.beatDone=true; bootMaybeReady();
   } else {
     (function loop(){
       if(BOOT.gone) return;
       var t=(Date.now()-t0)/1000;
-      var st=bootDraw(ctx,window.innerWidth,window.innerHeight,t);
+      var st=bootDraw(ctx,VW,VH,t);
       if(st.done&&!BOOT.beatDone){ BOOT.beatDone=true; bootMaybeReady(); }
       if(t>30) return;
       requestAnimationFrame(loop);
