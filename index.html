@@ -298,8 +298,18 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+/* member view: no operator chrome */
+.mbrand{display:none}
+body.member #pwBtn{display:none!important}
+body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{display:none}
 /* phone */
 @media (max-width:900px){
+  .mbrand{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto}
+  .mbrand b{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.1em;color:#eaf8ff;white-space:nowrap}
+  .mbrand b i{color:#ffb86b;font-style:normal}
+  .mbrand span{font-size:10px;letter-spacing:.14em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewToggle,.top > .hmark{display:none!important}
+
   body{overflow:hidden;height:100vh}
   .app{grid-template-columns:1fr;position:fixed;inset:0;height:auto}
   .side{position:fixed;top:0;left:0;bottom:0;width:250px;z-index:35;transform:translateX(-100%);transition:transform .18s ease}
@@ -316,7 +326,8 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
   .top{overflow:hidden}
   body{overflow-x:hidden}
   .mark.sm{width:22px;height:22px}
-  .grid{grid-area:stage;grid-template-columns:1fr;grid-template-areas:"ov" "core" "ag" "mis" "quick" "feed";padding:10px;gap:10px}
+  .grid{grid-area:stage;grid-template-columns:minmax(0,1fr);grid-template-areas:"ov" "ag" "tk" "fd" "quick";padding:10px;gap:10px;overflow-x:hidden}
+  .grid > .pnl{grid-column:1 / -1;min-width:0;width:100%}
   .chat,.grid{grid-area:stage}
   .chat{height:100%;max-height:100%;border-left:0}
   body.view-console .chat{display:none}
@@ -362,7 +373,8 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 <div class="main">
   <header class="top">
     <button id="viewToggle" class="tbtn" aria-label="switch view">CONSOLE</button>
-    <svg class="mark sm" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg>
+    <div class="mbrand"><svg class="mark sm" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg><b>JARVIS<i>_</i></b><span id="mwho"></span></div>
+    <svg class="mark sm hmark" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg>
     <div class="chipst" id="st"><i></i>SYSTEM STATUS · OPTIMAL</div>
     <div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div>
     <div class="search"><span>⌕</span><input id="q" placeholder="Search feed and tasks" autocomplete="off"></div>
@@ -466,7 +478,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0320", SELF_BUILD=BUILD;
+var BUILD="20261222-0330", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -526,8 +538,17 @@ function applyIdentity(){
       if(!r||!r.ok) return;
       ME=String(r.user||"").toLowerCase();
       if(!ME||ME==="nayef"){ addMemberChips(); return; }
+      MEMBER=true; try{ document.body.classList.add("member"); }catch(e){}
+      var mw=$("mwho"); if(mw) mw.textContent=String(ME).toUpperCase();
       var op=document.querySelector(".op span");
       if(op) op.innerHTML="Member<i>"+ME.replace(/[<>&"]/g,"")+"</i>";
+      try{
+        var pn=document.querySelectorAll(".pnl");
+        for(var pi=0;pi<pn.length;pi++){
+          var ar=(pn[pi].style.gridArea||"");
+          if(ar==="ag"||ar==="tk"||ar==="fd"||ar==="quick") pn[pi].style.display="none";
+        }
+      }catch(e){}
       ["jarvis","sanad","bridge"].forEach(function(a){ var e=$("ag-"+a); if(e) e.style.display="none"; });
       cur="me";
       var box=$("msgs"); if(box) box.innerHTML="";
@@ -1183,6 +1204,20 @@ function fillOverview(d){
   var tools=rows.filter(function(r){return String(r.kind||"").toLowerCase()==="tool"});
   var on=tools.filter(function(r){return /connect|on|ok/i.test(String(r.state||""))}).length;
   var items=[["◉","AI Core",agentState("jarvis")]];
+  if(MEMBER){
+    items=[["◉","Your agent",agentState("jarvis")]];
+    if(memMsgs>0) items.push(["▤","Your room",memMsgs+" messages"]);
+    if(lastMs!=null) items.push(["⌁","Link",lastMs+"ms"]);
+    b.innerHTML="";
+    for(var mi=0;mi<items.length;mi++){
+      var mr=el("div","orow");
+      mr.appendChild(el("span","ic",items[mi][0]));
+      mr.appendChild(el("span","nm",items[mi][1]));
+      mr.appendChild(el("span","stt",String(items[mi][2]).toUpperCase()));
+      b.appendChild(mr);
+    }
+    return;
+  }
   if(memMsgs>0) items.push(["▤","Thread rows",memMsgs+" stored"]);
   var oc=onlineCount();
   if(oc>0) items.push(["◍","Agents",oc+" online"]);
