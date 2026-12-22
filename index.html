@@ -480,7 +480,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0355", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0400", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1187,9 +1187,9 @@ function chipFor(room){
   for(var i=0;i<all.length;i++){ if(all[i].getAttribute("data-a")===room) return all[i] }
   return null;
 }
-function markRoom(room,n){
+function markRoom(room,n,role){
   var c=chipFor(room); if(!c) return;
-  var dot=c.querySelector(".unread"), want=(room!==cur)&&(Number(n||0)>Number(ROOMSEEN[room]||0));
+  var dot=c.querySelector(".unread"), want=(room!==cur)&&((Number(n||0)>Number(ROOMSEEN[room]||0))||String(role||"")==="user");
   if(want){ if(!dot){ dot=el("span","unread"); dot.title="new messages"; c.appendChild(dot) } }
   else if(dot){ dot.parentNode.removeChild(dot) }
 }
@@ -1197,11 +1197,11 @@ function loadRooms(){
   if(!token||MEMBER) return;
   api({action:"rooms",token:token}).then(function(r){
     if(!r||!r.ok||!r.rooms) return;
-    if(!Object.keys(ROOMSEEN).length){ for(var z=0;z<r.rooms.length;z++) ROOMSEEN[r.rooms[z].room]=r.rooms[z].n; saveSeen(); }
     for(var i=0;i<r.rooms.length;i++){
       var x=r.rooms[i];
+      if(ROOMSEEN[x.room]===undefined){ ROOMSEEN[x.room]=x.n; saveSeen(); }
       if(x.room===cur){ ROOMSEEN[x.room]=x.n; saveSeen(); }
-      markRoom(x.room,x.n);
+      markRoom(x.room,x.n,x.role);
     }
   }).catch(function(){});
 }
