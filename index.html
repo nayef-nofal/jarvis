@@ -491,6 +491,9 @@ body:not(.scene) #orrery{display:none!important}
 }
 #taskBody .tk .tx b{white-space:normal;word-break:break-word}
 #taskBody .tk .tx span{white-space:normal}
+/* console view has no conversation column at any width: the drawer takes that space */
+body.view-console .chat{display:none!important}
+body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
@@ -639,7 +642,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0611", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0612", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
