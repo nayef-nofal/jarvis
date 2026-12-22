@@ -339,6 +339,22 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
   .quick{grid-template-columns:1fr}
   .pnl:before,.pnl:after{display:none}
 }
+/* command palette */
+.pal{position:fixed;inset:0;z-index:80;background:rgba(2,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding-top:12vh;backdrop-filter:blur(3px)}
+.pal.hidden{display:none}
+.palbox{width:min(620px,92vw);border:1px solid rgba(40,215,255,.35);background:rgba(4,14,22,.98);box-shadow:0 24px 80px rgba(0,0,0,.6);border-radius:4px;overflow:hidden}
+.palbox input{width:100%;padding:14px 16px;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--fg);font-family:var(--mono);font-size:14px;outline:none}
+.pallist{max-height:46vh;overflow:auto}
+.palrow{padding:10px 16px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--mut);cursor:pointer;border-left:2px solid transparent}
+.palrow b{color:var(--fg);font-weight:400}
+.palrow .k{margin-left:auto;font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.palrow.on{background:rgba(40,215,255,.09);border-left-color:var(--accent);color:var(--fg)}
+.palhint{padding:8px 16px;font-size:10px;letter-spacing:.16em;color:var(--dim);border-top:1px solid var(--line)}
+#palBtn{display:none}
+@media (min-width:901px){#palBtn{display:inline-flex}}
+.acard .acts{display:flex;gap:6px;margin-top:8px}
+.acard .acts button{flex:1;border:1px solid var(--line);padding:5px 6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mut)}
+.acard .acts button:hover{color:var(--accent);border-color:rgba(40,215,255,.45)}
 </style></head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
@@ -377,7 +393,8 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
     <button id="viewToggle" class="tbtn" aria-label="switch view">CONSOLE</button>
     <div class="mbrand"><svg class="mark sm" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg><b>JARVIS<i>_</i></b><span id="mwho"></span></div>
     <svg class="mark sm hmark" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg>
-    <div class="chipst" id="st"><i></i>SYSTEM STATUS · OPTIMAL</div>
+    <div class="chipst" id="st"><i></i><span id="stTxt">SYSTEM STATUS · OPTIMAL</span></div>
+    <button id="palBtn" class="tbtn" aria-label="open command palette">&#8984;K</button>
     <div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div>
     <div class="search"><span>⌕</span><input id="q" placeholder="Search feed and tasks" autocomplete="off"></div>
     <button id="showChat" class="tbtn" aria-label="show the conversation">SHOW CHAT</button>
@@ -480,7 +497,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0405", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0410", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -824,6 +841,7 @@ function refresh(){
   api({action:"history",token:token,thread:th}).then(function(r){
     if(th!==cur||seq!==REFSEQ) return;
     if(!r||!r.ok){ if(r&&r.auth===false) gate(); else { render([]); } return; }
+    syncMark();
     render(r.messages||[]);
   }).catch(function(){});
 }
@@ -993,7 +1011,8 @@ function renderStatus(d){
 }
 function loadStatus(){
   if(!token) return;
-  api({action:"status",token:token}).then(function(r){ if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderStatus(r); }).catch(function(){ renderStatus({rows:[]}); });
+  api({action:"status",token:token}).then(function(r){
+    syncMark(); if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderStatus(r); }).catch(function(){ renderStatus({rows:[]}); });
 }
 var pmode="status";
 var rt1=null, rt2=null, pendRow=0;
@@ -1018,7 +1037,8 @@ function doLogout(){
 function setTitle(t){ var e=$("ptitle"); if(e) e.textContent=t; }
 function loadActivity(){
   if(!token) return;
-  api({action:"activity",token:token}).then(function(r){ if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderActivity(r); }).catch(function(){ renderActivity({lines:[]}); });
+  api({action:"activity",token:token}).then(function(r){
+    syncMark(); if(!r||!r.ok){ if(r&&r.auth===false) gate(); return; } renderActivity(r); }).catch(function(){ renderActivity({lines:[]}); });
 }
 function renderActivity(d){
   var body=$("pbody"); body.innerHTML="";
@@ -1193,16 +1213,29 @@ function markRoom(room,n,role){
   if(want){ if(!dot){ dot=el("span","unread"); dot.title="new messages"; c.appendChild(dot) } }
   else if(dot){ dot.parentNode.removeChild(dot) }
 }
+var ROOMINFO={};
+function paintDotsFromRooms(){
+  var ids=["jarvis","sanad","bridge"], now=Date.now();
+  for(var i=0;i<ids.length;i++){
+    var r=ROOMINFO[ids[i]], d=$("dot-"+ids[i]);
+    if(!d) continue;
+    var st="offline";
+    if(r&&r.last){ var t=tsMs(r.last); if(!isNaN(t)&&(now-t)<7200000) st=(String(r.role||"")==="user")?"busy":"online"; }
+    d.className="agd "+st;
+  }
+}
 function loadRooms(){
   if(!token||MEMBER) return;
   api({action:"rooms",token:token}).then(function(r){
     if(!r||!r.ok||!r.rooms) return;
     for(var i=0;i<r.rooms.length;i++){
       var x=r.rooms[i];
+      ROOMINFO[x.room]={n:x.n,last:x.last,role:x.role,by:x.by};
       if(ROOMSEEN[x.room]===undefined){ ROOMSEEN[x.room]=x.n; saveSeen(); }
       if(x.room===cur){ ROOMSEEN[x.room]=x.n; saveSeen(); }
       markRoom(x.room,x.n,x.role);
     }
+    paintDotsFromRooms(); fillAgents(); syncMark();
   }).catch(function(){});
 }
 function pad2(n){ return ("0"+n).slice(-2) }
@@ -1360,15 +1393,21 @@ function fillAgents(){
   box.innerHTML="";
   for(var i=0;i<ids.length;i++){
     var id=ids[i][0];
-    var state=agentState(id);
+    var ri=ROOMINFO[id]||{};
+    var state="offline", now=Date.now();
+    if(ri.last){ var tt=tsMs(ri.last); if(!isNaN(tt)&&(now-tt)<7200000) state=(String(ri.role||"")==="user")?"busy":"online"; }
     var c=el("div","acard");
     var nm=el("div","nm");
-    var d=el("span","dot"+(state?" "+state:""));
+    var d=el("span","dot "+state);
     nm.appendChild(d); nm.appendChild(el("span","",ids[i][1]));
     c.appendChild(nm);
-    c.appendChild(el("div","st",(state||"offline").toUpperCase()+" · "+ids[i][2]));
-    var ls=lastSeen[id];
-    c.appendChild(el("div","st",ls?("LAST "+fmt(ls)):"AWAITING FIRST MESSAGE"));
+    c.appendChild(el("div","st",state.toUpperCase()+" · "+ids[i][2]));
+    c.appendChild(el("div","st",ri.last?("LAST "+String(ri.last).slice(11,16)+(ri.role==="user"?" · YOUR MOVE":"")):"NO TRAFFIC YET"));
+    var acts=el("div","acts");
+    var bo=el("button","","OPEN THREAD"); bo.onclick=function(){ goView("chat"); goRoom(id); };
+    var bm=el("button","","ORDER"); bm.onclick=function(){ goView("chat"); goRoom(id); setTimeout(focusComposer,140); };
+    acts.appendChild(bo); acts.appendChild(bm);
+    c.appendChild(acts);
     box.appendChild(c);
   }
   var n=$("agN"); if(n) n.textContent="3 AGENTS";
@@ -1464,6 +1503,96 @@ function navTo(k){
   }
 })();
 
+/* ================= command palette + live sync ================= */
+var SYNCAT=0, PALOPEN=false, PALROWS=[], PALSEL=0;
+function syncMark(){ SYNCAT=Date.now(); }
+setInterval(function(){
+  var t=$("stTxt"); if(!t) return;
+  if(!SYNCAT){ t.textContent="CONNECTING"; return; }
+  var s=Math.max(0,Math.round((Date.now()-SYNCAT)/1000));
+  t.textContent="LIVE · SYNCED "+(s<1?"NOW":s+"S AGO");
+},1000);
+function goRoom(room){
+  var all=document.querySelectorAll(".ag");
+  for(var i=0;i<all.length;i++) all[i].classList.toggle("on",all[i].getAttribute("data-a")===room);
+  cur=room;
+  var box=$("msgs"); if(box) box.innerHTML="";
+  shown=0; sysShown=false; waiting=false; hideLatest(); setSt(); refresh();
+  if(ROOMSEEN){ /* opening a room marks it read on the next rooms poll */ }
+}
+function goView(v){
+  document.body.classList.toggle("view-console",v==="console");
+  document.body.classList.toggle("view-chat",v==="chat");
+  var seg=document.querySelectorAll("#seg button");
+  for(var i=0;i<seg.length;i++) seg[i].classList.toggle("on",seg[i].getAttribute("data-v")===v);
+}
+function focusComposer(){ var i=$("in"); if(i){ try{ i.focus(); }catch(e){} } }
+function paletteCommands(){
+  var out=[];
+  var agents=[["jarvis","JARVIS"],["sanad","SANAD"],["bridge","BRIDGE"]];
+  for(var i=0;i<agents.length;i++){
+    (function(id,nm){
+      out.push({t:"Message "+nm,k:"order",run:function(){ goView("chat"); goRoom(id); setTimeout(focusComposer,120); }});
+      out.push({t:"Open "+nm+" thread",k:"thread",run:function(){ goView("chat"); goRoom(id); }});
+    })(agents[i][0],agents[i][1]);
+  }
+  var chips=document.querySelectorAll('.ag[data-a^="member:"]');
+  for(var j=0;j<chips.length;j++){
+    (function(a){
+      var nm=a.getAttribute("data-a").slice(7).toUpperCase();
+      out.push({t:"Open "+nm+" room",k:"room",run:function(){ goView("chat"); goRoom(a.getAttribute("data-a")); }});
+    })(chips[j]);
+  }
+  out.push({t:"Open CONSOLE",k:"view",run:function(){ goView("console"); }});
+  out.push({t:"Open CHAT",k:"view",run:function(){ goView("chat"); }});
+  out.push({t:"Refresh everything now",k:"sync",run:function(){ loadStatus(); loadActivity(); loadRooms(); refresh(); }});
+  out.push({t:"Search the feed",k:"filter",run:function(){ var q=$("q"); if(q){ q.focus(); } }});
+  out.push({t:"Clear the search filter",k:"filter",run:function(){ var q=$("q"); if(q){ q.value=""; fillFeed(lastAct); fillTasks(lastStatus); } }});
+  return out;
+}
+function palRender(){
+  var q=(($("palq")||{}).value||"").toLowerCase().trim();
+  var all=paletteCommands(), list=[];
+  for(var i=0;i<all.length;i++){ if(!q||all[i].t.toLowerCase().indexOf(q)>=0) list.push(all[i]); }
+  PALROWS=list; if(PALSEL>=list.length) PALSEL=0;
+  var box=$("pallist"); if(!box) return;
+  box.innerHTML="";
+  if(!list.length){ var e=el("div","palrow"); e.appendChild(el("b","","NO MATCH")); box.appendChild(e); return; }
+  for(var k=0;k<list.length;k++){
+    var r=el("div","palrow"+(k===PALSEL?" on":""));
+    r.setAttribute("data-i",String(k));
+    r.appendChild(el("b","",list[k].t));
+    r.appendChild(el("span","k",String(list[k].k||"").toUpperCase()));
+    r.onclick=function(){ PALSEL=Number(this.getAttribute("data-i")); palRun(); };
+    box.appendChild(r);
+  }
+}
+function palOpen(){
+  var p=$("pal"); if(!p) return;
+  PALOPEN=true; p.classList.remove("hidden"); PALSEL=0;
+  var q=$("palq"); if(q){ q.value=""; }
+  palRender(); if(q){ try{ q.focus(); }catch(e){} }
+}
+function palClose(){ var p=$("pal"); if(p) p.classList.add("hidden"); PALOPEN=false; }
+function palRun(){
+  var c=PALROWS[PALSEL]; palClose();
+  if(c&&c.run){ try{ c.run(); }catch(e){} }
+}
+(function(){
+  var b=$("palBtn"); if(b) b.onclick=palOpen;
+  var q=$("palq"); if(q) q.oninput=function(){ PALSEL=0; palRender(); };
+  var p=$("pal"); if(p) p.onclick=function(e){ if(e.target===p) palClose(); };
+  document.addEventListener("keydown",function(e){
+    var k=e.key||"";
+    if((e.metaKey||e.ctrlKey)&&(k==="k"||k==="K")){ e.preventDefault(); PALOPEN?palClose():palOpen(); return; }
+    if(!PALOPEN) return;
+    if(k==="Escape"){ e.preventDefault(); palClose(); }
+    else if(k==="ArrowDown"){ e.preventDefault(); PALSEL=Math.min(PALROWS.length-1,PALSEL+1); palRender(); }
+    else if(k==="ArrowUp"){ e.preventDefault(); PALSEL=Math.max(0,PALSEL-1); palRender(); }
+    else if(k==="Enter"){ e.preventDefault(); palRun(); }
+  });
+})();
+
 /* boot */
 (function(){
   var bl=$("bld"); if(bl) bl.textContent="BUILD "+BUILD;
@@ -1474,4 +1603,11 @@ function navTo(k){
 })();
 
 </script>
+<div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
+  <div class="palbox">
+    <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
+    <div class="pallist" id="pallist"></div>
+    <div class="palhint mono">&#8593;&#8595; MOVE &middot; ENTER RUN &middot; ESC CLOSE</div>
+  </div>
+</div>
 </body></html>
