@@ -440,6 +440,7 @@ html.booting #app{visibility:hidden}
 @keyframes bblink{50%{opacity:0}}
 #boot .bline{font-size:11px;letter-spacing:.32em;color:#7cebff;min-height:14px;position:relative;z-index:1}
 #boot .bstamp{position:fixed;left:14px;bottom:12px;font-size:9px;letter-spacing:.18em;color:#6c8ba3}
+#gateStamp{position:fixed;left:14px;bottom:12px;z-index:5;font-size:9px;letter-spacing:.18em;color:#6c8ba3;pointer-events:none}
 #boot .bhint{font-size:9px;letter-spacing:.22em;color:#6c8ba3;position:relative;z-index:1}
 @media (prefers-reduced-motion: reduce){
   #boot .brings i{animation:none}
@@ -496,12 +497,16 @@ body.view-console .chat{display:none!important}
 body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
 /* boot: the artwork must dissolve into the wash, never sit in a rectangle. Screen blending drops the
    video's and poster's own black/blue background, the radial mask fades the outer edge. */
-#bootVid,#bootImg{mix-blend-mode:screen!important;-webkit-mix-blend-mode:screen!important}
+/* boot: soft edge feather so the artwork dissolves into the wash at every width.
+   No blend modes: screen blending depends on the compositor's backdrop and is not safe everywhere. */
+#bootVid,#bootImg{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)!important;
+  mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)!important;
+  -webkit-mask-composite:source-in!important;mask-composite:intersect!important;mix-blend-mode:normal!important}
 #boot{background-color:#00080b!important}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261222-0617</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -519,6 +524,7 @@ body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261222-0617</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -530,7 +536,7 @@ body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
     <a href="#" data-go="ag"><i class="ic">◍</i>Agents</a>
     <a href="#" data-go="chat"><i class="ic">▭</i>Conversations<span class="bdg" id="bConvs">0</span></a>
   </nav>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261222-0617</span></div>
 </aside>
 
 <div class="main">
@@ -571,7 +577,7 @@ body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD —</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261222-0617</div>
     </section>
 
     
@@ -646,8 +652,8 @@ body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
 
 <script>
 
-var BUILD="20261222-0616", SELF_BUILD=BUILD, MEMBER=false;
-var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
+var BUILD="20261222-0617", SELF_BUILD=BUILD, MEMBER=false;
+var KEY="jarvis_token_v1", token="", ENTRYOK=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
 function showLatest(){ var p=$("latest"); if(!p) return; p.textContent = pendingNew>0 ? ("LATEST · "+pendingNew+" NEW") : "LATEST"; p.classList.remove("hidden") }
@@ -1418,10 +1424,10 @@ window.addEventListener("focus",function(){ if(token) pollNow(); });
 }
 bind();
 function verifySession(){
-  if(!token){ gate(); return; }
+  if(!token){ if(!ENTRYOK) gate(); return; }
   api({action:"whoami",token:token}).then(function(r){
-    if(r&&r.ok&&r.user){ enter(); } else { gate(); }
-  }).catch(function(){ gate(); });
+    if(r&&r.ok&&r.user){ enter(); } else if(!ENTRYOK){ gate(); }
+  }).catch(function(){ if(!ENTRYOK) gate(); });
 }
 try{ lockShell(); }catch(e){}
 try{
@@ -1436,16 +1442,24 @@ try{ var saved=localStorage.getItem(KEY); if(saved){ token=saved; verifySession(
 try{
   var em=(location.search||"").match(/[?&]entry=(ent_[a-f0-9]+)/i);
   if(em){
-    api({action:"entryUse",key:em[1]}).then(function(r){
-      if(r&&r.ok){ token=r.token; try{localStorage.setItem(KEY,token)}catch(e){} enter();
-        try{ history.replaceState(null,"",location.pathname); }catch(e){}
-      } else {
-        var why=(r&&r.err)||"unknown";
-        var msg=why==="used"?"THIS ENTRY LINK WAS ALREADY USED":why==="expired"?"THIS ENTRY LINK HAS EXPIRED":why==="unknown"?"THIS ENTRY LINK IS NOT VALID":"ENTRY LINK FAILED";
-        if($("err")) $("err").textContent=msg;
-        gate();
-      }
-    }).catch(function(){ gate(); });
+    var entryTry=function(attempt){
+      api({action:"entryUse",key:em[1]}).then(function(r){
+        if(r&&r.ok){ ENTRYOK=true; token=r.token; try{localStorage.setItem(KEY,token)}catch(e){} enter();
+          try{ history.replaceState(null,"",location.pathname); }catch(e){}
+        } else if(attempt<2 && (!r||r.err==="unknown")){
+          setTimeout(function(){ entryTry(attempt+1); },1400);   /* a cold Apps Script call can time out once */
+        } else {
+          var why=(r&&r.err)||"unknown";
+          var msg=why==="used"?"THIS ENTRY LINK WAS ALREADY USED":why==="expired"?"THIS ENTRY LINK HAS EXPIRED":why==="unknown"?"THIS ENTRY LINK IS NOT VALID":"ENTRY LINK FAILED";
+          if($("err")) $("err").textContent=msg;
+          gate();
+        }
+      }).catch(function(){
+        if(attempt<2){ setTimeout(function(){ entryTry(attempt+1); },1400); }
+        else { if($("err")) $("err").textContent="ENTRY LINK FAILED"; gate(); }
+      });
+    };
+    entryTry(1);
   }
 }catch(e){}
 try{
@@ -2871,6 +2885,8 @@ function wireDock(){
 /* boot */
 (function(){
   var bl=$("bld"); if(bl) bl.textContent="BUILD "+BUILD;
+  var bs0=$("bootStamp"); if(bs0) bs0.textContent="BUILD "+BUILD;
+  var gs0=$("gateStamp"); if(gs0) gs0.textContent="BUILD "+BUILD;
   var cv=$("coreVer"); if(cv) cv.textContent="v3.0 · BUILD "+BUILD;
   fillAgents(); fillMemory(); gauges(); fillOverview({});
   wireDock();
