@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0587", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0589", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -761,7 +761,7 @@ function applyIdentity(){
     }).catch(function(){});
   }catch(e){}
 }
-function enter(){ unlockShell(); bootHit("data"); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
+function enter(){ mark_("enter"); unlockShell(); bootHit("data"); mark_("enter-shell"); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
 setInterval(function(){ try{ if(!token) lockShell(); }catch(e){} },1200);
 function lockShell(){
   try{
@@ -1018,7 +1018,7 @@ function renderBridge(d){
   box.scrollTop=box.scrollHeight;
 }
 var REFSEQ=0;
-function refresh(){
+function refresh(){ mark_("refresh");
   if(!token) return;
   var th=cur, seq=++REFSEQ;
   if(th==="bridge"){
@@ -2526,6 +2526,7 @@ function agentHealth(id){
 }
 var ORR_LAST=0, ORR_RC=0;
 function orrFrame(now){
+  ORR.fn=(ORR.fn||0)+1; if(ORR.fn%5===0) mark_("frame"+ORR.fn+" ms"+(ORR.lastMs||0));
   var scene=document.body.classList.contains("scene");
   if(!token||!scene||document.hidden||!ORR.ctx){ ORR.running=false; return; }   /* no loop behind the chat */
   requestAnimationFrame(orrFrame);
@@ -2704,8 +2705,10 @@ function orrIds(){
     if(ar) ps[i].id="pnl-"+ar;
   }
 }
+function mark_(t){ try{ document.title="STEP:"+t; }catch(e){} }
 function orrEnsure(){
-  if(!token) return;                      /* no scene work before the gate is passed */
+  if(!token) return;
+  mark_("orrEnsure");
   if(document.body.classList.contains("scene")&&!document.hidden&&!ORR.running){ ORR.running=true; requestAnimationFrame(orrFrame); }
 }
 function orrWide(){
