@@ -390,10 +390,10 @@ body.scene .grid > .pnl{position:fixed;right:10px;top:64px;bottom:64px;height:au
 .pnl .bd{overflow-y:auto;min-height:0}
 body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov{display:flex}
 body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
-body.scene.wide #pnl-ag{display:flex;position:fixed;left:10px;right:auto;top:64px;bottom:auto;width:308px;height:252px}
+body.scene.wide #pnl-ag{display:flex;position:fixed;left:212px;right:auto;top:64px;bottom:auto;width:308px;height:252px}
 body.scene.wide #pnl-ag .bd{overflow:auto}
-body.scene.wide #pnl-tk{position:fixed;left:10px;right:auto;top:328px;bottom:64px;width:308px;height:auto}
-body.scene.wide #pnl-fd{position:fixed;right:10px;left:auto;top:64px;bottom:64px;width:308px;height:auto}
+body.scene.wide #pnl-tk{position:fixed;left:212px;right:auto;top:328px;bottom:64px;width:308px;height:auto}
+body.scene.wide #pnl-fd{position:fixed;right:12px;left:auto;top:64px;bottom:64px;width:min(340px,28vw);height:auto;overflow:hidden}
 body.scene.wide #pnl-tk{display:flex}
 body.scene.wide #pnl-fd{display:flex}
 body.scene.wide #pnl-ov{display:none!important}
@@ -452,7 +452,8 @@ html.booting #app{visibility:hidden}
 .pnl .it.line{display:flex;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.04);min-width:0;white-space:nowrap;overflow:hidden}
 .pnl .it.line .tm{font-size:9px;color:#6c8ba3;flex:0 0 auto}
 .pnl .it.line .who{font-size:9px;color:#7cebff;flex:0 0 auto;text-transform:uppercase;letter-spacing:.08em}
-.pnl .it.line .say{font-size:12px;color:#c8dbe6;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pnl .it.line .say{font-size:12px;color:#c8dbe6;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}
+body.scene.wide #pnl-fd .bd{overflow-x:hidden}
 /* --- scene panels read as the same surface as the scene --- */
 body.scene .grid > .pnl{border:none;box-shadow:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(3,10,18,.90),rgba(3,10,18,.72))}
 body.scene.wide .grid > .pnl{background:linear-gradient(180deg,rgba(3,10,18,.92),rgba(3,10,18,.78));backdrop-filter:none}
@@ -623,7 +624,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 
 <script>
 
-var BUILD="20261222-0547", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0548", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1253,6 +1254,14 @@ function loadActivity(){
     syncMark(); lastAct=r; renderActivity(r);
   }).catch(function(){ syncFail(); });
 }
+function shortLog(l){
+  var x=String((l&&l.x)||""), act=String((l&&l.action)||"").replace("task.","");
+  var parts=x.split(" \u2192 ");
+  var label=String(parts[1]||parts[0]||"").split(" [")[0].trim();
+  var verb=act==="create"?"added":act==="move"?"moved":act==="touch"?"changed":"updated";
+  if(label.length>64) label=label.slice(0,62)+"\u2026";
+  return verb+" \u201c"+label+"\u201d";
+}
 function renderActivity(d){
   var body=$("pbody"); body.innerHTML="";
   var lines=(d&&d.lines)||[];
@@ -1267,7 +1276,7 @@ function renderActivity(d){
     var l=lines[i], it=el("div","it line");
     it.appendChild(el("span","tm mono",fmt(l.t)));
     it.appendChild(el("span","who mono",String(l.actor||"")));
-    it.appendChild(el("span","say",String(l.what||l.x||"")));
+    it.appendChild(el("span","say",shortLog(l)));
     s.appendChild(it);
   }
   body.appendChild(s);
