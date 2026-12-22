@@ -374,6 +374,10 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 .tick .tm{color:rgba(40,215,255,.65)}
 .core .ver{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim)}
 @media (max-width:900px){.tick{display:none}.cring svg{width:min(100%,240px)}}
+.tk .ch{background:none;border:1px solid rgba(40,215,255,.35);border-radius:2px;padding:1px 6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;cursor:pointer;color:inherit}
+.tk .ch:hover{background:rgba(40,215,255,.12)}
+.tk .asg{background:none;border:1px solid rgba(159,179,194,.3);color:var(--mut);font-family:var(--mono);font-size:10px;padding:1px 5px;cursor:pointer;margin-left:4px}
+.tk .asg:hover{color:var(--accent);border-color:rgba(40,215,255,.45)}
 </style></head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
@@ -510,7 +514,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0420", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0430", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1227,13 +1231,24 @@ function markRoom(room,n,role){
   else if(dot){ dot.parentNode.removeChild(dot) }
 }
 var ROOMINFO={};
+function agentLastSeen(id){
+  var best=null, by=null;
+  for(var k in ROOMINFO){
+    if(!ROOMINFO.hasOwnProperty(k)) continue;
+    var r=ROOMINFO[k]; if(!r||!r.last) continue;
+    if(String(r.by||"").toLowerCase()!==String(id).toLowerCase()) continue;
+    if(!best || String(r.last)>String(best)){ best=r.last; by=k; }
+  }
+  if(!best){ var own=ROOMINFO[id]; if(own&&own.last){ best=own.last; by=id; } }
+  return best?{last:best,room:by}:null;
+}
 function paintDotsFromRooms(){
   var ids=["jarvis","sanad","bridge"], now=Date.now();
   for(var i=0;i<ids.length;i++){
-    var r=ROOMINFO[ids[i]], d=$("dot-"+ids[i]);
+    var seen=agentLastSeen(ids[i]), d=$("dot-"+ids[i]);
     if(!d) continue;
     var st="offline";
-    if(r&&r.last){ var t=tsMs(r.last); if(!isNaN(t)&&(now-t)<7200000) st=(String(r.role||"")==="user")?"busy":"online"; }
+    if(seen){ var t=tsMs(seen.last); if(!isNaN(t)&&(now-t)<7200000) st="online"; }
     d.className="agd "+st;
   }
 }
@@ -1336,7 +1351,26 @@ function fillTasks(d){
     tx.appendChild(el("b","",String(r.label||"")));
     if(r.detail) tx.appendChild(el("span","",String(r.detail)));
     row.appendChild(tx);
-    row.appendChild(el("span","ch c-"+st,String(st).toUpperCase()));
+    var chip=el("button","ch c-"+st,String(st).toUpperCase());
+    chip.title="click to move this task on";
+    chip.onclick=(function(rr,cur){ return function(e){
+      e.preventDefault(); e.stopPropagation();
+      var order=["OPEN","DOING","BLOCKED"];
+      var next=order[(order.indexOf(String(cur).toUpperCase())+1)%order.length];
+      chip.textContent="…";
+      api({action:"taskSet",token:token,row:rr.row,state:next}).then(function(res){
+        if(res&&res.ok){ loadStatus(); } else { chip.textContent=String(cur).toUpperCase(); }
+      }).catch(function(){ chip.textContent=String(cur).toUpperCase(); });
+    } })(r,st);
+    row.appendChild(chip);
+    var asg=el("button","asg mono",String(r.owner||"—").toUpperCase()==="AGENT"?"A":"U");
+    asg.title="hand this task between the agent and you";
+    asg.onclick=(function(rr,cur){ return function(e){
+      e.preventDefault(); e.stopPropagation();
+      var next=String(cur||"").toUpperCase()==="AGENT"?"USER":"AGENT";
+      api({action:"taskSet",token:token,row:rr.row,owner:next}).then(function(res){ if(res&&res.ok) loadStatus(); }).catch(function(){});
+    } })(r,r.owner);
+    row.appendChild(asg);
     b.appendChild(row); shown++;
   }
   if(!shown){ b.appendChild(el("div","empty")).appendChild(el("div","e1 mono",tq?"NO TASKS MATCH \u201c"+tq.toUpperCase()+"\u201d":"NO LIVE TASKS")); }
@@ -1412,16 +1446,16 @@ function fillAgents(){
   box.innerHTML="";
   for(var i=0;i<ids.length;i++){
     var id=ids[i][0];
-    var ri=ROOMINFO[id]||{};
+    var seen=agentLastSeen(id), ri=ROOMINFO[id]||{};
     var state="offline", now=Date.now();
-    if(ri.last){ var tt=tsMs(ri.last); if(!isNaN(tt)&&(now-tt)<7200000) state=(String(ri.role||"")==="user")?"busy":"online"; }
+    if(seen){ var tt=tsMs(seen.last); if(!isNaN(tt)&&(now-tt)<7200000) state="online"; }
     var c=el("div","acard");
     var nm=el("div","nm");
     var d=el("span","dot "+state);
     nm.appendChild(d); nm.appendChild(el("span","",ids[i][1]));
     c.appendChild(nm);
     c.appendChild(el("div","st",state.toUpperCase()+" · "+ids[i][2]));
-    c.appendChild(el("div","st",ri.last?("LAST "+String(ri.last).slice(11,16)+(ri.role==="user"?" · YOUR MOVE":"")):"NO TRAFFIC YET"));
+    c.appendChild(el("div","st",seen?("LAST "+String(seen.last).slice(11,16)+(seen.room&&seen.room!==id?" · "+String(seen.room).replace("member:","").toUpperCase():"")):"NO TRAFFIC YET"));
     var acts=el("div","acts");
     var bo=el("button","","OPEN THREAD"); bo.onclick=function(){ goView("chat"); goRoom(id); };
     var bm=el("button","","ORDER"); bm.onclick=function(){ goView("chat"); goRoom(id); setTimeout(focusComposer,140); };
@@ -1665,7 +1699,8 @@ function fillTickers(){
     var lines=(lastAct&&lastAct.lines)||[];
     L.appendChild(el("div","tm","ACTIVITY"));
     for(var i=lines.length-1;i>=0&&i>lines.length-7;i--){
-      var b=el("b","",String(lines[i].t||"").slice(0,5)+" "+String(lines[i].x||"").slice(0,26));
+      var tt=String(lines[i].t||""); var hm=tt.length>10?tt.slice(11,16):tt.slice(0,5);
+      var b=el("b","",hm+" "+String(lines[i].x||"").slice(0,26));
       L.appendChild(b);
     }
     if(!lines.length) L.appendChild(el("b","","NO FEED"));
