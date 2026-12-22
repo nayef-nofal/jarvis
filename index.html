@@ -458,6 +458,11 @@ body.scene.wide #pnl-fd .bd{overflow-x:hidden}
 body.scene .grid > .pnl{border:none;box-shadow:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(3,10,18,.90),rgba(3,10,18,.72))}
 body.scene.wide .grid > .pnl{background:linear-gradient(180deg,rgba(3,10,18,.92),rgba(3,10,18,.78));backdrop-filter:none}
 body.scene .grid > .pnl .bd{overflow-x:hidden}
+/* activity panel rows: one line, never past the panel */
+#feedBody .fd{display:flex;align-items:baseline;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.04);min-width:0;white-space:nowrap;overflow:hidden}
+#feedBody .fd .tm{font-size:9px;color:#6c8ba3;flex:0 0 auto}
+#feedBody .fd .who{font-size:9px;color:#7cebff;text-transform:uppercase;letter-spacing:.08em;flex:0 0 auto}
+#feedBody .fd .say{font-size:12px;color:#c8dbe6;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. The mask is a swappable asset (boot-mask.svg); the inline shape below is a
@@ -624,7 +629,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 
 <script>
 
-var BUILD="20261222-0548", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0549", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1624,10 +1629,10 @@ function fillFeed(d){
     var l=lines[i], tx=String(l.x||"");
     if(q && tx.toLowerCase().indexOf(q)<0) continue;
     matched++; if(q&&fn) fn.textContent=matched+" MATCH";
-    var f=el("div","fd");
-    f.appendChild(el("span","tm",fmt(l.t)));
-    f.appendChild(el("span","tx",tx));
-    f.appendChild(el("span","tg","INFO"));
+    var f=el("div","fd line");
+    f.appendChild(el("span","tm mono",fmt(l.t)));
+    f.appendChild(el("span","who mono",String(l.actor||"")));
+    f.appendChild(el("span","say",shortLog(l)));
     b.appendChild(f);
   }
   if(q && !matched){ var eq=el("div","empty"); eq.appendChild(el("div","e1 mono","NO FEED MATCH \u201c"+q.toUpperCase()+"\u201d")); b.appendChild(eq); }
