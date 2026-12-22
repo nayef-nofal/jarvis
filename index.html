@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0564", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0567", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2301,35 +2301,39 @@ var ROSTER=ROSTER_FALLBACK, ORR_AGENTS=[];
 var IN_PLANES=[[0.10,1.00,0.22],[0.35,0.62,-0.70],[-0.55,0.44,0.71],[0.62,-0.30,0.72]];
 var OUT_PLANE=[0.10,0.24,0.965];   /* nearly face-on: no parked body hides behind the globe */
 var GOLD=2.399963229728653;
-/* every body gets its own ring: its own radius, its own inclination, its own phase.
-   working agents stay near the core, the parked ones spread through the middle and outer bands. */
-function orbitFor(k,band){
-  var inc, az, rad;
-  if(band==="inner"){
-    rad = 2.28 + k*0.21;
-    inc = 0.28 + ((k*0.381966)%1)*0.55;
-    az  = k*GOLD;
-  } else {
-    rad = 3.15 + ((k*0.618034)%1)*1.62;
-    inc = 0.22 + ((k*0.414214)%1)*1.16;
-    az  = k*GOLD + 0.7;
+/* ten rings, not one per body: a few clean rings at different radii and modestly different
+   inclinations, and the agents distributed along them at different phases. */
+var NRINGS=10, RINGS=[];
+/* one orbit per agent, all in one shared plane: concentric rings, distinct radii,
+   so no two rings can ever cross. One modest common tilt for depth, nothing per-ring. */
+var SHARED_N=(function(){ var inc=0.30, az=-0.35; return [Math.sin(inc)*Math.cos(az), Math.cos(inc), Math.sin(inc)*Math.sin(az)]; })();
+function buildRings(){
+  RINGS=[];
+  for(var i=0;i<NRINGS;i++){
+    var rad=2.26+i*(4.42-2.26)/(NRINGS-1);
+    RINGS.push({n:SHARED_N,rad:rad,spd:(i<4?0.048:0.024)+0.0022*i});
   }
-  var n=[Math.sin(inc)*Math.cos(az), Math.cos(inc), Math.sin(inc)*Math.sin(az)];
-  return {n:n, rad:rad, ph:(k*GOLD)%(Math.PI*2), spd:(band==="inner"?0.075:0.028)+0.006*(k%5)};
 }
+function orbitFor(k,band){ return RINGS[0]||{n:[0,1,0],rad:3,ph:0,spd:0.05}; }
 function orrBuildAgents(){
+  buildRings();
   ORR_AGENTS=[];
   var inner=[],outer=[],k;
   for(k=0;k<ROSTER.length;k++){ (String(ROSTER[k].band||"outer")==="inner"?inner:outer).push(ROSTER[k]); }
+  /* the core four own the inner rings, one each, evenly phased */
+  /* the core four take the four innermost rings */
+  /* the core four: four orbits, one body each, innermost */
   for(k=0;k<inner.length;k++){
-    var ai=inner[k], oi=orbitFor(k,"inner");
-    ORR_AGENTS.push({id:String(ai.id||ai.name).toUpperCase(),nm:ai.name,band:"inner",
-      n:oi.n,ph:oi.ph,spd:oi.spd,rad:oi.rad});
+    var ai=inner[k], ri=RINGS[k%NRINGS];
+    ORR_AGENTS.push({id:String(ai.id||ai.name).toUpperCase(),nm:ai.name,band:"inner",ring:k%NRINGS,
+      n:ri.n,ph:k*1.83+0.4,spd:ri.spd,rad:ri.rad});
   }
+  /* the thirteen: six outer orbits, about two per orbit, spread by phase */
   for(k=0;k<outer.length;k++){
-    var ao=outer[k], oo=orbitFor(k,"outer");
-    ORR_AGENTS.push({id:String(ao.id||ao.name).toUpperCase(),nm:ao.name,band:"outer",
-      n:oo.n,ph:oo.ph,spd:oo.spd,rad:oo.rad});
+    var ao=outer[k], ridx=4+(k%6), ro=RINGS[ridx%NRINGS];
+    var onRing=0; for(var q=0;q<k;q++){ if(4+(q%6)===ridx) onRing++; }
+    ORR_AGENTS.push({id:String(ao.id||ao.name).toUpperCase(),nm:ao.name,band:"outer",ring:ridx%NRINGS,
+      n:ro.n,ph:onRing*2.1+ridx*0.9,spd:ro.spd,rad:ro.rad});
   }
   if(ORR.baked) orrBake();
 }
@@ -2405,9 +2409,9 @@ function orrBake(){
   var b=ORR.back.getContext("2d"), f=ORR.front.getContext("2d");
   b.setTransform(dpr,0,0,dpr,0,0); f.setTransform(dpr,0,0,dpr,0,0);
   b.clearRect(0,0,W,H); f.clearRect(0,0,W,H);
-  var cam=orrCam(0), N=110;
-  for(var i=0;i<ORR_AGENTS.length;i++){
-    var a=ORR_AGENTS[i], pb=planeBasis(a.n), rad=a.rad, dash=a.band==="outer", prev=null;
+  var cam=orrCam(0), N=132;
+  for(var i=0;i<RINGS.length;i++){
+    var a=RINGS[i], pb=planeBasis(a.n), rad=a.rad, dash=i>=4, prev=null;
     for(var k=0;k<=N;k++){
       var ang=k/N*Math.PI*2;
       var P=[rad*(Math.cos(ang)*pb.u[0]+Math.sin(ang)*pb.w[0]),
@@ -2431,7 +2435,7 @@ function orrCam(sec){
   var az=-0.05;                              /* fixed: the camera does not drift, the bodies do */
   var phone=ORR.W<520;
   var fov=phone?56:50;
-  var ORBIT_MAX=4.95;
+  var ORBIT_MAX=(RINGS.length?RINGS[RINGS.length-1].rad:4.42)*1.16;
   var halfH=0.5*ORR.H/Math.tan(fov*Math.PI/360);
   var target=0.5*Math.min(ORR.W,ORR.H)*(phone?0.98:0.94);
   var dist=halfH*ORBIT_MAX/Math.max(60,target);
@@ -2530,13 +2534,14 @@ function orrFrame(now){
       } else { delete ORR.pulse[a.id]; }
     }
     if(bs){
-      ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:light.col,al:light.a,ms:ms,seen:health.seen,band:a.band});
+      ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:light.col,al:a.band==="inner"?light.a:light.a*0.62,ms:ms,seen:health.seen,band:a.band});
       if(!bh){
-        ctx.globalAlpha=Math.min(1,light.a*0.30);
-        ctx.fillStyle=light.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],light.pulse?9:7,0,7); ctx.fill();
+        var core=a.band==="inner";
+        ctx.globalAlpha=Math.min(1,light.a*(core?0.34:0.18));
+        ctx.fillStyle=light.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],core?(light.pulse?9:7):5,0,7); ctx.fill();
         ctx.globalAlpha=1;
-        ctx.fillStyle=hexA(light.col,Math.min(1,light.a+0.25));
-        ctx.beginPath(); ctx.arc(bs[0],bs[1],a.band==="outer"?2.0:2.6,0,7); ctx.fill();
+        ctx.fillStyle=hexA(light.col,Math.min(1,light.a+(core?0.25:0.05)));
+        ctx.beginPath(); ctx.arc(bs[0],bs[1],core?3.0:1.7,0,7); ctx.fill();
         if(light.pulse){
           ctx.strokeStyle=hexA(light.col,0.35*light.a); ctx.lineWidth=1;
           ctx.beginPath(); ctx.arc(bs[0],bs[1],6+3*Math.sin(sec*2.1+a.ph),0,7); ctx.stroke();
@@ -2569,15 +2574,16 @@ function orrFrame(now){
   ORR.bodies.sort(function(p,q){ return (q.al||0)-(p.al||0); });
   for(var bi=0;bi<ORR.bodies.length;bi++){
     var b=ORR.bodies[bi]; if(b.hidden) continue;
-    if(narrow&&b.band==="outer"&&b.al<0.3) continue;      /* thin the parked labels first */
+    if(b.band==="outer"&&(narrow||b.al<0.30)) continue;    /* the thirteen give way first, always */
     var EM=tiny?98:12;
     var lx=Math.max(EM,Math.min(ORR.W-EM-58,b.x+12)), ly=b.y-6;
     for(var pz=0;pz<placed.length;pz++){
       if(Math.abs(placed[pz].x-lx)<78 && Math.abs(placed[pz].y-ly)<15){ ly=placed[pz].y+15; pz=-1; }
     }
     placed.push({x:lx,y:ly});
-    ctx.font="9px ui-monospace,Menlo,monospace";
-    ctx.fillStyle=hexA(b.col,Math.max(0.45,b.al));
+    var core2=b.band==="inner";
+    ctx.font=(core2?"10px":"8px")+" ui-monospace,Menlo,monospace";
+    ctx.fillStyle=hexA(b.col,core2?Math.max(0.85,b.al):0.42);
     ctx.fillText(b.nm,lx,ly);
     if(b.ms!=null){
       ctx.fillStyle="rgba(108,139,163,.95)";
