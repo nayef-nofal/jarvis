@@ -4,6 +4,7 @@ Owner: Nayef. One user, one private page. Everything here comes from him, in the
 
 ## The board (his rule, and he made me accountable for it)
 - Every task appears on the board BEFORE work starts on it. If it is not on the board, it is not being worked on.
+- Every task gets its row on the board before the work starts, in plain words, and the row is closed with its time the moment the work finishes. A task that exists only in an agent’s own head is not on the board and does not count as started.
 - TASKS and ACTIVITY update the moment something changes. A change that is not on the panel did not happen.
 - The panel shows the whole team's work, not just mine.
 - A task row is one line, in plain language, saying what the agent is doing — not a bare title, no ids, no state badges, no description lines.
