@@ -475,7 +475,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot"><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#02060c"></video><canvas id="bootCv"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
+<div id="boot" style="background:#01040b;height:100vh;height:100dvh"><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:none;background:#01040b"></video><canvas id="bootCv"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0572", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0573", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1393,6 +1393,21 @@ function verifySession(){
 }
 try{ lockShell(); }catch(e){}
 try{ var saved=localStorage.getItem(KEY); if(saved){ token=saved; verifySession(); } else { gate(); } }catch(e){ gate(); }
+try{
+  var em=(location.search||"").match(/[?&]entry=(ent_[a-f0-9]+)/i);
+  if(em){
+    api({action:"entryUse",key:em[1]}).then(function(r){
+      if(r&&r.ok){ token=r.token; try{localStorage.setItem(KEY,token)}catch(e){} enter();
+        try{ history.replaceState(null,"",location.pathname); }catch(e){}
+      } else {
+        var why=(r&&r.err)||"unknown";
+        var msg=why==="used"?"THIS ENTRY LINK WAS ALREADY USED":why==="expired"?"THIS ENTRY LINK HAS EXPIRED":why==="unknown"?"THIS ENTRY LINK IS NOT VALID":"ENTRY LINK FAILED";
+        if($("err")) $("err").textContent=msg;
+        gate();
+      }
+    }).catch(function(){ gate(); });
+  }
+}catch(e){}
 try{
   var km=(location.search||"").match(/[?&]k=([^&]+)/);
   if(km){
