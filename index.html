@@ -481,7 +481,7 @@ body:not(.scene) #orrery{display:none!important}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#01040b;height:100vh;height:100dvh"><img id="bootImg" alt="" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%;height:60%;object-fit:contain;background:#01040b"><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
+<div id="boot" style="background:#01040b;height:100vh;height:100dvh"><img id="bootImg" alt="" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%;height:60%;object-fit:contain;background:#01040b"><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%;height:60%;object-fit:contain;background:#01040b;display:none"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
 <script>
 (function(){
   var sm=window.innerWidth<520;
@@ -634,7 +634,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0599", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0600", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1460,11 +1460,17 @@ function buildSync(){
 buildSync();
 setInterval(buildSync,60000);
 function bootDecide(){
-  BOOT.beatDone=true; setTimeout(function(){ bootMaybeReady(); },1400);
+  BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var beatSoon=function(ms){ setTimeout(function(){ if(BOOT.gone) return; BOOT.beatDone=true; bootMaybeReady(); }, ms||1400); };
   setTimeout(function(){ if(!BOOT.gone&&!BOOT.ready){ BOOT.ok.data=1; BOOT.ok.scene=1; bootMaybeReady(); } },8000);
-  if(1) return;
   var v=document.getElementById("bootVid");
-  if(!v){ try{ bootStart(); }catch(e){} return; }
+  if(!v){ beatSoon(1400); try{ bootStart(); }catch(e){} return; }
+  var smq=window.innerWidth<520;
+  v.poster = smq ? "./boot/boot2-390-poster.jpg" : "./boot/boot2-poster.jpg";
+  v.src = BOOT.rm ? "./boot/boot2-reduced-379bf42f.mp4" : (smq ? "./boot/boot2-motion-390-v3-6b01ba8a.mp4" : "./boot/boot2-motion-v3-fd0c6a6f.mp4");
+  v.style.display="block";
+  try{ v.load(); }catch(e){}
+  try{ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){}
   var done=false;
   function fallback(){ if(done) return; done=true; try{ bootStart(); }catch(e){} }
   v.addEventListener("error",fallback);
