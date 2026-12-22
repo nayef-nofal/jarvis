@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0584", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0585", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2564,7 +2564,7 @@ function orrFrame(now){
   var VIS=[];
   for(var i=0;i<ORR_AGENTS.length;i++){
     var a=ORR_AGENTS[i], pb=planeBasis(a.n);
-    var ms=ORR.lat[a.id], band=latBand(ms), rad=a.rad||band.r;
+    var ms=ORR.lat[a.id], band=latBand(ms), rad=a.rad;   /* radius is fixed per agent, never derived from a measurement */
     var health=agentHealth(a.id), light=agentLight(a,sec);
     // orbit polyline split by occlusion
     // body position
