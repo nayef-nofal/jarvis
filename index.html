@@ -632,7 +632,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0574", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0575", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2291,7 +2291,7 @@ function earthDraw(ctx,cx,cy,Rpx,cam,spin,light){
 }
 
 /* ================= ORRERY SCENE ================= */
-var ORR={cv:null,ctx:null,W:0,H:0,dpr:1,R:1.05,fov:50,lat:{},start:Date.now(),busyUntil:0,sel:null,pulse:{}};
+var ORR={cv:null,ctx:null,W:0,H:0,dpr:1,R:1.05,fov:50,lat:{},start:Date.now(),busyUntil:0,sel:null,pulse:{},ringAng:{},ringBusy:{},busyAt:0,lastT:0};
 var ACT_SEEN=null;
 function actKey(l){ return String(l.t)+"|"+String(l.actor)+"|"+String(l.action)+"|"+String(l.x).slice(0,48); }
 /* only a new activity line makes a body light up. First load marks everything seen, so the scene starts quiet. */
@@ -2385,6 +2385,18 @@ function agentTaskState(id){
     else if(!best&&st==="OPEN") best="open";
   }
   return best;
+}
+/* a ring revolves only while an agent on it is working. Nothing working, nothing moves. */
+function refreshRingBusy(){
+  var now=Date.now();
+  if(now-(ORR.busyAt||0)<500) return;
+  ORR.busyAt=now;
+  var b={};
+  for(var i=0;i<ORR_AGENTS.length;i++){
+    var a=ORR_AGENTS[i];
+    if(agentTaskState(a.id)==="doing") b[a.ring]=1;
+  }
+  ORR.ringBusy=b;
 }
 function agentLight(a,sec){
   var st=agentTaskState(a.id);
@@ -2520,6 +2532,13 @@ function orrFrame(now){
     if(Math.abs(r0.width-ORR.W)>1.5||Math.abs(r0.height-ORR.H)>1.5) orrResize();
   }
   var ctx=ORR.ctx, W=ORR.W, H=ORR.H;
+  var nowT=Date.now();
+  var dt=ORR.lastT?Math.min(0.25,(nowT-ORR.lastT)/1000):0;
+  ORR.lastT=nowT;
+  refreshRingBusy();
+  for(var ri=0;ri<RINGS.length;ri++){
+    if(ORR.ringBusy[ri]) ORR.ringAng[ri]=(ORR.ringAng[ri]||0)+dt*RINGS[ri].spd;
+  }
   var sec=(Date.now()-ORR.start)/1000;
   var cam=orrCam(sec);
   ctx.clearRect(0,0,W,H);
@@ -2543,7 +2562,7 @@ function orrFrame(now){
     var health=agentHealth(a.id), light=agentLight(a,sec);
     // orbit polyline split by occlusion
     // body position
-    var th=sec*a.spd+a.ph;
+    var th=(ORR.ringAng[a.ring]||0)+a.ph;
     var B=[rad*(Math.cos(th)*pb.u[0]+Math.sin(th)*pb.w[0]),
            rad*(Math.cos(th)*pb.u[1]+Math.sin(th)*pb.w[1]),
            rad*(Math.cos(th)*pb.u[2]+Math.sin(th)*pb.w[2])];
