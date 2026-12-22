@@ -548,7 +548,7 @@ body.scene.wide .acardx{z-index:30}
 
 <script>
 
-var BUILD="20261222-0520", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0530", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1981,6 +1981,7 @@ function orrFrame(now){
   var busy=Date.now()<ORR.busyUntil;
   var pulsePeriod=busy?1.4:3.7;
   ORR.bodies=[];
+  var VIS=[];
   for(var i=0;i<ORR_AGENTS.length;i++){
     var a=ORR_AGENTS[i], pb=planeBasis(a.n);
     var ms=ORR.lat[a.id], band=latBand(ms), rad=band.r;
@@ -1995,11 +1996,14 @@ function orrFrame(now){
              rad*(Math.cos(ang)*pb.u[2]+Math.sin(ang)*pb.w[2])];
       var s=orrProj(P,cam), h=orrHidden(P,cam);
       if(prev&&s&&prev.s){
-        ctx.strokeStyle=h?"rgba(0,217,255,.10)":"rgba(0,217,255,.42)";
-        if(band.dash){ ctx.setLineDash([4,6]); ctx.strokeStyle=h?"rgba(108,139,163,.10)":"rgba(108,139,163,.38)"; }
-        else ctx.setLineDash([]);
-        ctx.beginPath(); ctx.moveTo(prev.s[0],prev.s[1]); ctx.lineTo(s[0],s[1]); ctx.stroke();
-        ctx.setLineDash([]);
+        if(h){
+          ctx.setLineDash(band.dash?[4,6]:[]);
+          ctx.strokeStyle=band.dash?"rgba(108,139,163,.10)":"rgba(0,217,255,.10)";
+          ctx.beginPath(); ctx.moveTo(prev.s[0],prev.s[1]); ctx.lineTo(s[0],s[1]); ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          VIS.push([prev.s[0],prev.s[1],s[0],s[1],band.dash?1:0]);
+        }
       }
       prev={s:s,h:h};
     }
@@ -2031,9 +2035,14 @@ function orrFrame(now){
       }
     }
   }
+  // sphere: opaque interior, so nothing behind it can show through
+  if(cx){
+    ctx.fillStyle="#030A12";
+    ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.998,0,7); ctx.fill();
+  }
   // sphere wireframe
   if(cx){
-    var lats=[-60,-36,-12,12,36,60], lons=ORR.W<520?4:8;
+    var lats=ORR.W<520?[-45,-15,15,45]:[-60,-36,-12,12,36,60], lons=ORR.W<520?6:8;
     ctx.lineWidth=1; ctx.strokeStyle="rgba(0,217,255,.30)";
     for(var li=0;li<lats.length;li++){
       var phi=lats[li]*Math.PI/180, yr=ORR.R*Math.sin(phi), rr2=ORR.R*Math.cos(phi);
@@ -2062,8 +2071,20 @@ function orrFrame(now){
     // rim + nucleus
     ctx.strokeStyle="rgba(124,235,255,.55)"; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx,0,7); ctx.stroke();
+    var ng=ctx.createRadialGradient(cx[0],cx[1],0,cx[0],cx[1],Rpx*0.42);
+    ng.addColorStop(0,"rgba(124,235,255,.50)"); ng.addColorStop(1,"rgba(124,235,255,0)");
+    ctx.fillStyle=ng; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.42,0,7); ctx.fill();
     ctx.fillStyle="rgba(124,235,255,.80)"; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.12,0,7); ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.055,0,7); ctx.fill();
+  }
+  // front-side orbit segments, drawn over the sphere it occludes
+  ctx.lineWidth=1;
+  for(var vi=0;vi<VIS.length;vi++){
+    var vg=VIS[vi];
+    ctx.setLineDash(vg[4]?[4,6]:[]);
+    ctx.strokeStyle=vg[4]?"rgba(108,139,163,.38)":"rgba(0,217,255,.42)";
+    ctx.beginPath(); ctx.moveTo(vg[0],vg[1]); ctx.lineTo(vg[2],vg[3]); ctx.stroke();
+    ctx.setLineDash([]);
   }
   // labels
   ctx.font="10px ui-monospace,Menlo,monospace";
@@ -2071,7 +2092,8 @@ function orrFrame(now){
   var placed=[];
   for(var bi=0;bi<ORR.bodies.length;bi++){
     var b=ORR.bodies[bi]; if(b.hidden) continue;
-    var lx=b.x+12, ly=b.y-6;
+    var EM=ORR.W<520?98:12;
+    var lx=Math.max(EM,Math.min(ORR.W-EM-58,b.x+12)), ly=b.y-6;
     for(var pz=0;pz<placed.length;pz++){
       if(Math.abs(placed[pz].x-lx)<96 && Math.abs(placed[pz].y-ly)<26){ ly=placed[pz].y+26; pz=-1; }
     }
