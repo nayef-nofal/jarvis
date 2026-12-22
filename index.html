@@ -412,7 +412,8 @@ body.scene.wide .acardx{z-index:30}
 .acardx .r{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(40,215,255,.10)}
 .acardx .btns{display:flex;gap:6px;margin-top:8px}
 .acardx .btns button{flex:1;border:1px solid rgba(40,215,255,.35);background:none;color:#9fd8ea;padding:5px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;cursor:pointer}
-#boot{position:fixed;inset:0;z-index:9999;background:#030A12;display:flex;align-items:center;justify-content:center;transition:opacity .62s ease}
+#boot{position:fixed;inset:0;z-index:9999;background:#02060C;transition:opacity .5s ease}
+#bootCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #boot.out{opacity:0;pointer-events:none}
 html.booting #app{visibility:hidden}
 #boot .bwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px}
@@ -473,26 +474,8 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 body.scene .side > .brand:last-child{padding-bottom:18px}
 </style></head>
 <body>
-<!-- BOOT LAYER: first paint. The mask is a swappable asset (boot-mask.svg); the inline shape below is a
-     deliberate placeholder and is replaced the moment the real asset is dropped in. -->
-<div id="boot">
-  <div class="bwrap">
-    <div class="brings" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="bmaskbox">
-      <img id="bootMask" src="boot-mask.svg" alt="" onerror="this.style.display='none';var p=document.getElementById('bootPh');if(p)p.style.display='block'">
-      <svg id="bootPh" viewBox="0 0 120 140" style="display:none" aria-hidden="true">
-        <path d="M60 8 L96 26 L96 78 Q96 112 60 132 Q24 112 24 78 L24 26 Z" fill="none" stroke="#7cebff" stroke-opacity=".55" stroke-width="1.2"/>
-        <path d="M36 58 Q60 48 84 58" fill="none" stroke="#7cebff" stroke-opacity=".45" stroke-width="1.2"/>
-        <path d="M38 68 Q60 60 82 68 L78 84 Q60 78 42 84 Z" fill="none" stroke="#7cebff" stroke-opacity=".7" stroke-width="1.2"/>
-        <circle cx="60" cy="72" r="3" fill="#7cebff" fill-opacity=".8"/>
-      </svg>
-    </div>
-    <div class="bword">JARVIS<span class="bcur">_</span></div>
-    <div class="bline mono" id="bootLine"></div>
-    <div class="bstamp mono" id="bootStamp">BUILD —</div>
-    <div class="bhint mono" id="bootHint">PLEASE WAIT</div>
-  </div>
-</div>
+<!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
+<div id="boot"><canvas id="bootCv"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -637,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0552", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0553", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1819,16 +1802,191 @@ function navTo(k){
 
 /* ================= command palette + live sync ================= */
 var SYNCAT=0, PALOPEN=false, PALROWS=[], PALSEL=0;
+/* ================= BOOT RENDERER (canvas) =================
+   Ported from Sanad's boot2.py. Geometry below is the same unit-space data;
+   every timing comes from timings.json, which is the source of truth. */
+var BG = {"DOME_R": [[0.0, -1.05], [0.26, -1.042], [0.46, -1.0], [0.62, -0.92], [0.735, -0.8], [0.795, -0.64]], "SIDE_R": [[0.812, -0.44], [0.818, -0.24], [0.815, -0.04], [0.795, 0.14], [0.745, 0.26], [0.665, 0.43], [0.56, 0.6], [0.43, 0.745], [0.295, 0.86], [0.16, 0.908], [0.06, 0.92], [0.0, 0.922]], "FP_TOP_R": [[0.7, -0.4], [0.52, -0.335], [0.3, -0.295], [0.11, -0.275], [0.0, -0.305]], "FP_SIDE_R": [[0.7, -0.4], [0.742, -0.24], [0.734, 0.01], [0.68, 0.23], [0.58, 0.45], [0.47, 0.63], [0.33, 0.785], [0.17, 0.872], [0.0, 0.898]], "EYE_R": [[0.66, -0.13], [0.672, 0.055], [0.628, 0.085], [0.4, 0.098], [0.135, 0.045]], "EYE_LIP_R": [[0.668, -0.168], [0.6, -0.118], [0.4, -0.062], [0.17, 0.008]], "EYE_UNDER_R": [[0.652, 0.11], [0.4, 0.128], [0.16, 0.072]], "CHEEK_R": [[0.545, 0.13], [0.52, 0.33], [0.4, 0.545]], "JAW_R": [[0.66, 0.25], [0.575, 0.45], [0.455, 0.64]], "TEMPLE_R": [[0.7, -0.43], [0.756, -0.25], [0.76, -0.05]]};
+var BOOTT = {desktop:{dur:3.9,fade:[3.30,3.85],eye:[0.30,0.42],punch:0.38,ring:[0.40,0.85],word:[0.50,0.95],check:[0.60,1.00],bar:[[0,1.0,0.52],[1.0,3.20,0.48]]},
+             mobile:{dur:3.2,fade:[2.55,3.10],eye:[0.30,0.42],punch:0.38,ring:[0.40,0.85],word:[0.50,0.95],check:[0.60,1.00],bar:[[0,1.0,0.52],[1.0,2.35,0.48]]},
+             reduced:{dur:2.93,fade:[2.30,2.85]}};
+function lerp(a,b,t){ return a+(b-a)*t }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v) }
+function smoothPts(pts,n){
+  if(!pts||pts.length<3) return pts||[];
+  var out=[];
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[i>0?i-1:0], p1=pts[i], p2=pts[i+1], p3=pts[i+2<pts.length?i+2:pts.length-1];
+    for(var k=0;k<n;k++){
+      var t=k/n, t2=t*t, t3=t2*t;
+      var x=0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3);
+      var y=0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3);
+      out.push([x,y]);
+    }
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+function mir(pts){ var o=[]; for(var i=pts.length-1;i>=0;i--) o.push([-pts[i][0],pts[i][1]]); return o }
+function bootPaths(){
+  var p={};
+  p.sil = smoothPts(BG.DOME_R,12).concat(BG.SIDE_R).concat(smoothPts(mir(BG.SIDE_R),6).slice(1));
+  p.brow = smoothPts(BG.FP_TOP_R,10).concat(mir(smoothPts(BG.FP_TOP_R,10)).slice(1));
+  p.fpsl = smoothPts(BG.FP_SIDE_R,8); p.fpsr = mir(p.fpsl);
+  p.tl = smoothPts(BG.TEMPLE_R,8); p.tr = mir(p.tl);
+  p.el = BG.EYE_R; p.er = mir(BG.EYE_R);
+  p.ll = smoothPts(BG.EYE_LIP_R,8); p.lr = mir(p.ll);
+  p.ul = smoothPts(BG.EYE_UNDER_R,8); p.ur = mir(p.ul);
+  p.cl = smoothPts(BG.CHEEK_R,8); p.cr = mir(p.cl);
+  p.jl = smoothPts(BG.JAW_R,8); p.jr = mir(p.jl);
+  p.crest = smoothPts([[0,-0.245],[0,-0.560],[0,-0.820],[0,-1.040]],8);
+  p.seam = smoothPts([[0,-0.150],[0,0.120],[0,0.330],[0,0.455]],6);
+  return p;
+}
+function bootPoly(ctx,pts,cx,cy,sc){
+  ctx.beginPath();
+  for(var i=0;i<pts.length;i++){
+    var x=cx+pts[i][0]*sc, y=cy+pts[i][1]*sc;
+    if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y);
+  }
+}
+function bootDraw(ctx,W,H,t){
+  var mob = W<520;
+  var T = mob?BOOTT.mobile:BOOTT.desktop;
+  var s = Math.min(W,H)/900;
+  var cx = mob? W*0.5 : W*0.5, cy = mob? H*0.34 : H*0.46;
+  var sc = (mob? Math.min(W*0.30,H*0.16) : Math.min(W*0.115,H*0.20))*1.0;
+  ctx.clearRect(0,0,W,H);
+  // 1 background
+  var g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.75);
+  g.addColorStop(0,"rgb(6,26,52)"); g.addColorStop(1,"rgb(2,6,12)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // 2 light shaft
+  var sh=ctx.createLinearGradient(0,H,0,cy);
+  sh.addColorStop(0,"rgba(0,150,220,.10)"); sh.addColorStop(1,"rgba(0,150,220,0)");
+  ctx.fillStyle=sh; ctx.beginPath();
+  ctx.moveTo(cx-W*0.16,H); ctx.lineTo(cx+W*0.16,H); ctx.lineTo(cx+W*0.05,cy); ctx.lineTo(cx-W*0.05,cy); ctx.closePath(); ctx.fill();
+  // 3 rings
+  var rs = clamp((t-T.ring[0])/(T.ring[1]-T.ring[0]),0,1);
+  ctx.save(); ctx.translate(cx,cy);
+  var R1=sc*1.72, R2=sc*2.05, R3=sc*2.45;
+  ctx.lineWidth=Math.max(1,1.1*s);
+  ctx.strokeStyle="rgba(0,214,255,.30)";
+  for(var k=0;k<3;k++){
+    var a0=rs*Math.PI*1.6+k*2.1, a1=a0+0.9+k*0.25;
+    ctx.beginPath(); ctx.arc(0,0,R1,a0,a1); ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(0,214,255,.18)";
+  for(var k2=0;k2<5;k2++){
+    var b0=-rs*Math.PI*1.2+k2*1.256, b1=b0+0.35;
+    ctx.beginPath(); ctx.arc(0,0,R2,b0,b1); ctx.stroke();
+  }
+  ctx.setLineDash([3,7]); ctx.strokeStyle="rgba(0,214,255,.22)";
+  ctx.beginPath(); ctx.arc(0,0,R3,0,7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  // 4 helmet
+  var P=bootPaths();
+  var build=clamp((t-0.02)/0.28,0,1);
+  // interior scanlines, clipped to the silhouette
+  ctx.save();
+  bootPoly(ctx,P.sil,cx,cy,sc); ctx.closePath(); ctx.clip();
+  ctx.globalAlpha=0.5*build;
+  ctx.strokeStyle="rgba(0,214,255,.16)"; ctx.lineWidth=1;
+  var step=Math.max(3,Math.round(3*s));
+  for(var y=cy-sc*1.05;y<cy+sc*0.94;y+=step){
+    ctx.beginPath(); ctx.moveTo(cx-sc*0.85,y); ctx.lineTo(cx+sc*0.85,y); ctx.stroke();
+  }
+  ctx.globalAlpha=1; ctx.restore();
+  // contour
+  function stroke(pts,w,alpha,col){
+    bootPoly(ctx,pts,cx,cy,sc);
+    ctx.lineWidth=w; ctx.strokeStyle=col; ctx.globalAlpha=alpha; ctx.stroke(); ctx.globalAlpha=1;
+  }
+  var glow=Math.max(4,6*s);
+  ctx.shadowColor="rgba(0,214,255,.85)"; ctx.shadowBlur=glow;
+  stroke(P.sil,Math.max(1.4,1.9*s),build,"rgb(170,246,255)");
+  ctx.shadowBlur=glow*0.5;
+  var parts=[P.brow,P.fpsl,P.fpsr,P.tl,P.tr,P.ll,P.lr,P.ul,P.ur,P.cl,P.cr,P.jl,P.jr,P.crest,P.seam];
+  for(var q=0;q<parts.length;q++) stroke(parts[q],Math.max(0.8,1.0*s),0.55*build,"rgb(0,214,255)");
+  ctx.shadowBlur=0;
+  // 5 eyes
+  var ei=clamp((t-T.eye[0])/(T.eye[1]-T.eye[0]),0,1);
+  if(t>=T.eye[0]){
+    var punch=1+0.35*Math.exp(-Math.pow((t-T.punch)/0.05,2));
+    ctx.shadowColor="rgba(228,255,255,.95)"; ctx.shadowBlur=18*s*ei*punch;
+    ctx.globalAlpha=0.35+0.65*ei;
+    ctx.fillStyle="rgb(228,255,255)";
+    bootPoly(ctx,P.el,cx,cy,sc); ctx.closePath(); ctx.fill();
+    bootPoly(ctx,P.er,cx,cy,sc); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+  }
+  // 6 wordmark + checklist + bar
+  var wy = mob? H*0.60 : H*0.76;
+  var wt=clamp((t-T.word[0])/(T.word[1]-T.word[0]),0,1);
+  var word="JARVIS";
+  var shown=word.slice(0,Math.round(word.length*wt));
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="600 "+Math.round((mob?20:26)*s)+"px ui-monospace,Menlo,monospace";
+  ctx.fillStyle="#e8f6ff";
+  ctx.fillText(shown+(wt<1?"_":""),mob?W*0.5:cx,wy);
+  ctx.font="400 "+Math.round(9*s)+"px ui-monospace,Menlo,monospace";
+  ctx.fillStyle="rgba(124,235,255,.75)";
+  ctx.fillText("INITIALIZING",(mob?W*0.5:cx),wy+22*s);
+  // bar
+  var bw=(mob?W*0.72:W*0.30), bx=(mob?W*0.14:cx-bw/2), by=wy+40*s, bh=Math.max(4,5*s);
+  var p=0;
+  var segs=T.bar;
+  for(var si=0;si<segs.length;si++){
+    var a=segs[si][0], b=segs[si][1], share=segs[si][2];
+    if(t>a) p+=share*clamp((t-a)/(b-a),0,1);
+  }
+  ctx.strokeStyle="rgba(0,214,255,.30)"; ctx.lineWidth=1;
+  ctx.strokeRect(bx,by,bw,bh);
+  ctx.fillStyle="rgba(0,214,255,.85)";
+  ctx.fillRect(bx+1,by+1,(bw-2)*p,bh-2);
+  // checklist
+  var ck=clamp((t-T.check[0])/(T.check[1]-T.check[0]),0,1);
+  var items=["CORE LINK","MEMORY","AGENTS","ORRERY"];
+  ctx.textAlign="left"; ctx.font="400 "+Math.round(8.5*s)+"px ui-monospace,Menlo,monospace";
+  var lx=mob?W*0.14:cx+bw/2+18*s, ly=by+bh*0.5-(items.length-1)*6*s;
+  for(var ii=0;ii<items.length;ii++){
+    var on=ck>=(ii+1)/items.length;
+    ctx.fillStyle=on?"rgba(0,245,176,.9)":"rgba(108,139,163,.5)";
+    ctx.fillText((on?"[x] ":"[ ] ")+items[ii],lx,ly+ii*12*s);
+  }
+  // 7 fade handled by the caller
+  var f=clamp((t-T.fade[0])/(T.fade[1]-T.fade[0]),0,1);
+  return {fade:f, done:t>=T.dur};
+}
+
 /* ---------- boot: first paint, real readiness, skippable, honest ---------- */
-var BOOT={ok:{},need:2,gone:false,ready:false,rm:false};
+var BOOT={ok:{},need:2,gone:false,ready:false,rm:false,beatDone:false};
 function bootStart(){
-  var b=$("boot"); if(!b) return;
+  var b=$("boot"), cv=$("bootCv"); if(!b||!cv) return;
   BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   BOOT.need=document.body.classList.contains("scene")?2:1;
-  var line=$("bootLine"), txt="LOADING JARVIS";
-  if(BOOT.rm||!line){ if(line) line.textContent=txt; }
-  else { var i=0; line.textContent=""; (function step(){ if(!line||BOOT.gone) return; line.textContent=txt.slice(0,i); i++; if(i<=txt.length) setTimeout(step,45); })(); }
-  try{ fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){ var s=$("bootStamp"); if(v&&v.build&&s) s.textContent="BUILD "+v.build; }).catch(function(){}); }catch(e){}
+  var ctx=cv.getContext("2d");
+  function size(){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(window.innerWidth*dpr); cv.height=Math.round(window.innerHeight*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size(); window.addEventListener("resize",size);
+  var T=(window.innerWidth<520)?BOOTT.mobile:BOOTT.desktop;
+  var t0=Date.now();
+  if(BOOT.rm){
+    var r=bootDraw(ctx,window.innerWidth,window.innerHeight,T.dur-0.05);
+    BOOT.beatDone=true;
+  } else {
+    (function loop(){
+      if(BOOT.gone) return;
+      var t=(Date.now()-t0)/1000;
+      var st=bootDraw(ctx,window.innerWidth,window.innerHeight,t);
+      if(st.done) BOOT.beatDone=true;
+      if(t>30) return;
+      requestAnimationFrame(loop);
+    })();
+  }
+  try{ fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){ var st2=$("bootStamp"); if(v&&v.build&&st2) st2.textContent="BUILD "+v.build; }).catch(function(){}); }catch(e){}
   b.addEventListener("click",bootSkip);
   document.addEventListener("keydown",bootSkip,true);
   setTimeout(function(){ if(!token) bootHit("data") },700);
@@ -1836,8 +1994,12 @@ function bootStart(){
 function bootSkip(){ if(BOOT.ready&&!BOOT.gone) bootDismiss(); }
 function bootHit(k){
   if(BOOT.gone||BOOT.ok[k]) return;
-  BOOT.ok[k]=1; var n=0; for(var x in BOOT.ok){ if(BOOT.ok[x]) n++ }
-  if(n>=BOOT.need) bootReadyNow();
+  BOOT.ok[k]=1; bootMaybeReady();
+}
+function bootMaybeReady(){
+  if(BOOT.gone||BOOT.ready) return;
+  var n=0; for(var x in BOOT.ok){ if(BOOT.ok[x]) n++ }
+  if(n>=BOOT.need && BOOT.beatDone) bootReadyNow();
 }
 function bootReadyNow(){
   if(BOOT.ready) return;
