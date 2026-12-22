@@ -412,7 +412,7 @@ body.scene.wide .acardx{z-index:30}
 .acardx .r{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(40,215,255,.10)}
 .acardx .btns{display:flex;gap:6px;margin-top:8px}
 .acardx .btns button{flex:1;border:1px solid rgba(40,215,255,.35);background:none;color:#9fd8ea;padding:5px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;cursor:pointer}
-#boot{position:fixed;inset:0;z-index:9999;background:#02060C;transition:opacity .5s ease}
+#boot{position:fixed;inset:0;z-index:9999;background:#01040b;transition:opacity .5s ease}
 #bootCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #boot.out{opacity:0;pointer-events:none}
 html.booting #app{visibility:hidden}
@@ -475,7 +475,19 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#01040b;height:100vh;height:100dvh"><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:none;background:#01040b"></video><canvas id="bootCv"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
+<div id="boot" style="background:#01040b;height:100vh;height:100dvh"><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:none;background:#01040b"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
+<script>
+(function(){
+  var v=document.getElementById("bootVid"); if(!v) return;
+  var rm=false; try{ rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+  var sm=window.innerWidth<520;
+  v.poster = sm ? "./boot/boot2-390-poster.jpg" : "./boot/boot2-poster.jpg";
+  v.src = rm ? "./boot/boot2-reduced-379bf42f.mp4" : (sm ? "./boot/boot2-motion-390-80604a66.mp4" : "./boot/boot2-motion-3ed511a4.mp4");
+  v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted","");
+  v.style.display="block";
+  try{ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+})();
+</script>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -620,7 +632,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0573", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0574", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1437,7 +1449,22 @@ function buildSync(){
 }
 buildSync();
 setInterval(buildSync,60000);
-setTimeout(function(){ try{ bootStart(); }catch(e){ try{ console.error("boot",e) }catch(_){} } },0);
+function bootDecide(){
+  var v=document.getElementById("bootVid");
+  if(!v){ try{ bootStart(); }catch(e){} return; }
+  var done=false;
+  function fallback(){ if(done) return; done=true; try{ bootStart(); }catch(e){} }
+  v.addEventListener("error",fallback);
+  v.addEventListener("stalled",function(){ setTimeout(function(){ if(v.readyState===0) fallback(); },1200); });
+  setTimeout(function(){ if(!done && v.readyState===0) fallback(); },2500);
+  v.addEventListener("playing",function(){
+    if(done) return;
+    var d=isFinite(v.duration)&&v.duration>0?v.duration:3.9;
+    setTimeout(function(){ if(BOOT.gone) return; BOOT.beatDone=true; bootMaybeReady(); }, Math.round(d*1000));
+  });
+  setTimeout(function(){ if(!BOOT.gone&&!BOOT.ready){ BOOT.ok.data=1; BOOT.ok.scene=1; BOOT.beatDone=true; bootMaybeReady(); } },12000);
+}
+setTimeout(function(){ try{ bootDecide(); }catch(e){ try{ console.error("boot",e) }catch(_){} } },0);
 
 
 
@@ -1980,18 +2007,9 @@ function bootDraw(ctx,W,H,t){
 var BOOT={ok:{},need:2,gone:false,ready:false,rm:false,beatDone:false};
 function bootStart(){
   var b=$("boot"), cv=$("bootCv"); if(!b||!cv) return;
-  /* the approved boot screen is the delivered render, played inline. The canvas is the fallback. */
   var vd=$("bootVid");
-  if(vd){
-    var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var small=window.innerWidth<520;
-    vd.src = rm ? "./boot/boot2-reduced-379bf42f.mp4"
-                : (small ? "./boot/boot2-motion-390-80604a66.mp4" : "./boot/boot2-motion-3ed511a4.mp4");
-    vd.muted=true; vd.playsInline=true; vd.setAttribute("playsinline","");
-    vd.addEventListener("error",function(){ vd.style.display="none"; });
-    vd.addEventListener("playing",function(){ vd.style.display="block"; if(cv) cv.style.display="none"; });
-    try{ var pr=vd.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
-  }
+  if(vd){ vd.style.display="none"; }
+  if(cv){ cv.style.display="block"; cv.style.opacity="1"; }
   BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   BOOT.need=document.body.classList.contains("scene")?2:1;
   var ctx=cv.getContext("2d");
