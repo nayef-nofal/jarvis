@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0555", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0556", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1990,6 +1990,7 @@ function bootStart(){
   b.addEventListener("click",bootSkip);
   document.addEventListener("keydown",bootSkip,true);
   setTimeout(function(){ if(!token) bootHit("data") },700);
+  setTimeout(function(){ if(!BOOT.gone&&!BOOT.ready){ BOOT.ok.data=1; BOOT.ok.scene=1; BOOT.beatDone=true; bootMaybeReady(); } },12000);
 }
 function bootSkip(){ if(BOOT.ready&&!BOOT.gone) bootDismiss(); }
 function bootHit(k){
@@ -1998,8 +1999,9 @@ function bootHit(k){
 }
 function bootMaybeReady(){
   if(BOOT.gone||BOOT.ready) return;
+  var need=document.body.classList.contains("scene")?2:1;   /* no scene on screen means nothing to wait for */
   var n=0; for(var x in BOOT.ok){ if(BOOT.ok[x]) n++ }
-  if(n>=BOOT.need && BOOT.beatDone) bootReadyNow();
+  if(n>=need && BOOT.beatDone) bootReadyNow();
 }
 function bootReadyNow(){
   if(BOOT.ready) return;
