@@ -355,6 +355,25 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 .acard .acts{display:flex;gap:6px;margin-top:8px}
 .acard .acts button{flex:1;border:1px solid var(--line);padding:5px 6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mut)}
 .acard .acts button:hover{color:var(--accent);border-color:rgba(40,215,255,.45)}
+/* instruments */
+.inst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:2px 0 0}
+.g2{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.g2 svg{width:100%;max-width:104px;height:auto;display:block}
+.g2 .v{font-family:var(--mono);font-size:18px;color:#eaf8ff;line-height:1}
+.g2 .l{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);text-align:center}
+.legend{margin-top:8px;border-top:1px solid rgba(40,215,255,.12)}
+.legend .lr{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mut);border-bottom:1px solid rgba(40,215,255,.07);padding:4px 0}
+.legend .lr b{color:#eaf8ff;font-weight:400}
+.corewrap{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;height:100%;min-height:0}
+.cring{position:relative;flex:1 1 auto;display:grid;place-items:center;min-width:0;height:100%}
+.cring svg{width:min(100%,260px);height:auto;display:block}
+.cring .orb{position:absolute;width:74px;height:74px}
+.tick{width:84px;flex:0 0 84px;overflow:hidden;font-family:var(--mono);font-size:9px;line-height:1.55;color:var(--dim)}
+.tick.r{text-align:right}
+.tick b{display:block;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tick .tm{color:rgba(40,215,255,.65)}
+.core .ver{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim)}
+@media (max-width:900px){.tick{display:none}.cring svg{width:min(100%,240px)}}
 </style></head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
@@ -411,16 +430,10 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
     <section class="pnl" style="grid-area:ov"><h3>AI CORE OVERVIEW<span class="r">LIVE</span></h3><div class="bd" id="ovBody"></div></section>
 
     <section class="pnl core" style="grid-area:core">
-      <div class="sphere">
-        <div class="ring r1"><span class="sat" style="top:-2px;left:50%"></span></div>
-        <div class="ring r2"><span class="sat" style="bottom:6px;right:18%"></span></div>
-        <div class="ring r3"></div>
-        <div class="orbit o1"><i style="top:-3px;left:50%"></i></div>
-        <div class="orbit o2"><i style="bottom:10px;right:14%"></i></div>
-        <div class="orbit o3"><i style="top:22%;left:-2px"></i></div>
-        <div class="scan"></div>
-        <svg class="dring" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="112" fill="none" stroke="rgba(255,184,107,.40)" stroke-width="1" stroke-dasharray="4 10"/><circle cx="120" cy="120" r="96" fill="none" stroke="rgba(159,179,194,.32)" stroke-width="1" stroke-dasharray="2 14"/></svg>
-        <div class="orb"></div>
+      <div class="corewrap">
+        <div class="tick l" id="tickL"></div>
+        <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
+        <div class="tick r" id="tickR"></div>
       </div>
       <div class="ver" id="coreVer">v3.0 · BUILD —</div>
     </section>
@@ -497,7 +510,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0410", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0420", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1235,7 +1248,7 @@ function loadRooms(){
       if(x.room===cur){ ROOMSEEN[x.room]=x.n; saveSeen(); }
       markRoom(x.room,x.n,x.role);
     }
-    paintDotsFromRooms(); fillAgents(); syncMark();
+    paintDotsFromRooms(); fillAgents(); fillRing(); fillTickers(); syncMark();
   }).catch(function(){});
 }
 function pad2(n){ return ("0"+n).slice(-2) }
@@ -1261,15 +1274,17 @@ function agentState(id){
 function fillOverview(d){
   var b=$("ovBody"); if(!b) return;
   var rows=(d&&d.rows)||[];
+  var tasks=rows.filter(function(r){var k=String(r.kind||"").toLowerCase(); return k!=="tool"&&k!=="meta"});
+  var live=tasks.filter(function(r){return !/blocked/i.test(String(r.state||""))}).length;
   var tools=rows.filter(function(r){return String(r.kind||"").toLowerCase()==="tool"});
   var on=tools.filter(function(r){return /connect|on|ok/i.test(String(r.state||""))}).length;
-  var items=[["◉","AI Core",agentState("jarvis")]];
+  var oc=onlineCount();
   if(MEMBER){
     var lastReply="";
     for(var li=lastHist.length-1;li>=0;li--){ if(String(lastHist[li].role)==="agent"){ lastReply=String(lastHist[li].ts||"").slice(11,16); break; } }
-    items=[["◉","Your agent",lastReply?("LAST "+lastReply):"AWAITING REPLY"]];
-    if(memMsgs>0) items.push(["▤","Your room",memMsgs+" messages"]);
-    if(lastMs!=null) items.push(["⌁","Link",lastMs+"ms"]);
+    var items=[["\u25c9","Your agent",lastReply?("LAST "+lastReply):"AWAITING REPLY"],
+               ["\u25a4","Your room",memMsgs+" MESSAGES"],
+               ["\u231c","Link",(lastMs==null?"\u2014":lastMs+"MS")]];
     b.innerHTML="";
     for(var mi=0;mi<items.length;mi++){
       var mr=el("div","orow");
@@ -1280,19 +1295,23 @@ function fillOverview(d){
     }
     return;
   }
-  if(memMsgs>0) items.push(["▤","Thread rows",memMsgs+" stored"]);
-  var oc=onlineCount();
-  if(oc>0) items.push(["◍","Agents",oc+" online"]);
-  if(on>0) items.push(["⚙","Tools",on+" connected"]);
-  if(lastMs!=null) items.push(["⌁","Link",lastMs+"ms"]);
+  var tPct=tasks.length?Math.round(live/tasks.length*100):0;
+  var aPct=Math.round(oc/3*100);
+  var lPct=lastMs==null?0:Math.max(4,Math.min(100,Math.round(100-lastMs/12)));
   b.innerHTML="";
-  for(var i=0;i<items.length;i++){
-    var r=el("div","orow");
-    r.appendChild(el("span","ic",items[i][0]));
-    r.appendChild(el("span","nm",items[i][1]));
-    r.appendChild(el("span","stt",String(items[i][2]).toUpperCase()));
-    b.appendChild(r);
-  }
+  var strip=el("div","inst");
+  function g(p,v,l){ var w=el("div","g2"); w.innerHTML=tickGauge(p,v,l); return w }
+  strip.appendChild(g(tPct,String(live)+"/"+tasks.length,"TASKS LIVE"));
+  strip.appendChild(g(aPct,String(oc)+"/3","AGENTS"));
+  strip.appendChild(g(lPct,lastMs==null?"\u2014":lastMs+"ms","LINK"));
+  b.appendChild(strip);
+  var lg=el("div","legend");
+  function lr(k,v){ var r=el("div","lr"); r.appendChild(el("span","",k)); r.appendChild(el("b","",String(v))); lg.appendChild(r) }
+  lr("THREAD ROWS",memMsgs+" STORED");
+  lr("TOOLS CONNECTED",on+"/"+tools.length);
+  lr("BLOCKED",tasks.filter(function(r){return /blocked/i.test(String(r.state||""))}).length+" TASKS");
+  b.appendChild(lg);
+  fillRing(); fillTickers();
 }
 
 /* --- tasks / mission timeline --- */
@@ -1592,6 +1611,77 @@ function palRun(){
     else if(k==="Enter"){ e.preventDefault(); palRun(); }
   });
 })();
+
+/* ================= instruments: real gauges, ring, tickers ================= */
+function arcPath(cx,cy,r,a0,a1){
+  function p(a){ var rad=(a-90)*Math.PI/180; return [cx+r*Math.cos(rad), cy+r*Math.sin(rad)] }
+  var s=p(a0), e=p(a1), large=(a1-a0)>180?1:0;
+  return "M"+s[0].toFixed(2)+" "+s[1].toFixed(2)+" A"+r+" "+r+" 0 "+large+" 1 "+e[0].toFixed(2)+" "+e[1].toFixed(2);
+}
+function tickGauge(pct,val,label){
+  var p=Math.max(0,Math.min(100,Math.round(pct||0)));
+  var ticks="", N=36;
+  for(var i=0;i<N;i++){
+    var a=i*(270/(N-1));
+    var lit=i<Math.round(N*p/100);
+    var r1=44, r2=(i%6===0)?36:39.5;
+    var rad=(a+135-270)*Math.PI/180;
+    var x1=50+r1*Math.cos(rad), y1=50+r1*Math.sin(rad), x2=50+r2*Math.cos(rad), y2=50+r2*Math.sin(rad);
+    ticks+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(lit?"#2fd7ff":"rgba(159,179,194,.28)")+'" stroke-width="'+(i%6===0?1.6:1)+'"/>';
+  }
+  var a0=135, a1=135+270;
+  var arc=arcPath(50,50,31,a0,a0+(270*p/100));
+  return '<svg viewBox="0 0 100 100">'
+    + '<circle cx="50" cy="50" r="31" fill="none" stroke="rgba(40,215,255,.12)" stroke-width="6"/>'
+    + '<path d="'+arc+'" fill="none" stroke="#2fd7ff" stroke-width="6"/>'
+    + ticks
+    + '</svg>'
+    + '<div class="v">'+val+'</div><div class="l">'+label+'</div>';
+}
+function fillRing(){
+  var el0=$("coreRing"); if(!el0) return;
+  var ids=["jarvis","sanad","bridge","member:mariam"], max=1;
+  for(var i=0;i<ids.length;i++){ var r=ROOMINFO[ids[i]]; if(r&&r.n>max) max=r.n }
+  var out="", seg=360/ids.length, gap=14;
+  for(var k=0;k<ids.length;k++){
+    var ri=ROOMINFO[ids[k]]||{n:0};
+    var share=max?ri.n/max:0;
+    var a0=k*seg+gap/2, a1=a0+(seg-gap)*Math.max(0.02,share);
+    out+='<path d="'+arcPath(120,120,104,a0,a1)+'" fill="none" stroke="'+(k===0?"#2fd7ff":k===1?"#3ea8c9":k===2?"#7fe3d0":"#ffb86b")+'" stroke-width="9" opacity="'+(ri.n?0.92:0.15)+'"/>';
+  }
+  var ticks="";
+  for(var t=0;t<72;t++){
+    var a=t*5, rad=(a-90)*Math.PI/180, r1=116, r2=(t%6===0)?108:112;
+    ticks+='<line x1="'+(120+r1*Math.cos(rad)).toFixed(1)+'" y1="'+(120+r1*Math.sin(rad)).toFixed(1)+'" x2="'+(120+r2*Math.cos(rad)).toFixed(1)+'" y2="'+(120+r2*Math.sin(rad)).toFixed(1)+'" stroke="rgba(159,179,194,'+(t%6===0?".45":".18")+')" stroke-width="1"/>';
+  }
+  out+='<circle cx="120" cy="120" r="96" fill="none" stroke="rgba(40,215,255,.16)" stroke-width="1"/>'+ticks;
+  out+='<circle cx="120" cy="120" r="84" fill="none" stroke="rgba(40,215,255,.10)" stroke-width="1" stroke-dasharray="2 6"/>';
+  el0.innerHTML=out;
+}
+function fillTickers(){
+  var L=$("tickL"), R=$("tickR");
+  if(L){
+    L.innerHTML="";
+    var lines=(lastAct&&lastAct.lines)||[];
+    L.appendChild(el("div","tm","ACTIVITY"));
+    for(var i=lines.length-1;i>=0&&i>lines.length-7;i--){
+      var b=el("b","",String(lines[i].t||"").slice(0,5)+" "+String(lines[i].x||"").slice(0,26));
+      L.appendChild(b);
+    }
+    if(!lines.length) L.appendChild(el("b","","NO FEED"));
+  }
+  if(R){
+    R.innerHTML="";
+    var ids=["jarvis","sanad","bridge","member:mariam"];
+    R.appendChild(el("div","tm","ROOMS"));
+    for(var k=0;k<ids.length;k++){
+      var r=ROOMINFO[ids[k]]; if(!r) continue;
+      var nm=ids[k].indexOf("member:")===0?ids[k].slice(7).toUpperCase():ids[k].toUpperCase();
+      R.appendChild(el("b","",nm+" "+r.n+(r.last?" · "+String(r.last).slice(11,16):"")));
+    }
+    if(!R.children.length) R.appendChild(el("b","","NO ROOMS"));
+  }
+}
 
 /* boot */
 (function(){
