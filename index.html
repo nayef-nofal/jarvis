@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0590", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0591", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2440,7 +2440,12 @@ function orrResize(){
   if(!ORR.cv) return;
   var r=ORR.cv.getBoundingClientRect();
   ORR.dpr=Math.min(2,window.devicePixelRatio||1);
-  ORR.W=Math.max(1,Math.round(r.width)); ORR.H=Math.max(1,Math.round(r.height));
+  /* never size a canvas off an unlaid-out parent: clamp to the viewport, refuse absurd numbers */
+  var cw=Math.min(r.width, window.innerWidth), ch=Math.min(r.height, window.innerHeight);
+  if(!(cw>2)||!(ch>2)) return;
+  var pxw=Math.round(cw*ORR.dpr), pxh=Math.round(ch*ORR.dpr);
+  if(pxw<2||pxh<2||pxw>4096||pxh>4096||pxw*pxh>4200000) return;   /* hard cap on the allocation */
+  ORR.W=Math.max(1,Math.round(cw)); ORR.H=Math.max(1,Math.round(ch));
   ORR.cv.width=Math.round(ORR.W*ORR.dpr); ORR.cv.height=Math.round(ORR.H*ORR.dpr);
   ORR.ctx.setTransform(ORR.dpr,0,0,ORR.dpr,0,0);
   orrBake();
