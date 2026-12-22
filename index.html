@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0585", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0586", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2524,7 +2524,7 @@ function agentHealth(id){
 var ORR_LAST=0, ORR_RC=0;
 function orrFrame(now){
   var scene=document.body.classList.contains("scene");
-  if(!scene||document.hidden||!ORR.ctx){ ORR.running=false; return; }   /* no loop behind the chat */
+  if(!token||!scene||document.hidden||!ORR.ctx){ ORR.running=false; return; }   /* no loop behind the chat */
   requestAnimationFrame(orrFrame);
   if(!ORR.W){ return; }
   now=now||Date.now();
@@ -2699,6 +2699,7 @@ function orrIds(){
   }
 }
 function orrEnsure(){
+  if(!token) return;                      /* no scene work before the gate is passed */
   if(document.body.classList.contains("scene")&&!document.hidden&&!ORR.running){ ORR.running=true; requestAnimationFrame(orrFrame); }
 }
 function orrWide(){
