@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0561", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0562", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1250,7 +1250,7 @@ function loadActivity(){
   api({action:"activity",token:token}).then(function(r){
     if(WSEQ>s) return;
     if(!r||!r.ok){ if(r&&r.auth===false) gate(); syncFail(); return; }
-    syncMark(); lastAct=r; renderActivity(r);
+    syncMark(); lastAct=r; actPulse(r); renderActivity(r);
   }).catch(function(){ syncFail(); });
 }
 function shortLog(l){
@@ -2246,7 +2246,29 @@ function earthDraw(ctx,cx,cy,Rpx,cam,spin,light){
 }
 
 /* ================= ORRERY SCENE ================= */
-var ORR={cv:null,ctx:null,W:0,H:0,dpr:1,R:1.05,fov:50,lat:{},start:Date.now(),busyUntil:0,sel:null};
+var ORR={cv:null,ctx:null,W:0,H:0,dpr:1,R:1.05,fov:50,lat:{},start:Date.now(),busyUntil:0,sel:null,pulse:{}};
+var ACT_SEEN=null;
+function actKey(l){ return String(l.t)+"|"+String(l.actor)+"|"+String(l.action)+"|"+String(l.x).slice(0,48); }
+/* only a new activity line makes a body light up. First load marks everything seen, so the scene starts quiet. */
+function actPulse(d){
+  var lines=(d&&d.lines)||[], i, k;
+  if(!ACT_SEEN){
+    ACT_SEEN={};
+    for(i=0;i<lines.length;i++) ACT_SEEN[actKey(lines[i])]=1;
+    return 0;
+  }
+  var fired=0, now=Date.now();
+  for(i=0;i<lines.length;i++){
+    k=actKey(lines[i]);
+    if(ACT_SEEN[k]) continue;
+    ACT_SEEN[k]=1;
+    var who=String(lines[i].actor||"").toUpperCase();
+    for(var j=0;j<ORR_AGENTS.length;j++){
+      if(ORR_AGENTS[j].id===who){ ORR.pulse[who]=now; fired++; break; }
+    }
+  }
+  return fired;
+}
 var ROSTER_FALLBACK=[
   {name:"JARVIS",id:"JARVIS",band:"inner"},{name:"SANAD",id:"SANAD",band:"inner"},
   {name:"BRIDGE",id:"BRIDGE",band:"inner"},{name:"MARIAM",id:"MARIAM",band:"inner"},
@@ -2261,19 +2283,36 @@ var ROSTER_FALLBACK=[
 var ROSTER=ROSTER_FALLBACK, ORR_AGENTS=[];
 var IN_PLANES=[[0.10,1.00,0.22],[0.35,0.62,-0.70],[-0.55,0.44,0.71],[0.62,-0.30,0.72]];
 var OUT_PLANE=[0.10,0.24,0.965];   /* nearly face-on: no parked body hides behind the globe */
+var GOLD=2.399963229728653;
+/* every body gets its own ring: its own radius, its own inclination, its own phase.
+   working agents stay near the core, the parked ones spread through the middle and outer bands. */
+function orbitFor(k,band){
+  var inc, az, rad;
+  if(band==="inner"){
+    rad = 2.28 + k*0.21;
+    inc = 0.28 + ((k*0.381966)%1)*0.55;
+    az  = k*GOLD;
+  } else {
+    rad = 3.15 + ((k*0.618034)%1)*1.62;
+    inc = 0.22 + ((k*0.414214)%1)*1.16;
+    az  = k*GOLD + 0.7;
+  }
+  var n=[Math.sin(inc)*Math.cos(az), Math.cos(inc), Math.sin(inc)*Math.sin(az)];
+  return {n:n, rad:rad, ph:(k*GOLD)%(Math.PI*2), spd:(band==="inner"?0.075:0.028)+0.006*(k%5)};
+}
 function orrBuildAgents(){
   ORR_AGENTS=[];
   var inner=[],outer=[],k;
   for(k=0;k<ROSTER.length;k++){ (String(ROSTER[k].band||"outer")==="inner"?inner:outer).push(ROSTER[k]); }
   for(k=0;k<inner.length;k++){
-    var ai=inner[k];
+    var ai=inner[k], oi=orbitFor(k,"inner");
     ORR_AGENTS.push({id:String(ai.id||ai.name).toUpperCase(),nm:ai.name,band:"inner",
-      n:IN_PLANES[k%IN_PLANES.length],ph:k*1.72,spd:0.085+0.012*k,rad:2.55});
+      n:oi.n,ph:oi.ph,spd:oi.spd,rad:oi.rad});
   }
   for(k=0;k<outer.length;k++){
-    var ao=outer[k];
+    var ao=outer[k], oo=orbitFor(k,"outer");
     ORR_AGENTS.push({id:String(ao.id||ao.name).toUpperCase(),nm:ao.name,band:"outer",
-      n:OUT_PLANE,ph:k/outer.length*Math.PI*2,spd:0.035,rad:4.05});
+      n:oo.n,ph:oo.ph,spd:oo.spd,rad:oo.rad});
   }
 }
 function loadRoster(){
@@ -2410,16 +2449,14 @@ function orrFrame(now){
   var pulsePeriod=busy?1.4:3.7;
   ORR.bodies=[];
   var VIS=[];
-  var outerDrawn=false;
   for(var i=0;i<ORR_AGENTS.length;i++){
     var a=ORR_AGENTS[i], pb=planeBasis(a.n);
     var ms=ORR.lat[a.id], band=latBand(ms), rad=a.rad||band.r;
     var health=agentHealth(a.id), light=agentLight(a,sec);
-    if(a.band==="outer"){ if(outerDrawn) { } else { outerDrawn=true; } }
     // orbit polyline split by occlusion
-    var N=a.band==="outer"?160:180, prev=null;
+    var N=a.band==="outer"?96:140, prev=null;
     ctx.lineWidth=1;
-    for(var k=0;k<=N&&!(a.band==="outer"&&ORR_AGENTS[i-1]&&ORR_AGENTS[i-1].band==="outer");k++){
+    for(var k=0;k<=N;k++){
       var ang=k/N*Math.PI*2;
       var P=[rad*(Math.cos(ang)*pb.u[0]+Math.sin(ang)*pb.w[0]),
              rad*(Math.cos(ang)*pb.u[1]+Math.sin(ang)*pb.w[1]),
@@ -2443,17 +2480,18 @@ function orrFrame(now){
            rad*(Math.cos(th)*pb.u[1]+Math.sin(th)*pb.w[1]),
            rad*(Math.cos(th)*pb.u[2]+Math.sin(th)*pb.w[2])];
     var bs=orrProj(B,cam), bh=orrHidden(B,cam);
-    // work pulses: core -> body
-    if(cx&&bs){
-      for(var pi=0;pi<2;pi++){
-        var ph=((sec/pulsePeriod)+pi*0.5+i*0.17)%1;
+    // a pulse means an event, not a heartbeat: one dot, core to that body, then gone
+    if(cx&&bs&&ORR.pulse&&ORR.pulse[a.id]){
+      var age=(Date.now()-ORR.pulse[a.id])/1000;
+      if(age<1.6){
+        var ph=age/1.6;
         var Pp=[B[0]*ph,B[1]*ph,B[2]*ph];
         var ps=orrProj(Pp,cam), ph2=orrHidden(Pp,cam);
         if(ps&&!ph2){
-          ctx.fillStyle="rgba(124,235,255,"+(0.9*(1-Math.abs(ph-0.5)*0.6)).toFixed(2)+")";
-          ctx.beginPath(); ctx.arc(ps[0],ps[1],1.9,0,7); ctx.fill();
+          ctx.fillStyle="rgba(124,235,255,"+(0.95*(1-ph*0.75)).toFixed(2)+")";
+          ctx.beginPath(); ctx.arc(ps[0],ps[1],2.0,0,7); ctx.fill();
         }
-      }
+      } else { delete ORR.pulse[a.id]; }
     }
     if(bs){
       ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:light.col,al:light.a,ms:ms,seen:health.seen,band:a.band});
@@ -2580,6 +2618,7 @@ function orrBoot(){
   orrIds(); orrWide();
   window.addEventListener("resize",function(){ orrWide(); orrResize(); });
   setInterval(orrWide,1500); setTimeout(orrPlace,700);
+  setInterval(function(){ if(!document.hidden&&token) loadActivity(); },15000);
   loadRoster();
   orrSetup();
   requestAnimationFrame(orrFrame);
