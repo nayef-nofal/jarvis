@@ -636,7 +636,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0579", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0580", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2068,6 +2068,8 @@ function bootReadyNow(){
 function bootDismiss(){
   if(BOOT.gone||!BOOT.ready) return;
   BOOT.gone=true;
+  var bv=$("bootVid");
+  if(bv){ try{ bv.pause(); }catch(e){} try{ bv.removeAttribute("src"); bv.load(); }catch(e){} if(bv.parentNode) bv.parentNode.removeChild(bv); }
   var b=$("boot");
   document.documentElement.classList.remove("booting");
   if(!b) return;
@@ -2525,11 +2527,10 @@ function agentHealth(id){
 }
 var ORR_LAST=0, ORR_RC=0;
 function orrFrame(now){
-  requestAnimationFrame(orrFrame);
-  if(!ORR.ctx) return;
-  if(document.hidden) return;
   var scene=document.body.classList.contains("scene");
-  if(!scene||!ORR.W){ return; }
+  if(!scene||document.hidden||!ORR.ctx){ ORR.running=false; return; }   /* no loop behind the chat */
+  requestAnimationFrame(orrFrame);
+  if(!ORR.W){ return; }
   now=now||Date.now();
   var fm=window.__f||(window.__f={t:0,n:0,fps:0});      /* measured, not guessed */
   fm.n++;
@@ -2701,6 +2702,9 @@ function orrIds(){
     if(ar) ps[i].id="pnl-"+ar;
   }
 }
+function orrEnsure(){
+  if(document.body.classList.contains("scene")&&!document.hidden&&!ORR.running){ ORR.running=true; requestAnimationFrame(orrFrame); }
+}
 function orrWide(){
   var g=$("grid"); if(!g) return;
   var wide=document.body.classList.contains("scene") && g.getBoundingClientRect().width>=1060;
@@ -2720,10 +2724,12 @@ function orrPlace(){
 function orrBoot(){
   orrIds(); orrWide();
   window.addEventListener("resize",function(){ orrWide(); orrResize(); });
-  setInterval(orrWide,1500); setTimeout(orrPlace,700);
-  setInterval(function(){ if(!document.hidden&&token) loadActivity(); },15000);
+  setInterval(function(){ orrWide(); orrEnsure(); },1500); setTimeout(orrPlace,700);
+  setInterval(function(){ if(!document.hidden&&token&&document.body.classList.contains("chat-hidden")) loadActivity(); },15000);
   loadRoster();
   orrSetup();
+  ORR.running=true;
+  document.addEventListener("visibilitychange",orrEnsure);
   requestAnimationFrame(orrFrame);
   var bar=$("orbar");
   if(bar){
