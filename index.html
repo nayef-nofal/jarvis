@@ -634,7 +634,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0601", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0602", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1460,6 +1460,7 @@ function buildSync(){
 buildSync();
 setInterval(buildSync,60000);
 function bootDecide(){
+  var st0=$("bootStamp"); if(st0) st0.textContent="BUILD "+BUILD;   /* the stamp never waits on a fetch */
   BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var beatSoon=function(ms){ setTimeout(function(){ if(BOOT.gone) return; BOOT.beatDone=true; bootMaybeReady(); }, ms||1400); };
   setTimeout(function(){ if(!BOOT.gone&&!BOOT.ready){ BOOT.ok.data=1; BOOT.ok.scene=1; bootMaybeReady(); } },8000);
@@ -2062,7 +2063,6 @@ function bootStart(){
       requestAnimationFrame(loop);
     })();
   }
-  try{ fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){ var st2=$("bootStamp"); if(v&&v.build&&st2) st2.textContent="BUILD "+v.build; }).catch(function(){}); }catch(e){}
   b.addEventListener("click",bootSkip);
   document.addEventListener("keydown",bootSkip,true);
   setTimeout(function(){ if(!token) bootHit("data") },700);
