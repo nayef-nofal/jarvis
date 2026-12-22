@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0595", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0596", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -761,7 +761,7 @@ function applyIdentity(){
     }).catch(function(){});
   }catch(e){}
 }
-function enter(){ mark_("enter"); unlockShell(); bootHit("data"); mark_("enter-shell"); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
+function enter(){ mark_("enter"); setTimeout(function(){ if(token&&!ORR.baked){ try{ orrBoot(); }catch(e){ mark_("orrBoot-error"); } } },300); unlockShell(); bootHit("data"); mark_("enter-shell"); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
 setInterval(function(){ try{ if(!token) lockShell(); }catch(e){} },1200);
 function lockShell(){
   try{
