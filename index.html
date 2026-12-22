@@ -483,6 +483,14 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 .acard .cur{font-size:13px;color:#dbeaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body.scene .side > .brand:last-child{padding-bottom:18px}
 body:not(.scene) #orrery{display:none!important}
+@media (max-width:520px){
+  body.scene .grid > .pnl{left:8px!important;right:8px!important;width:auto!important;top:56px!important;bottom:52px!important;max-height:none!important}
+  body.scene.wide #pnl-ag,body.scene.wide #pnl-tk,body.scene.wide #pnl-fd{left:8px!important;right:8px!important;width:auto!important}
+  body.scene .grid > .pnl h3{flex-wrap:wrap;gap:6px;white-space:normal}
+  body.scene .grid > .pnl .bd{overflow-x:hidden}
+}
+#taskBody .tk .tx b{white-space:normal;word-break:break-word}
+#taskBody .tk .tx span{white-space:normal}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
@@ -631,7 +639,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0609", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0610", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1669,7 +1677,10 @@ function fillTasks(d){
     row.setAttribute("data-row",String(r.row||""));
     row.title=(r.agent?String(r.agent).toUpperCase()+" · ":"")+String(st).toUpperCase()+(r.updated?(" · "+hhmm(r.updated)):"");
     row.appendChild(el("i","dot"));
-    row.appendChild(el("span","nm",String(r.label||"")));
+    var tx=el("div","tx");
+    tx.appendChild(el("b","",String(r.label||"")));
+    tx.appendChild(el("span","",(r.agent?String(r.agent).toUpperCase()+" \u00b7 ":"")+String(st).toUpperCase()+(r.updated?(" \u00b7 "+hhmm(r.updated)):"")));
+    row.appendChild(tx);
     row.onclick=(function(rr,cur){ return function(e){
       e.preventDefault(); e.stopPropagation();
       var order=["OPEN","DOING","BLOCKED","DONE"];
@@ -1682,7 +1693,8 @@ function fillTasks(d){
     b.appendChild(row); shown++;
   }
   if(!shown){ b.appendChild(el("div","empty")).appendChild(el("div","e1 mono",tq?"NO TASKS MATCH \u201c"+tq.toUpperCase()+"\u201d":"NO LIVE TASKS")); }
-  if(mn) mn.textContent=(tq?shown+" MATCH":rows.filter(function(r){return String(r.kind||"")!=="tool"}).length+" ITEMS");
+  if(mn) mn.textContent=(tq?shown+" MATCH":shown+" ITEMS");
+  if(n) n.textContent=String(shown);
   gauges();
 }
 
