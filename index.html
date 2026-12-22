@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0592", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0593", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2531,7 +2531,6 @@ function agentHealth(id){
 }
 var ORR_LAST=0, ORR_RC=0;
 function orrFrame(now){
-  ORR.fn=(ORR.fn||0)+1; if(ORR.fn%5===0) mark_("frame"+ORR.fn+" ms"+(ORR.lastMs||0));
   var scene=document.body.classList.contains("scene");
   if(!token||!scene||document.hidden||!ORR.ctx){ ORR.running=false; return; }   /* no loop behind the chat */
   requestAnimationFrame(orrFrame);
@@ -2543,6 +2542,7 @@ function orrFrame(now){
   if(now-ORR_LAST<(ORR.slow?120:33)) return;   /* a slow frame lowers the cadence, it never queues */
   ORR_LAST=now;
   var FT0=(window.performance&&performance.now)?performance.now():Date.now();
+  ORR.drawn=(ORR.drawn||0)+1; if(ORR.drawn%30===0) mark_("drawn"+ORR.drawn+" ms"+(ORR.lastMs||0));   /* counts drawn frames only */
   if(ORR.cv&&(++ORR_RC%10===0)){
     var r0=ORR.cv.getBoundingClientRect();
     if(Math.abs(r0.width-ORR.W)>1.5||Math.abs(r0.height-ORR.H)>1.5) orrResize();
