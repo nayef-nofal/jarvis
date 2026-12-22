@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0554", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0555", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1420,7 +1420,7 @@ function buildSync(){
 }
 buildSync();
 setInterval(buildSync,60000);
-try{ bootStart(); }catch(e){}
+setTimeout(function(){ try{ bootStart(); }catch(e){ try{ console.error("boot",e) }catch(_){} } },0);
 
 
 
