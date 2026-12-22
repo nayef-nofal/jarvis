@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0559", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0560", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2247,11 +2247,70 @@ function earthDraw(ctx,cx,cy,Rpx,cam,spin,light){
 
 /* ================= ORRERY SCENE ================= */
 var ORR={cv:null,ctx:null,W:0,H:0,dpr:1,R:1.05,fov:50,lat:{},start:Date.now(),busyUntil:0,sel:null};
-var ORR_AGENTS=[
-  {id:"jarvis",nm:"JARVIS",n:[0.10,1.00,0.22],ph:0.0,spd:0.11},
-  {id:"sanad", nm:"SANAD", n:[0.35,0.62,-0.70],ph:2.1,spd:0.08},
-  {id:"bridge",nm:"BRIDGE",n:[-0.55,0.44,0.71],ph:4.2,spd:0.06}
+var ROSTER_FALLBACK=[
+  {name:"JARVIS",id:"JARVIS",band:"inner"},{name:"SANAD",id:"SANAD",band:"inner"},
+  {name:"BRIDGE",id:"BRIDGE",band:"inner"},{name:"MARIAM",id:"MARIAM",band:"inner"},
+  {name:"ORION",id:"NAZIM",band:"outer"},{name:"VEGA",id:"SABAH",band:"outer"},
+  {name:"NOVA",id:"NAQL",band:"outer"},{name:"LYRA",id:"SADA",band:"outer"},
+  {name:"RIGEL",id:"SABIL",band:"outer"},{name:"ECHO",id:"BAB",band:"outer"},
+  {name:"CIPHER",id:"MISBAR",band:"outer"},{name:"ATLAS",id:"BINAA",band:"outer"},
+  {name:"COMET",id:"SAFIR",band:"outer"},{name:"PULSAR",id:"MIZAN",band:"outer"},
+  {name:"HELIX",id:"SIRAJ",band:"outer"},{name:"TITAN",id:"MADD",band:"outer"},
+  {name:"AXIOM",id:"QADR",band:"outer"}
 ];
+var ROSTER=ROSTER_FALLBACK, ORR_AGENTS=[];
+var IN_PLANES=[[0.10,1.00,0.22],[0.35,0.62,-0.70],[-0.55,0.44,0.71],[0.62,-0.30,0.72]];
+var OUT_PLANE=[0.26,0.86,-0.44];
+function orrBuildAgents(){
+  ORR_AGENTS=[];
+  var inner=[],outer=[],k;
+  for(k=0;k<ROSTER.length;k++){ (String(ROSTER[k].band||"outer")==="inner"?inner:outer).push(ROSTER[k]); }
+  for(k=0;k<inner.length;k++){
+    var ai=inner[k];
+    ORR_AGENTS.push({id:String(ai.id||ai.name).toUpperCase(),nm:ai.name,band:"inner",
+      n:IN_PLANES[k%IN_PLANES.length],ph:k*1.72,spd:0.085+0.012*k,rad:2.55});
+  }
+  for(k=0;k<outer.length;k++){
+    var ao=outer[k];
+    ORR_AGENTS.push({id:String(ao.id||ao.name).toUpperCase(),nm:ao.name,band:"outer",
+      n:OUT_PLANE,ph:k/outer.length*Math.PI*2,spd:0.035,rad:4.05});
+  }
+}
+function loadRoster(){
+  orrBuildAgents();
+  try{
+    fetch("./agents.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.agents&&d.agents.length){ ROSTER=d.agents; orrBuildAgents(); }
+    }).catch(function(){});
+  }catch(e){}
+}
+/* state by light: a body with a DOING task is bright and pulsing, idle is dim,
+   blocked is amber, parked is faint. */
+function agentTaskState(id){
+  var rows=(window.tasks||[]), best="";
+  for(var i=0;i<rows.length;i++){
+    if(String(rows[i].agent||"").toUpperCase()!==id) continue;
+    var st=String(rows[i].state||"").toUpperCase();
+    if(st==="BLOCKED") return "blocked";
+    if(st==="DOING") best="doing";
+    else if(!best&&st==="OPEN") best="open";
+  }
+  return best;
+}
+function agentLight(a,sec){
+  var st=agentTaskState(a.id);
+  if(st==="blocked") return {col:"#FFB547",a:0.95,pulse:0};
+  if(st==="doing") return {col:"#7CEBFF",a:0.55+0.45*Math.abs(Math.sin(sec*2.1+a.ph)),pulse:1};
+  if(st==="open") return {col:"#00D9FF",a:0.55,pulse:0};
+  if(a.band==="inner") return {col:"#00D9FF",a:0.34,pulse:0};
+  return {col:"#6C8BA3",a:0.20,pulse:0};
+}
+function hexA(h,a){
+  h=String(h||"#00D9FF").replace("#","");
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+  return "rgba("+r+","+g+","+b+","+Math.max(0,Math.min(1,a)).toFixed(2)+")";
+}
 function vnorm(v){var m=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return [v[0]/m,v[1]/m,v[2]/m]}
 function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
 function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
@@ -2351,14 +2410,16 @@ function orrFrame(now){
   var pulsePeriod=busy?1.4:3.7;
   ORR.bodies=[];
   var VIS=[];
+  var outerDrawn=false;
   for(var i=0;i<ORR_AGENTS.length;i++){
     var a=ORR_AGENTS[i], pb=planeBasis(a.n);
-    var ms=ORR.lat[a.id], band=latBand(ms), rad=band.r;
-    var health=agentHealth(a.id);
+    var ms=ORR.lat[a.id], band=latBand(ms), rad=a.rad||band.r;
+    var health=agentHealth(a.id), light=agentLight(a,sec);
+    if(a.band==="outer"){ if(outerDrawn) { } else { outerDrawn=true; } }
     // orbit polyline split by occlusion
-    var N=180, prev=null;
+    var N=a.band==="outer"?160:180, prev=null;
     ctx.lineWidth=1;
-    for(var k=0;k<=N;k++){
+    for(var k=0;k<=N&&!(a.band==="outer"&&ORR_AGENTS[i-1]&&ORR_AGENTS[i-1].band==="outer");k++){
       var ang=k/N*Math.PI*2;
       var P=[rad*(Math.cos(ang)*pb.u[0]+Math.sin(ang)*pb.w[0]),
              rad*(Math.cos(ang)*pb.u[1]+Math.sin(ang)*pb.w[1]),
@@ -2395,12 +2456,18 @@ function orrFrame(now){
       }
     }
     if(bs){
-      ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:health.col,ms:ms,seen:health.seen});
+      ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:light.col,al:light.a,ms:ms,seen:health.seen,band:a.band});
       if(!bh){
-        var rg=ctx.createRadialGradient(bs[0],bs[1],0,bs[0],bs[1],10);
-        rg.addColorStop(0,health.col); rg.addColorStop(1,"rgba(0,0,0,0)");
-        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(bs[0],bs[1],10,0,7); ctx.fill();
-        ctx.fillStyle=health.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],2.6,0,7); ctx.fill();
+        var gr=light.pulse?11:8;
+        var rg=ctx.createRadialGradient(bs[0],bs[1],0,bs[0],bs[1],gr);
+        rg.addColorStop(0,hexA(light.col,light.a*0.75)); rg.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(bs[0],bs[1],gr,0,7); ctx.fill();
+        ctx.fillStyle=hexA(light.col,Math.min(1,light.a+0.25));
+        ctx.beginPath(); ctx.arc(bs[0],bs[1],a.band==="outer"?2.0:2.6,0,7); ctx.fill();
+        if(light.pulse){
+          ctx.strokeStyle=hexA(light.col,0.35*light.a); ctx.lineWidth=1;
+          ctx.beginPath(); ctx.arc(bs[0],bs[1],6+3*Math.sin(sec*2.1+a.ph),0,7); ctx.stroke();
+        }
       }
     }
   }
@@ -2423,18 +2490,24 @@ function orrFrame(now){
   // labels
   ctx.font="10px ui-monospace,Menlo,monospace";
   ctx.textAlign="left"; ctx.textBaseline="middle";
-  var placed=[];
+  var placed=[], narrow=ORR.W<760, tiny=ORR.W<520;
+  ORR.bodies.sort(function(p,q){ return (q.al||0)-(p.al||0); });
   for(var bi=0;bi<ORR.bodies.length;bi++){
     var b=ORR.bodies[bi]; if(b.hidden) continue;
-    var EM=ORR.W<520?98:12;
+    if(narrow&&b.band==="outer"&&b.al<0.3) continue;      /* thin the parked labels first */
+    var EM=tiny?98:12;
     var lx=Math.max(EM,Math.min(ORR.W-EM-58,b.x+12)), ly=b.y-6;
     for(var pz=0;pz<placed.length;pz++){
-      if(Math.abs(placed[pz].x-lx)<96 && Math.abs(placed[pz].y-ly)<26){ ly=placed[pz].y+26; pz=-1; }
+      if(Math.abs(placed[pz].x-lx)<78 && Math.abs(placed[pz].y-ly)<15){ ly=placed[pz].y+15; pz=-1; }
     }
     placed.push({x:lx,y:ly});
-    ctx.fillStyle=b.col; ctx.fillText(b.nm,lx,ly);
-    ctx.fillStyle="rgba(108,139,163,.95)"; ctx.font="9px ui-monospace,Menlo,monospace";
-    ctx.fillText((b.ms==null?"NO LATENCY":b.ms+"MS")+(b.seen?" · "+String(b.seen.last).slice(11,16):""),lx,ly+11);
+    ctx.font="9px ui-monospace,Menlo,monospace";
+    ctx.fillStyle=hexA(b.col,Math.max(0.45,b.al));
+    ctx.fillText(b.nm,lx,ly);
+    if(b.ms!=null){
+      ctx.fillStyle="rgba(108,139,163,.95)";
+      ctx.fillText(b.ms+"MS"+(b.seen?" · "+String(b.seen.last).slice(11,16):""),lx,ly+11);
+    }
     ctx.font="10px ui-monospace,Menlo,monospace";
   }
   // readout
@@ -2507,6 +2580,7 @@ function orrBoot(){
   orrIds(); orrWide();
   window.addEventListener("resize",function(){ orrWide(); orrResize(); });
   setInterval(orrWide,1500); setTimeout(orrPlace,700);
+  loadRoster();
   orrSetup();
   requestAnimationFrame(orrFrame);
   var bar=$("orbar");
