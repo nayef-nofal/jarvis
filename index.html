@@ -602,7 +602,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
         <main id="msgs"></main>
         <button id="latest" class="hidden">LATEST</button>
         <footer>
-          <textarea id="in" rows="1" dir="auto" placeholder="اكتب رسالتك…"></textarea>
+          <textarea id="in" rows="1" dir="auto" placeholder="Type a message"></textarea>
           <button id="attach" title="attach a file" aria-label="attach a file"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11.5 12.3 19a4.6 4.6 0 0 1-6.5-6.5l7.4-7.4a3 3 0 0 1 4.3 4.3l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.7-6.7"/></svg></button>
           <button id="auto" title="auto-play replies" aria-label="auto-play replies"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></button>
           <button id="mic" title="speak your message" aria-label="speak your message"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
@@ -636,7 +636,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0580", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0581", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
