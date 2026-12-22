@@ -629,7 +629,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 
 <script>
 
-var BUILD="20261222-0549", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0550", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1575,6 +1575,7 @@ function fillTasks(d){
     if(tq && ((String(r.label||"")+" "+String(r.detail||"")+" "+String(r.owner||"")+" "+String(r.state||"")).toLowerCase().indexOf(tq)<0)) continue;
     if(k==="tool"||k==="meta") continue;
     var st=String(r.state||k||"open").toLowerCase();
+    if(st==="done") continue;   /* finished work leaves the board; it stays in the log */
     var row=el("div","tk st-"+st);
     row.setAttribute("data-row",String(r.row||""));
     row.title=(r.agent?String(r.agent).toUpperCase()+" · ":"")+String(st).toUpperCase()+(r.updated?(" · "+hhmm(r.updated)):"");
@@ -1582,7 +1583,7 @@ function fillTasks(d){
     row.appendChild(el("span","nm",String(r.label||"")));
     row.onclick=(function(rr,cur){ return function(e){
       e.preventDefault(); e.stopPropagation();
-      var order=["OPEN","DOING","BLOCKED"];
+      var order=["OPEN","DOING","BLOCKED","DONE"];
       var next=order[(order.indexOf(String(cur).toUpperCase())+1)%order.length];
       row.className="tk st-"+next.toLowerCase();
       doTaskWrite({row:rr.row,state:next}).then(function(res){
