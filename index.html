@@ -463,6 +463,13 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 #feedBody .fd .tm{font-size:9px;color:#6c8ba3;flex:0 0 auto}
 #feedBody .fd .who{font-size:9px;color:#7cebff;text-transform:uppercase;letter-spacing:.08em;flex:0 0 auto}
 #feedBody .fd .say{font-size:12px;color:#c8dbe6;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+/* agent cards: one column when narrow, status derived from the board */
+#agentCards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.acard .stt{font-size:10px;letter-spacing:.18em;color:#6c8ba3}
+.acard .stt.st-busy{color:#00f5b0}
+.acard .stt.st-waiting{color:#ffb547}
+.acard .stt.st-idle{color:#6c8ba3}
+.acard .cur{font-size:13px;color:#dbeaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. The mask is a swappable asset (boot-mask.svg); the inline shape below is a
@@ -629,7 +636,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 
 <script>
 
-var BUILD="20261222-0550", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0551", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -667,7 +674,7 @@ function applyRow(row){
   var rows=d.rows.slice(), i=rowIndex(rows,row.row);
   if(i>=0) rows[i]=row; else rows.push(row);
   d.rows=rows; lastStatus=d;
-  fillTasks(d); fillTools(d); fillOverview(d);
+  fillTasks(d); fillTools(d); fillOverview(d); fillAgents();
   if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(d);
 }
 function flashRow(rn,msg,color){
@@ -1213,7 +1220,7 @@ function loadStatus(){
 }
 function paintPanels(d){
   lastStatus=d||lastStatus||{rows:[]};
-  fillTasks(lastStatus); fillTools(lastStatus); fillOverview(lastStatus);
+  fillTasks(lastStatus); fillTools(lastStatus); fillOverview(lastStatus); fillAgents();
   if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(lastStatus);
 }
 /* one poll for the whole console: tasks, activity, rooms */
@@ -1659,6 +1666,19 @@ function fillMemory(all){
 }
 
 /* --- agents --- */
+function agentWork(id){
+  var rows=(lastStatus&&lastStatus.rows)||[], doing=null, blocked=null;
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    if(String(r.agent||"").toUpperCase()!==String(id).toUpperCase()) continue;
+    var st=String(r.state||"").toUpperCase();
+    if(st==="DOING"&&!doing) doing=r;
+    if(st==="BLOCKED"&&!blocked) blocked=r;
+  }
+  if(doing) return {s:"BUSY",t:String(doing.label||"working")};
+  if(blocked) return {s:"WAITING",t:String(blocked.label||"blocked")};
+  return {s:"IDLE",t:"Nothing right now"};
+}
 function fillAgents(){
   var box=$("agentCards"); if(!box) return;
   var ids=[["jarvis","JARVIS","AI CORE"],["sanad","SANAD","SPECIALIST"],["bridge","BRIDGE","CHANNEL"]];
@@ -1673,8 +1693,13 @@ function fillAgents(){
     var d=el("span","dot "+state);
     nm.appendChild(d); nm.appendChild(el("span","",ids[i][1]));
     c.appendChild(nm);
-    c.appendChild(el("div","st",state.toUpperCase()+" · "+ids[i][2]));
-    c.appendChild(el("div","st",seen?("LAST "+String(seen.last).slice(11,16)+(seen.room&&seen.room!==id?" · "+String(seen.room).replace("member:","").toUpperCase():"")):"NO TRAFFIC YET"));
+    var w=agentWork(id);
+    var stl=el("div","st stt st-"+w.s.toLowerCase(),w.s);
+    c.appendChild(stl);
+    var cur=el("div","cur",w.t);
+    cur.title=w.t;
+    c.appendChild(cur);
+    c.appendChild(el("div","st",seen?("LAST "+String(seen.last).slice(11,16)):"NO TRAFFIC YET"));
     var acts=el("div","acts");
     var bo=el("button","","OPEN THREAD"); bo.onclick=function(){ goView("chat"); goRoom(id); };
     var bm=el("button","","ORDER"); bm.onclick=function(){ goView("chat"); goRoom(id); setTimeout(focusComposer,140); };
