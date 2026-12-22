@@ -189,7 +189,9 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .acard .st{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
 .acard .wave{height:16px;margin:0}
 
-#taskBody .tk{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:13px}
+#taskBody .tk{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:13px;align-items:flex-start;min-width:0}
+#taskBody .tk .tx{min-width:0;flex:1 1 auto}
+#taskBody .tk .ch,#taskBody .tk .asg{flex:0 0 auto;align-self:flex-start}
 #taskBody .tk:last-child{border:0}
 #taskBody .tk .tm{font-family:var(--mono);font-size:10px;color:var(--dim);flex:0 0 46px;padding-top:2px}
 #taskBody .tk .tx b{display:block;font-weight:400;color:var(--fg)}
@@ -514,7 +516,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0430", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0435", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1263,7 +1265,7 @@ function loadRooms(){
       if(x.room===cur){ ROOMSEEN[x.room]=x.n; saveSeen(); }
       markRoom(x.room,x.n,x.role);
     }
-    paintDotsFromRooms(); fillAgents(); fillRing(); fillTickers(); syncMark();
+    paintDotsFromRooms(); fillAgents(); fillRing(); fillTickers(); fillOverview(lastStatus); syncMark();
   }).catch(function(){});
 }
 function pad2(n){ return ("0"+n).slice(-2) }
