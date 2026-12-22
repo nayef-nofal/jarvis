@@ -634,7 +634,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0602", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0603", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1462,31 +1462,38 @@ setInterval(buildSync,60000);
 function bootDecide(){
   var st0=$("bootStamp"); if(st0) st0.textContent="BUILD "+BUILD;   /* the stamp never waits on a fetch */
   BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var im=document.getElementById("bootImg");
+  var still=function(){ if(im){ im.style.display="block"; } };
   var beatSoon=function(ms){ setTimeout(function(){ if(BOOT.gone) return; BOOT.beatDone=true; bootMaybeReady(); }, ms||1400); };
+  still();                                   /* the still is the first paint, on every path */
   setTimeout(function(){ if(!BOOT.gone&&!BOOT.ready){ BOOT.ok.data=1; BOOT.ok.scene=1; bootMaybeReady(); } },8000);
   var v=document.getElementById("bootVid");
   if(!v){ beatSoon(1400); try{ bootStart(); }catch(e){} return; }
   var smq=window.innerWidth<520;
   v.poster = smq ? "./boot/boot2-390-poster.jpg" : "./boot/boot2-poster.jpg";
   v.src = BOOT.rm ? "./boot/boot2-reduced-379bf42f.mp4" : (smq ? "./boot/boot2-motion-390-v3-6b01ba8a.mp4" : "./boot/boot2-motion-v3-fd0c6a6f.mp4");
-  v.style.display="block";
+  v.muted=true; v.defaultMuted=true; v.setAttribute("muted",""); v.playsInline=true; v.setAttribute("playsinline","");
+  v.style.display="none";                    /* a video that has not painted a frame must never cover the still */
   try{ v.load(); }catch(e){}
-  try{ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){}
-  var done=false;
-  function fallback(){ if(done) return; done=true; try{ bootStart(); }catch(e){} }
-  v.addEventListener("error",fallback);
-  v.addEventListener("stalled",function(){ setTimeout(function(){ if(v.readyState===0) fallback(); },1200); });
-  setTimeout(function(){ if(!done && v.readyState===0) fallback(); },2500);
-  v.addEventListener("ended",function(){ /* a video's last frame is black: drop back to the still */
-    v.style.display="none";
-    var im=document.getElementById("bootImg");
-    if(im){ im.style.display="block"; im.style.opacity="1"; }
-  });
+  var started=false, fell=false;
+  function toCanvas(){ if(fell) return; fell=true; v.style.display="none"; still(); try{ bootStart(); }catch(e){} }
+  function tryPlay(){
+    if(started||fell) return;
+    try{ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){}
+  }
   v.addEventListener("playing",function(){
-    if(done) return;
+    if(started||fell) return; started=true;
+    v.style.display="block"; if(im) im.style.display="none";
     var d=isFinite(v.duration)&&v.duration>0?v.duration:3.9;
-    setTimeout(function(){ if(BOOT.gone) return; BOOT.beatDone=true; bootMaybeReady(); }, Math.round(d*1000));
+    beatSoon(Math.round(d*1000));
   });
+  v.addEventListener("loadeddata",tryPlay);
+  v.addEventListener("canplay",tryPlay);
+  v.addEventListener("ended",function(){ v.style.display="none"; still(); });
+  v.addEventListener("error",toCanvas);
+  tryPlay();
+  setTimeout(tryPlay,400); setTimeout(tryPlay,1200);
+  setTimeout(function(){ if(!started) toCanvas(); },3000);
   setTimeout(function(){ if(!BOOT.gone&&!BOOT.ready){ BOOT.ok.data=1; BOOT.ok.scene=1; BOOT.beatDone=true; bootMaybeReady(); } },12000);
 }
 setTimeout(function(){ try{ bootDecide(); }catch(e){ try{ console.error("boot",e) }catch(_){} } },0);
