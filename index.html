@@ -634,7 +634,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0598", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0599", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2675,20 +2675,24 @@ function orrFrame(now){
   }
   /* the thirteen: two columns in the band above the field, dot bound to its body */
   if(outers.length){
-    var COLW=50.5, ROWH=15, bx0=Math.max(8,(ORR.W-100.9)/2), by0=Math.max(18, Math.round(ORR.H*0.06));
+    /* column width measured, never assumed: widest name in the same font the labels are drawn in */
+    ctx.font="10px ui-monospace,Menlo,monospace";
+    var widest=0;
+    for(var wi=0;wi<outers.length;wi++){ widest=Math.max(widest, ctx.measureText(outers[wi].nm).width); }
+    var COLW=Math.ceil(widest)+9+16, ROWH=16, bx0=Math.max(8,Math.round((ORR.W-COLW*2)/2)), by0=Math.max(18, Math.round(ORR.H*0.06));
     var rows=Math.ceil(outers.length/2);
     var legendH=rows*ROWH;
     var maxY=Math.min.apply(null, (ORR.bodies.filter(function(x){return x.band==="inner";}).map(function(x){return x.y;})).concat([ORR.H-40]));
     by0=Math.max(70, Math.min(by0, maxY-legendH-14));
-    outers.sort(function(p,q){ return p.nm<p.nm?-1:1; });
-    ctx.font="9px ui-monospace,Menlo,monospace";
+    outers.sort(function(p,q){ return p.nm<q.nm?-1:1; });
+    ctx.font="10px ui-monospace,Menlo,monospace";
     for(var oi=0;oi<outers.length;oi++){
       var o=outers[oi], col=oi%2, row=Math.floor(oi/2);
       var lx2=bx0+col*COLW, ly2=by0+row*ROWH;
       ctx.fillStyle=hexA(o.col,Math.min(1,(o.al||0.5)+0.15));
-      ctx.beginPath(); ctx.arc(lx2+3,ly2,2.2,0,7); ctx.fill();
-      ctx.fillStyle=hexA(o.col,0.78);
-      ctx.fillText(o.nm,lx2+9,ly2);
+      ctx.beginPath(); ctx.arc(lx2+3,ly2,2.4,0,7); ctx.fill();
+      ctx.fillStyle=hexA(o.col,0.86);
+      ctx.fillText(o.nm,lx2+10,ly2);
     }
   }
   ORR.lastMs=((window.performance&&performance.now)?performance.now():Date.now())-FT0;
