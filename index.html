@@ -639,7 +639,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0610", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0611", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -656,7 +656,7 @@ function tsMs(s){
 }
 function fmt(ts){
   var s=String(ts||"");
-  if(/GMT[+-]\d{4}/.test(s)){ var g=new Date(s); if(!isNaN(g.getTime())) return ("0"+g.getUTCHours()).slice(-2)+":"+("0"+g.getUTCMinutes()).slice(-2); }
+  if(/GMT[+-]\d{4}/.test(s)){ var g=new Date(s); if(!isNaN(g.getTime())) return pad2(g.getUTCHours())+":"+pad2(g.getUTCMinutes()); }
   var m=s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
   if(m) return m[2];
   var d=new Date(s);
@@ -1647,15 +1647,26 @@ function fillOverview(d){
 }
 
 /* --- tasks / mission timeline --- */
-function updMs(v){ var s=String(v||""); if(!s) return 0; var t=Date.parse(s.replace(" ","T")); if(!isNaN(t)) return t; t=Date.parse(s); return isNaN(t)?0:t }
+function updMs(v){ var s=String(v||""); if(!s) return 0;
+  if(/GMT[+-]\d{4}/.test(s)){ var d=new Date(s); if(!isNaN(d.getTime())) return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()); }
+  var t=Date.parse(s.replace(" ","T")); if(!isNaN(t)) return t; t=Date.parse(s); return isNaN(t)?0:t }
 function hhmm(v){
-  var s=String(v||"");
+  var s=String(v||""), day=null, hm=null;
   var m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-  if(!m){ var r=s.match(/(\d{1,2}:\d{2})/); return r?r[1]:s }
-  var hm=m[4]+":"+m[5];
-  if(m[1]+"-"+m[2]+"-"+m[3]===cairoDayKey(new Date())) return hm;
-  var mon=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][Number(m[2])-1]||"";
-  return Number(m[3])+" "+mon+" "+hm;
+  if(m){ day=m[1]+"-"+m[2]+"-"+m[3]; hm=m[4]+":"+m[5]; }
+  else if(/GMT[+-]\d{4}/.test(s)){
+    /* the backend hands back the sheet's Cairo wall-clock as a Date printed in Cairo:
+       its UTC components are the wall-clock that was stored, so read those. */
+    var d=new Date(s);
+    if(!isNaN(d.getTime())){
+      day=d.getUTCFullYear()+"-"+pad2(d.getUTCMonth()+1)+"-"+pad2(d.getUTCDate());
+      hm=pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes());
+    }
+  }
+  if(!hm){ var r=s.match(/(\d{1,2}:\d{2})/); return r?r[1]:s }
+  if(day===cairoDayKey(new Date())) return hm;
+  var mon=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][Number(day.slice(5,7))-1]||"";
+  return Number(day.slice(8,10))+" "+mon+" "+hm;
 }
 function fillTasks(d){
   var b=$("taskBody"); if(!b) return;
