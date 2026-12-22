@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0569", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0570", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1624,6 +1624,7 @@ function fillFeed(d){
   if(fn) fn.textContent=q?"0 MATCH":lines.length+" ENTRIES";
   for(var i=0;i<lines.length&&i<40;i++){
     var l=lines[i], tx=String(l.x||"");
+    if(/^TESTAGENT$/i.test(String(l.actor||""))) continue;   /* test traffic never reaches the panel */
     if(q && tx.toLowerCase().indexOf(q)<0) continue;
     matched++; if(q&&fn) fn.textContent=matched+" MATCH";
     var f=el("div","fd line");
