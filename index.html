@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0589", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0590", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2757,7 +2757,7 @@ function orrBoot(){
   var bl=$("bld"); if(bl) bl.textContent="BUILD "+BUILD;
   var cv=$("coreVer"); if(cv) cv.textContent="v3.0 · BUILD "+BUILD;
   fillAgents(); fillMemory(); gauges(); fillOverview({});
-  orrBoot();
+  /* orrBoot(); -- DIAGNOSTIC BUILD 0590: the Orrery is not initialised at all */
   setTimeout(measureLatency,2200); setInterval(measureLatency,60000);
   setTimeout(probe,1200);
   setTimeout(function(){ if(token){ loadStatus(); loadActivity(); loadRooms(); } },1800);
