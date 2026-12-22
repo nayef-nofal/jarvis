@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0593", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0594", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1401,6 +1401,14 @@ function verifySession(){
   }).catch(function(){ gate(); });
 }
 try{ lockShell(); }catch(e){}
+try{
+  if(/[?&]reset=1/.test(location.search)){
+    try{ localStorage.removeItem(KEY); localStorage.removeItem("jarvis_agent"); sessionStorage.clear(); }catch(e){}
+    token="";
+    try{ history.replaceState(null,"",location.pathname); }catch(e){}
+    mark_("reset");
+  }
+}catch(e){}
 try{ var saved=localStorage.getItem(KEY); if(saved){ token=saved; verifySession(); } else { gate(); } }catch(e){ gate(); }
 try{
   var em=(location.search||"").match(/[?&]entry=(ent_[a-f0-9]+)/i);
