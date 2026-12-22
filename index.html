@@ -76,7 +76,7 @@ input,textarea{font-family:inherit}
 .vstat .mic{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(40,215,255,.4);padding:10px;color:var(--accent);font-family:var(--mono);font-size:10px;letter-spacing:.16em}
 .vstat .mic.on{background:rgba(40,215,255,.14);color:#eaf8ff}
 
-.main{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top top" "grid chat";min-width:0;min-height:0;overflow:hidden}
+.main{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top top" "grid chat";min-width:0;min-height:0;overflow:hidden;padding-right:12px}
 .top{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;height:54px;overflow:hidden;border-bottom:1px solid var(--line);background:rgba(4,12,20,.7);flex:0 0 auto}
 .chipst{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ok);border:1px solid rgba(61,220,151,.35);padding:6px 10px;background:rgba(61,220,151,.06)}
 .chipst i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pl 1.6s infinite}
@@ -466,7 +466,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0315", SELF_BUILD=BUILD;
+var BUILD="20261222-0320", SELF_BUILD=BUILD;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
