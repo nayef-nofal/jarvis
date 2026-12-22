@@ -480,7 +480,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 
 <script>
 
-var BUILD="20261222-0350", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0355", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1197,6 +1197,7 @@ function loadRooms(){
   if(!token||MEMBER) return;
   api({action:"rooms",token:token}).then(function(r){
     if(!r||!r.ok||!r.rooms) return;
+    if(!Object.keys(ROOMSEEN).length){ for(var z=0;z<r.rooms.length;z++) ROOMSEEN[r.rooms[z].room]=r.rooms[z].n; saveSeen(); }
     for(var i=0;i<r.rooms.length;i++){
       var x=r.rooms[i];
       if(x.room===cur){ ROOMSEEN[x.room]=x.n; saveSeen(); }
@@ -1441,7 +1442,7 @@ function navTo(k){
   var q3=$("qBridge"); if(q3) q3.onclick=function(){ setAgent("bridge"); navTo("chat"); };
   var q4=$("qRefresh"); if(q4) q4.onclick=function(){ refresh(); loadStatus(); loadActivity(); probe(); };
   var m2=$("mic2"); if(m2) m2.onclick=function(){ toggleMic(); var v=$("vstate"); if(v) v.textContent=recOn?"LISTENING":"IDLE"; m2.classList.toggle("on",recOn); };
-  var q=$("q"); if(q) q.oninput=function(){ fillFeed(lastAct); };
+  var q=$("q"); if(q) q.oninput=function(){ fillFeed(lastAct); fillTasks(lastStatus); };
   var vw=$("vwave"); if(vw){ for(var j=0;j<22;j++){ var bar=el("i"); bar.style.animationDelay=(j*0.07).toFixed(2)+"s"; vw.appendChild(bar);} }
 })();
 
