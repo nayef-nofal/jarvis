@@ -642,7 +642,7 @@ body.view-console .main{grid-template-columns:minmax(0,1fr)!important}
 
 <script>
 
-var BUILD="20261222-0612", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0613", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2844,18 +2844,23 @@ function orrBoot(){
   setTimeout(orrEnsure,2500);
   document.addEventListener("visibilitychange",orrEnsure);
   requestAnimationFrame(orrFrame);
+  wireDock();
+}
+/* the dock tabs belong to the shell, not to the orrery: wire them once, at parse time */
+function wireDock(){
   var bar=$("orbar");
-  if(bar){
-    bar.addEventListener("click",function(e){
-      var b=e.target.closest("button"); if(!b) return;
-      var k=b.getAttribute("data-ov");
-      var on=document.body.classList.contains("ov-"+k);
-      ["ov","ag","tk","fd"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
-      if(!on){ document.body.classList.add("ov-"+k); }
-      var bs=bar.querySelectorAll("button");
-      for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",!on&&bs[i]===b);
-    });
-  }
+  if(!bar||bar._wired) return;
+  bar._wired=1;
+  bar.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    var k=b.getAttribute("data-ov"); if(!k) return;
+    var on=document.body.classList.contains("ov-"+k);
+    ["ov","ag","tk","fd"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
+    if(!on){ document.body.classList.add("ov-"+k); }
+    var bs=bar.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",!on&&bs[i]===b);
+    if(!on&&k==="fd"){ try{ loadActivity(); }catch(err){} }
+  });
 }
 
 /* boot */
@@ -2863,6 +2868,7 @@ function orrBoot(){
   var bl=$("bld"); if(bl) bl.textContent="BUILD "+BUILD;
   var cv=$("coreVer"); if(cv) cv.textContent="v3.0 · BUILD "+BUILD;
   fillAgents(); fillMemory(); gauges(); fillOverview({});
+  wireDock();
   setTimeout(function(){ if(token){ try{ orrBoot(); }catch(e){ mark_("orrBoot-error"); } } },300);   /* after layout, after the gate */
   setTimeout(measureLatency,2200); setInterval(measureLatency,60000);
   setTimeout(probe,1200);
