@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0563", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0564", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2331,6 +2331,7 @@ function orrBuildAgents(){
     ORR_AGENTS.push({id:String(ao.id||ao.name).toUpperCase(),nm:ao.name,band:"outer",
       n:oo.n,ph:oo.ph,spd:oo.spd,rad:oo.rad});
   }
+  if(ORR.baked) orrBake();
 }
 function loadRoster(){
   orrBuildAgents();
@@ -2391,16 +2392,50 @@ function orrResize(){
   ORR.W=Math.max(1,Math.round(r.width)); ORR.H=Math.max(1,Math.round(r.height));
   ORR.cv.width=Math.round(ORR.W*ORR.dpr); ORR.cv.height=Math.round(ORR.H*ORR.dpr);
   ORR.ctx.setTransform(ORR.dpr,0,0,ORR.dpr,0,0);
+  orrBake();
+}
+/* the rings are static geometry: drawn once into two offscreen layers
+   (behind the globe and in front of it) and blitted, never re-stroked per frame. */
+function orrBake(){
+  if(!ORR.cv||!ORR.W) return;
+  var dpr=ORR.dpr, W=ORR.W, H=ORR.H;
+  if(!ORR.back){ ORR.back=document.createElement("canvas"); ORR.front=document.createElement("canvas"); }
+  ORR.back.width=Math.round(W*dpr); ORR.back.height=Math.round(H*dpr);
+  ORR.front.width=Math.round(W*dpr); ORR.front.height=Math.round(H*dpr);
+  var b=ORR.back.getContext("2d"), f=ORR.front.getContext("2d");
+  b.setTransform(dpr,0,0,dpr,0,0); f.setTransform(dpr,0,0,dpr,0,0);
+  b.clearRect(0,0,W,H); f.clearRect(0,0,W,H);
+  var cam=orrCam(0), N=110;
+  for(var i=0;i<ORR_AGENTS.length;i++){
+    var a=ORR_AGENTS[i], pb=planeBasis(a.n), rad=a.rad, dash=a.band==="outer", prev=null;
+    for(var k=0;k<=N;k++){
+      var ang=k/N*Math.PI*2;
+      var P=[rad*(Math.cos(ang)*pb.u[0]+Math.sin(ang)*pb.w[0]),
+             rad*(Math.cos(ang)*pb.u[1]+Math.sin(ang)*pb.w[1]),
+             rad*(Math.cos(ang)*pb.u[2]+Math.sin(ang)*pb.w[2])];
+      var sp=orrProj(P,cam), hid=orrHidden(P,cam);
+      if(prev&&sp&&prev.s){
+        var c=hid?b:f;
+        c.lineWidth=1;
+        c.setLineDash(hid&&dash?[4,6]:[]);
+        c.strokeStyle=hid?(dash?"rgba(108,139,163,.10)":"rgba(0,217,255,.10)"):(dash?"rgba(108,139,163,.34)":"rgba(0,217,255,.40)");
+        c.beginPath(); c.moveTo(prev.s[0],prev.s[1]); c.lineTo(sp[0],sp[1]); c.stroke();
+        c.setLineDash([]);
+      }
+      prev={s:sp};
+    }
+  }
+  ORR.baked=1;
 }
 function orrCam(sec){
-  var t=sec/24, az=-0.045+0.115*Math.sin(2*Math.PI*t+0.7);
+  var az=-0.05;                              /* fixed: the camera does not drift, the bodies do */
   var phone=ORR.W<520;
   var fov=phone?56:50;
-  var ORBIT_MAX=4.40;
+  var ORBIT_MAX=4.95;
   var halfH=0.5*ORR.H/Math.tan(fov*Math.PI/360);
   var target=0.5*Math.min(ORR.W,ORR.H)*(phone?0.98:0.94);
   var dist=halfH*ORBIT_MAX/Math.max(60,target);
-  var eye=[dist*Math.sin(az), 2.72+(phone?0.13:0.26)*Math.sin(2*Math.PI*t), dist*Math.cos(az)];
+  var eye=[dist*Math.sin(az), 2.86, dist*Math.cos(az)];
   var tgt=[0.42*Math.sin(az*0.6),0.10,0];
   var f=vnorm([tgt[0]-eye[0],tgt[1]-eye[1],tgt[2]-eye[2]]);
   var rr=vnorm(vcross(f,[0,1,0])), u=vcross(rr,f);
@@ -2443,7 +2478,10 @@ function orrFrame(now){
   var scene=document.body.classList.contains("scene");
   if(!scene||!ORR.W){ return; }
   now=now||Date.now();
-  if(now-ORR_LAST<30) return;            /* ~30fps: the scene does not need 60 */
+  var fm=window.__f||(window.__f={t:0,n:0,fps:0});      /* measured, not guessed */
+  fm.n++;
+  if(!fm.t) fm.t=now; else if(now-fm.t>=1000){ fm.fps=Math.round(fm.n*1000/(now-fm.t)); fm.n=0; fm.t=now; }
+  if(now-ORR_LAST<16) return;
   ORR_LAST=now;
   if(ORR.cv&&(++ORR_RC%10===0)){
     var r0=ORR.cv.getBoundingClientRect();
@@ -2461,7 +2499,8 @@ function orrFrame(now){
     g.addColorStop(0,"rgba(0,217,255,.16)"); g.addColorStop(1,"rgba(0,217,255,0)");
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*2.4,0,7); ctx.fill();
   }
-  // orbits + bodies
+  if(ORR.back) ctx.drawImage(ORR.back,0,0,W,H);
+  // bodies
   var busy=Date.now()<ORR.busyUntil;
   var pulsePeriod=busy?1.4:3.7;
   ORR.bodies=[];
@@ -2471,26 +2510,6 @@ function orrFrame(now){
     var ms=ORR.lat[a.id], band=latBand(ms), rad=a.rad||band.r;
     var health=agentHealth(a.id), light=agentLight(a,sec);
     // orbit polyline split by occlusion
-    var N=a.band==="outer"?96:140, prev=null;
-    ctx.lineWidth=1;
-    for(var k=0;k<=N;k++){
-      var ang=k/N*Math.PI*2;
-      var P=[rad*(Math.cos(ang)*pb.u[0]+Math.sin(ang)*pb.w[0]),
-             rad*(Math.cos(ang)*pb.u[1]+Math.sin(ang)*pb.w[1]),
-             rad*(Math.cos(ang)*pb.u[2]+Math.sin(ang)*pb.w[2])];
-      var s=orrProj(P,cam), h=orrHidden(P,cam);
-      if(prev&&s&&prev.s){
-        if(h){
-          ctx.setLineDash(band.dash?[4,6]:[]);
-          ctx.strokeStyle=band.dash?"rgba(108,139,163,.10)":"rgba(0,217,255,.10)";
-          ctx.beginPath(); ctx.moveTo(prev.s[0],prev.s[1]); ctx.lineTo(s[0],s[1]); ctx.stroke();
-          ctx.setLineDash([]);
-        } else {
-          VIS.push([prev.s[0],prev.s[1],s[0],s[1],band.dash?1:0]);
-        }
-      }
-      prev={s:s,h:h};
-    }
     // body position
     var th=sec*a.spd+a.ph;
     var B=[rad*(Math.cos(th)*pb.u[0]+Math.sin(th)*pb.w[0]),
@@ -2513,10 +2532,9 @@ function orrFrame(now){
     if(bs){
       ORR.bodies.push({id:a.id,nm:a.nm,x:bs[0],y:bs[1],hidden:bh,col:light.col,al:light.a,ms:ms,seen:health.seen,band:a.band});
       if(!bh){
-        var gr=light.pulse?11:8;
-        var rg=ctx.createRadialGradient(bs[0],bs[1],0,bs[0],bs[1],gr);
-        rg.addColorStop(0,hexA(light.col,light.a*0.75)); rg.addColorStop(1,"rgba(0,0,0,0)");
-        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(bs[0],bs[1],gr,0,7); ctx.fill();
+        ctx.globalAlpha=Math.min(1,light.a*0.30);
+        ctx.fillStyle=light.col; ctx.beginPath(); ctx.arc(bs[0],bs[1],light.pulse?9:7,0,7); ctx.fill();
+        ctx.globalAlpha=1;
         ctx.fillStyle=hexA(light.col,Math.min(1,light.a+0.25));
         ctx.beginPath(); ctx.arc(bs[0],bs[1],a.band==="outer"?2.0:2.6,0,7); ctx.fill();
         if(light.pulse){
@@ -2529,18 +2547,20 @@ function orrFrame(now){
   // Earth: real land, lit, graded to the console
   if(cx){
     var spin=(Date.now()-ORR.start)/1000*6;   /* one revolution about 60s */
-    earthDraw(ctx,cx[0],cx[1],Rpx,cam,spin);
+    var nowE=Date.now();
+    if(!ORR.ecv) ORR.ecv=document.createElement("canvas");
+    if(!ORR.eAt||nowE-ORR.eAt>66||ORR.ecv.width!==ORR.cv.width||ORR.ecv.height!==ORR.cv.height){
+      ORR.ecv.width=ORR.cv.width; ORR.ecv.height=ORR.cv.height;
+      var ec=ORR.ecv.getContext("2d");
+      ec.setTransform(ORR.dpr,0,0,ORR.dpr,0,0);
+      ec.clearRect(0,0,W,H);
+      earthDraw(ec,cx[0],cx[1],Rpx,cam,spin);
+      ORR.eAt=nowE;
+    }
+    ctx.drawImage(ORR.ecv,0,0,W,H);
     bootHit("scene");
   }
-  // front-side orbit segments, drawn over the sphere it occludes
-  ctx.lineWidth=1;
-  for(var vi=0;vi<VIS.length;vi++){
-    var vg=VIS[vi];
-    ctx.setLineDash(vg[4]?[4,6]:[]);
-    ctx.strokeStyle=vg[4]?"rgba(108,139,163,.38)":"rgba(0,217,255,.42)";
-    ctx.beginPath(); ctx.moveTo(vg[0],vg[1]); ctx.lineTo(vg[2],vg[3]); ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  if(ORR.front) ctx.drawImage(ORR.front,0,0,W,H);
   bootHit("scene");
   // labels
   ctx.font="10px ui-monospace,Menlo,monospace";
