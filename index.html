@@ -181,7 +181,10 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 
 .agents{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 12px}
 #msgs{min-height:120px}
-.acard{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:7px;background:rgba(4,14,22,.6)}
+.acard{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:7px;background:rgba(4,14,22,.6);min-width:0}
+#agentCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.acard .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .acts button{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .acard .nm{display:flex;align-items:center;gap:7px;font-size:13px}
 .acard .nm .dot{width:6px;height:6px;border-radius:50%;background:var(--dim)}
 .acard .nm .dot.online{background:var(--ok);box-shadow:0 0 8px var(--ok)}
@@ -387,10 +390,12 @@ body.scene .grid > .pnl{position:fixed;right:10px;top:64px;bottom:64px;height:au
 .pnl .bd{overflow-y:auto;min-height:0}
 body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov{display:flex}
 body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
-body.scene.wide #pnl-ag{display:flex;left:10px;right:auto;top:10px;bottom:auto;width:308px;height:252px}
-body.scene.wide #pnl-tk,body.scene.wide #pnl-fd{position:absolute}
-body.scene.wide #pnl-tk{display:flex;left:10px;right:auto;top:274px;bottom:56px;width:308px}
-body.scene.wide #pnl-fd{display:flex;right:10px;left:auto;top:10px;bottom:56px;width:308px}
+body.scene.wide #pnl-ag{display:flex;position:fixed;left:10px;right:auto;top:64px;bottom:auto;width:308px;height:252px}
+body.scene.wide #pnl-ag .bd{overflow:auto}
+body.scene.wide #pnl-tk{position:fixed;left:10px;right:auto;top:328px;bottom:64px;width:308px;height:auto}
+body.scene.wide #pnl-fd{position:fixed;right:10px;left:auto;top:64px;bottom:64px;width:308px;height:auto}
+body.scene.wide #pnl-tk{display:flex}
+body.scene.wide #pnl-fd{display:flex}
 body.scene.wide #pnl-ov{display:none!important}
 body.scene.wide .grid > .pnl{background:rgba(4,16,26,.97);backdrop-filter:blur(8px)}
 .grid > .pnl,.grid > .pnl *{min-width:0}
@@ -601,7 +606,7 @@ html.booting #app{visibility:hidden}
 
 <script>
 
-var BUILD="20261222-0545", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0546", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
