@@ -634,7 +634,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0600", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0601", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1476,6 +1476,11 @@ function bootDecide(){
   v.addEventListener("error",fallback);
   v.addEventListener("stalled",function(){ setTimeout(function(){ if(v.readyState===0) fallback(); },1200); });
   setTimeout(function(){ if(!done && v.readyState===0) fallback(); },2500);
+  v.addEventListener("ended",function(){ /* a video's last frame is black: drop back to the still */
+    v.style.display="none";
+    var im=document.getElementById("bootImg");
+    if(im){ im.style.display="block"; im.style.opacity="1"; }
+  });
   v.addEventListener("playing",function(){
     if(done) return;
     var d=isFinite(v.duration)&&v.duration>0?v.duration:3.9;
