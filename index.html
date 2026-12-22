@@ -31,7 +31,7 @@ input,textarea{font-family:inherit}
 .gate .frame:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
 .gate .kicker{font-size:var(--label);color:var(--dim);letter-spacing:.28em}
 .lockup{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
-.lockup .wm{font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.10em;color:#eaf8ff;text-shadow:0 0 26px rgba(255,184,107,.35)}
+.lockup .wm{font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.10em;color:#eaf8ff;text-shadow:none}
 .lockup .wm i{color:#ffb86b;font-style:normal;animation:blink 1.5s steps(1) infinite}
 .mark.lg{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 0 14px rgba(255,184,107,.45))}
 .gate .brand i{color:var(--accent);font-style:normal}
@@ -56,7 +56,7 @@ input,textarea{font-family:inherit}
 .logo:after{}
 .logo i{position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(40,215,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:lg 3.6s linear infinite}
 @keyframes lg{0%{background-position:120% 0}100%{background-position:-120% 0}}
-.side .brand b{display:block;font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.10em;color:#eaf8ff;text-shadow:0 0 18px rgba(40,215,255,.35);line-height:1}
+.side .brand b{display:block;font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:18px;letter-spacing:.10em;color:#eaf8ff;text-shadow:none;line-height:1}
 .side .brand b i{color:#ffb86b;font-style:normal;animation:blink 1.5s steps(1) infinite}
 @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.1}}
 .mark{width:34px;height:34px;flex:0 0 34px;filter:drop-shadow(0 0 10px rgba(40,215,255,.45))}
@@ -440,6 +440,23 @@ html.booting #app{visibility:hidden}
   #boot .bmaskbox{width:96px;height:112px}
   #boot .bword{font-size:17px;letter-spacing:.26em}
 }
+/* --- one-line task rows --- */
+#taskBody .tk{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;min-width:0}
+#taskBody .tk .dot{width:6px;height:6px;border-radius:50%;flex:0 0 6px;background:#6c8ba3}
+#taskBody .tk.st-open .dot{background:#6c8ba3}
+#taskBody .tk.st-doing .dot{background:#00f5b0;box-shadow:0 0 8px rgba(0,245,176,.6)}
+#taskBody .tk.st-blocked .dot{background:#ffb547}
+#taskBody .tk .nm{flex:1;min-width:0;font-size:13px;color:#dbeaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#taskBody .tk:hover .nm{color:#fff}
+/* --- one-line activity --- */
+.pnl .it.line{display:flex;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.04);min-width:0;white-space:nowrap;overflow:hidden}
+.pnl .it.line .tm{font-size:9px;color:#6c8ba3;flex:0 0 auto}
+.pnl .it.line .who{font-size:9px;color:#7cebff;flex:0 0 auto;text-transform:uppercase;letter-spacing:.08em}
+.pnl .it.line .say{font-size:12px;color:#c8dbe6;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* --- scene panels read as the same surface as the scene --- */
+body.scene .grid > .pnl{border:none;box-shadow:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(3,10,18,.90),rgba(3,10,18,.72))}
+body.scene.wide .grid > .pnl{background:linear-gradient(180deg,rgba(3,10,18,.92),rgba(3,10,18,.78));backdrop-filter:none}
+body.scene .grid > .pnl .bd{overflow-x:hidden}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. The mask is a swappable asset (boot-mask.svg); the inline shape below is a
@@ -606,7 +623,7 @@ html.booting #app{visibility:hidden}
 
 <script>
 
-var BUILD="20261222-0546", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0547", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1247,10 +1264,11 @@ function renderActivity(d){
   }
   var s=sec("LATEST FIRST");
   for(var i=0;i<lines.length&&i<50;i++){
-    var l=lines[i], it=el("div","it"), t=el("div","t");
-    t.appendChild(el("span","chip mono "+(String(l.ok||"")==="failed"?"c-blocked":"c-on"),fmt(l.t)));
-    t.appendChild(document.createTextNode(String(l.x||"")));
-    it.appendChild(t); s.appendChild(it);
+    var l=lines[i], it=el("div","it line");
+    it.appendChild(el("span","tm mono",fmt(l.t)));
+    it.appendChild(el("span","who mono",String(l.actor||"")));
+    it.appendChild(el("span","say",String(l.what||l.x||"")));
+    s.appendChild(it);
   }
   body.appendChild(s);
 }
@@ -1543,41 +1561,20 @@ function fillTasks(d){
     if(tq && ((String(r.label||"")+" "+String(r.detail||"")+" "+String(r.owner||"")+" "+String(r.state||"")).toLowerCase().indexOf(tq)<0)) continue;
     if(k==="tool"||k==="meta") continue;
     var st=String(r.state||k||"open").toLowerCase();
-    var row=el("div","tk");
+    var row=el("div","tk st-"+st);
     row.setAttribute("data-row",String(r.row||""));
-    row.appendChild(el("span","tm","#"+String(r.row||"")+(r.agent?" "+String(r.agent).toUpperCase():"")));
-    var tx=el("div","tx");
-    tx.appendChild(el("b","",String(r.label||"")));
-    var sub=[];
-    if(r.detail) sub.push(String(r.detail));
-    if(r.why) sub.push("WHY: "+String(r.why));
-    if(r.updated) sub.push("MOVED "+hhmm(r.updated));
-    if(sub.length) tx.appendChild(el("span","",sub.join(" \u00b7 ")));
-    row.appendChild(tx);
-    var chip=el("button","ch c-"+st,String(st).toUpperCase());
-    chip.title="click to move this task on";
-    chip.onclick=(function(rr,cur){ return function(e){
+    row.title=(r.agent?String(r.agent).toUpperCase()+" · ":"")+String(st).toUpperCase()+(r.updated?(" · "+hhmm(r.updated)):"");
+    row.appendChild(el("i","dot"));
+    row.appendChild(el("span","nm",String(r.label||"")));
+    row.onclick=(function(rr,cur){ return function(e){
       e.preventDefault(); e.stopPropagation();
       var order=["OPEN","DOING","BLOCKED"];
       var next=order[(order.indexOf(String(cur).toUpperCase())+1)%order.length];
-      var was=String(cur).toUpperCase();
-      chip.textContent=next; chip.className="ch c-"+next.toLowerCase();
+      row.className="tk st-"+next.toLowerCase();
       doTaskWrite({row:rr.row,state:next}).then(function(res){
-        if(!res){ chip.textContent=was; chip.className="ch c-"+was.toLowerCase(); }
+        if(!res){ row.className="tk st-"+String(cur).toLowerCase(); }
       });
     } })(r,st);
-    row.appendChild(chip);
-    var asg=el("button","asg mono",String(r.owner||"—").toUpperCase()==="AGENT"?"A":"U");
-    asg.title="hand this task between the agent and you";
-    asg.onclick=(function(rr,cur){ return function(e){
-      e.preventDefault(); e.stopPropagation();
-      var next=String(cur||"").toUpperCase()==="AGENT"?"USER":"AGENT";
-      asg.textContent=next==="AGENT"?"A":"U";
-      doTaskWrite({row:rr.row,owner:next}).then(function(res){
-        if(!res){ asg.textContent=String(cur||"").toUpperCase()==="AGENT"?"A":"U"; }
-      });
-    } })(r,r.owner);
-    row.appendChild(asg);
     b.appendChild(row); shown++;
   }
   if(!shown){ b.appendChild(el("div","empty")).appendChild(el("div","e1 mono",tq?"NO TASKS MATCH \u201c"+tq.toUpperCase()+"\u201d":"NO LIVE TASKS")); }
