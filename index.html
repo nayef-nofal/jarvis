@@ -472,6 +472,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 .acard .stt.st-idle{color:#6c8ba3}
 .acard .cur{font-size:13px;color:#dbeaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body.scene .side > .brand:last-child{padding-bottom:18px}
+body:not(.scene) #orrery{display:none!important}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
@@ -636,7 +637,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0581", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0582", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
