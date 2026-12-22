@@ -483,7 +483,7 @@ body:not(.scene) #orrery{display:none!important}
   var rm=false; try{ rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
   var sm=window.innerWidth<520;
   v.poster = sm ? "./boot/boot2-390-poster.jpg" : "./boot/boot2-poster.jpg";
-  v.src = rm ? "./boot/boot2-reduced-379bf42f.mp4" : (sm ? "./boot/boot2-motion-390-80604a66.mp4" : "./boot/boot2-motion-3ed511a4.mp4");
+  v.src = rm ? "./boot/boot2-reduced-379bf42f.mp4" : (sm ? "./boot/boot2-motion-390-v3-6b01ba8a.mp4" : "./boot/boot2-motion-v3-fd0c6a6f.mp4");
   v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted","");
   var BOOT_SCALE=0.60;   /* one number: the whole composition at 60% of the fitted box */
   v.style.display="block";
@@ -637,7 +637,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0582", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0583", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
