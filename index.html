@@ -475,7 +475,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot"><canvas id="bootCv"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
+<div id="boot"><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#02060c"></video><canvas id="bootCv"></canvas><div class="bstamp mono" id="bootStamp">BUILD -</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0570", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0572", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1624,7 +1624,7 @@ function fillFeed(d){
   if(fn) fn.textContent=q?"0 MATCH":lines.length+" ENTRIES";
   for(var i=0;i<lines.length&&i<40;i++){
     var l=lines[i], tx=String(l.x||"");
-    if(/^TESTAGENT$/i.test(String(l.actor||""))) continue;   /* test traffic never reaches the panel */
+    if(/^TESTAGENT$/i.test(String(l.actor||""))||/TESTAGENT/i.test(tx)) continue;   /* test traffic never reaches the panel */
     if(q && tx.toLowerCase().indexOf(q)<0) continue;
     matched++; if(q&&fn) fn.textContent=matched+" MATCH";
     var f=el("div","fd line");
@@ -1965,6 +1965,18 @@ function bootDraw(ctx,W,H,t){
 var BOOT={ok:{},need:2,gone:false,ready:false,rm:false,beatDone:false};
 function bootStart(){
   var b=$("boot"), cv=$("bootCv"); if(!b||!cv) return;
+  /* the approved boot screen is the delivered render, played inline. The canvas is the fallback. */
+  var vd=$("bootVid");
+  if(vd){
+    var rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var small=window.innerWidth<520;
+    vd.src = rm ? "./boot/boot2-reduced-379bf42f.mp4"
+                : (small ? "./boot/boot2-motion-390-80604a66.mp4" : "./boot/boot2-motion-3ed511a4.mp4");
+    vd.muted=true; vd.playsInline=true; vd.setAttribute("playsinline","");
+    vd.addEventListener("error",function(){ vd.style.display="none"; });
+    vd.addEventListener("playing",function(){ vd.style.display="block"; if(cv) cv.style.display="none"; });
+    try{ var pr=vd.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+  }
   BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   BOOT.need=document.body.classList.contains("scene")?2:1;
   var ctx=cv.getContext("2d");
