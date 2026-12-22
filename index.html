@@ -626,7 +626,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0604", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0605", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1475,7 +1475,12 @@ function bootDecide(){
   }
   v.addEventListener("playing",function(){
     if(started||fell) return; started=true;
-    v.style.display="block"; if(im) im.style.display="none";
+    /* the video's first frames are sparse bars on near-black: hold the poster until it has content */
+    (function reveal(){
+      if(fell||!started) return;
+      if(v.currentTime>=0.4||v.ended){ v.style.display="block"; if(im) im.style.display="none"; return; }
+      requestAnimationFrame(reveal);
+    })();
     var d=isFinite(v.duration)&&v.duration>0?v.duration:3.9;
     beatSoon(Math.round(d*1000));
   });
