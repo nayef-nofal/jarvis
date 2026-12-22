@@ -620,7 +620,7 @@ body.scene .side > .brand:last-child{padding-bottom:18px}
 
 <script>
 
-var BUILD="20261222-0560", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0561", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2260,7 +2260,7 @@ var ROSTER_FALLBACK=[
 ];
 var ROSTER=ROSTER_FALLBACK, ORR_AGENTS=[];
 var IN_PLANES=[[0.10,1.00,0.22],[0.35,0.62,-0.70],[-0.55,0.44,0.71],[0.62,-0.30,0.72]];
-var OUT_PLANE=[0.26,0.86,-0.44];
+var OUT_PLANE=[0.10,0.24,0.965];   /* nearly face-on: no parked body hides behind the globe */
 function orrBuildAgents(){
   ORR_AGENTS=[];
   var inner=[],outer=[],k;
