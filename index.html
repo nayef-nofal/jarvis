@@ -542,7 +542,7 @@ body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:non
 
 <script>
 
-var BUILD="20261222-0450", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0455", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -1926,9 +1926,14 @@ function orrFrame(){
   // labels
   ctx.font="10px ui-monospace,Menlo,monospace";
   ctx.textAlign="left"; ctx.textBaseline="middle";
+  var placed=[];
   for(var bi=0;bi<ORR.bodies.length;bi++){
     var b=ORR.bodies[bi]; if(b.hidden) continue;
     var lx=b.x+12, ly=b.y-6;
+    for(var pz=0;pz<placed.length;pz++){
+      if(Math.abs(placed[pz].x-lx)<96 && Math.abs(placed[pz].y-ly)<26){ ly=placed[pz].y+26; pz=-1; }
+    }
+    placed.push({x:lx,y:ly});
     ctx.fillStyle=b.col; ctx.fillText(b.nm,lx,ly);
     ctx.fillStyle="rgba(108,139,163,.95)"; ctx.font="9px ui-monospace,Menlo,monospace";
     ctx.fillText((b.ms==null?"NO LATENCY":b.ms+"MS")+(b.seen?" · "+String(b.seen.last).slice(11,16):""),lx,ly+11);
