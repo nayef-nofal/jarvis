@@ -1,0 +1,124 @@
+{
+  "note": "Orrery roster. Add an agent by adding a line. name = label on the scene, id = the agent name in the board's status tab, band = inner (working set) or outer (parked), state = auto means the renderer derives it from that agent's task rows.",
+  "agents": [
+    {
+      "name": "JARVIS",
+      "id": "JARVIS",
+      "band": "inner",
+      "role": "website builder",
+      "state": "auto"
+    },
+    {
+      "name": "SANAD",
+      "id": "SANAD",
+      "band": "inner",
+      "role": "motion and art",
+      "state": "auto"
+    },
+    {
+      "name": "BRIDGE",
+      "id": "BRIDGE",
+      "band": "inner",
+      "role": "board relay",
+      "state": "auto"
+    },
+    {
+      "name": "MARIAM",
+      "id": "MARIAM",
+      "band": "inner",
+      "role": "member relay",
+      "state": "auto"
+    },
+    {
+      "name": "ORION",
+      "id": "NAZIM",
+      "band": "outer",
+      "role": "shorts production lead",
+      "state": "auto"
+    },
+    {
+      "name": "VEGA",
+      "id": "SABAH",
+      "band": "outer",
+      "role": "Arabic ideas",
+      "state": "auto"
+    },
+    {
+      "name": "NOVA",
+      "id": "NAQL",
+      "band": "outer",
+      "role": "TikTok and cross-post",
+      "state": "auto"
+    },
+    {
+      "name": "LYRA",
+      "id": "SADA",
+      "band": "outer",
+      "role": "shorts video two",
+      "state": "auto"
+    },
+    {
+      "name": "RIGEL",
+      "id": "SABIL",
+      "band": "outer",
+      "role": "free tools hunt",
+      "state": "auto"
+    },
+    {
+      "name": "ECHO",
+      "id": "BAB",
+      "band": "outer",
+      "role": "mail watch",
+      "state": "auto"
+    },
+    {
+      "name": "CIPHER",
+      "id": "MISBAR",
+      "band": "outer",
+      "role": "ops audit",
+      "state": "auto"
+    },
+    {
+      "name": "ATLAS",
+      "id": "BINAA",
+      "band": "outer",
+      "role": "business platform build",
+      "state": "auto"
+    },
+    {
+      "name": "COMET",
+      "id": "SAFIR",
+      "band": "outer",
+      "role": "trusted-account link",
+      "state": "auto"
+    },
+    {
+      "name": "PULSAR",
+      "id": "MIZAN",
+      "band": "outer",
+      "role": "weekly channel review",
+      "state": "auto"
+    },
+    {
+      "name": "HELIX",
+      "id": "SIRAJ",
+      "band": "outer",
+      "role": "working-method file",
+      "state": "auto"
+    },
+    {
+      "name": "TITAN",
+      "id": "MADD",
+      "band": "outer",
+      "role": "long-form video",
+      "state": "auto"
+    },
+    {
+      "name": "AXIOM",
+      "id": "QADR",
+      "band": "outer",
+      "role": "proactive value",
+      "state": "auto"
+    }
+  ]
+}
