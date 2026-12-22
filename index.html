@@ -462,7 +462,7 @@ body.flying .chat>h3:after{content:"";position:absolute;left:0;right:0;top:0;hei
 
 <script>
 
-var BUILD="20261222-0145";
+var BUILD="20261222-0215";
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -531,8 +531,23 @@ function applyIdentity(){
     }).catch(function(){});
   }catch(e){}
 }
-function enter(){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
-function gate(){ $("app").classList.add("hidden"); $("gate").classList.remove("hidden"); stopPoll(); closePanel(); token=""; try{localStorage.removeItem(KEY)}catch(e){} }
+function enter(){ unlockShell(); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
+setInterval(function(){ try{ if(!token) lockShell(); }catch(e){} },1200);
+function lockShell(){
+  try{
+    var a=$("app"); if(a) a.classList.add("hidden");
+    var g=$("gate"); if(g) g.classList.remove("hidden");
+    var box=$("msgs"); if(box) box.innerHTML="";
+    var ags=document.querySelectorAll(".ag"); for(var i=0;i<ags.length;i++) ags[i].style.display="none";
+    var st=$("st"); if(st) st.textContent="SYSTEM STATUS · LOCKED";
+    var bc=$("bConvs"); if(bc) bc.textContent="0";
+    var lc=$("bld"); if(lc) lc.textContent="BUILD "+BUILD;
+  }catch(e){}
+}
+function unlockShell(){
+  try{ var ags=document.querySelectorAll(".ag"); for(var i=0;i<ags.length;i++) ags[i].style.display=""; }catch(e){}
+}
+function gate(){ stopPoll(); closePanel(); token=""; try{localStorage.removeItem(KEY)}catch(e){} lockShell(); }
 var SIGNUP=false;
 function setMode(su){
   SIGNUP=su;
@@ -1102,6 +1117,7 @@ function verifySession(){
     if(r&&r.ok&&r.user){ enter(); } else { gate(); }
   }).catch(function(){ gate(); });
 }
+try{ lockShell(); }catch(e){}
 try{ var saved=localStorage.getItem(KEY); if(saved){ token=saved; verifySession(); } else { gate(); } }catch(e){ gate(); }
 try{
   var km=(location.search||"").match(/[?&]k=([^&]+)/);
