@@ -629,7 +629,7 @@ body:not(.scene) #orrery{display:none!important}
 
 <script>
 
-var BUILD="20261222-0586", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0587", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -2449,6 +2449,8 @@ function orrResize(){
    (behind the globe and in front of it) and blitted, never re-stroked per frame. */
 function orrBake(){
   if(!ORR.cv||!ORR.W) return;
+  var sig=ORR.W+"x"+ORR.H+"x"+ORR_AGENTS.length;
+  if(ORR.bakedFor===sig) return;   /* nothing moved: never allocate the two layers again */
   var dpr=ORR.dpr, W=ORR.W, H=ORR.H;
   if(!ORR.back){ ORR.back=document.createElement("canvas"); ORR.front=document.createElement("canvas"); }
   ORR.back.width=Math.round(W*dpr); ORR.back.height=Math.round(H*dpr);
@@ -2477,6 +2479,7 @@ function orrBake(){
     }
   }
   ORR.baked=1;
+  ORR.bakedFor=W+"x"+H+"x"+ORR_AGENTS.length;
 }
 function orrCam(sec){
   var az=-0.05;                              /* fixed: the camera does not drift, the bodies do */
@@ -2526,13 +2529,14 @@ function orrFrame(now){
   var scene=document.body.classList.contains("scene");
   if(!token||!scene||document.hidden||!ORR.ctx){ ORR.running=false; return; }   /* no loop behind the chat */
   requestAnimationFrame(orrFrame);
-  if(!ORR.W){ return; }
+  if(!ORR.W||!ORR.H){ ORR.running=false; return; }
   now=now||Date.now();
   var fm=window.__f||(window.__f={t:0,n:0,fps:0});      /* measured, not guessed */
   fm.n++;
   if(!fm.t) fm.t=now; else if(now-fm.t>=1000){ fm.fps=Math.round(fm.n*1000/(now-fm.t)); fm.n=0; fm.t=now; }
-  if(now-ORR_LAST<16) return;
+  if(now-ORR_LAST<(ORR.slow?120:33)) return;   /* a slow frame lowers the cadence, it never queues */
   ORR_LAST=now;
+  var FT0=(window.performance&&performance.now)?performance.now():Date.now();
   if(ORR.cv&&(++ORR_RC%10===0)){
     var r0=ORR.cv.getBoundingClientRect();
     if(Math.abs(r0.width-ORR.W)>1.5||Math.abs(r0.height-ORR.H)>1.5) orrResize();
@@ -2607,7 +2611,7 @@ function orrFrame(now){
     var spin=(Date.now()-ORR.start)/1000*6;   /* one revolution about 60s */
     var nowE=Date.now();
     if(!ORR.ecv) ORR.ecv=document.createElement("canvas");
-    if(!ORR.eAt||nowE-ORR.eAt>66||ORR.ecv.width!==ORR.cv.width||ORR.ecv.height!==ORR.cv.height){
+    if(!ORR.eAt||nowE-ORR.eAt>120||ORR.ecv.width!==ORR.cv.width||ORR.ecv.height!==ORR.cv.height){
       ORR.ecv.width=ORR.cv.width; ORR.ecv.height=ORR.cv.height;
       var ec=ORR.ecv.getContext("2d");
       ec.setTransform(ORR.dpr,0,0,ORR.dpr,0,0);
@@ -2648,6 +2652,8 @@ function orrFrame(now){
     }
     ctx.font="10px ui-monospace,Menlo,monospace";
   }
+  ORR.lastMs=((window.performance&&performance.now)?performance.now():Date.now())-FT0;
+  ORR.slow=ORR.lastMs>45;
   // readout
   var state=busy?"PROCESSING":"IDLE";
   var txt="CORE · "+state+" · "+(lastMs==null?"NO LINK":lastMs+" MS");
