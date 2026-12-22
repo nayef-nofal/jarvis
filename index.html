@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><script>document.documentElement.classList.add("booting");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS COMMAND CENTER</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='236.5' fill='none' stroke='%239fb3c2' stroke-width='34'/%3E%3Ccircle cx='256' cy='256' r='145.9' fill='none' stroke='%239fb3c2' stroke-width='18'/%3E%3Ccircle cx='256' cy='256' r='76.8' fill='%23ffb86b'/%3E%3C/svg%3E">
 <meta http-equiv="Cache-Control" content="no-store"><meta http-equiv="Pragma" content="no-cache">
@@ -407,8 +407,56 @@ body.scene.wide .acardx{z-index:30}
 .acardx .r{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(40,215,255,.10)}
 .acardx .btns{display:flex;gap:6px;margin-top:8px}
 .acardx .btns button{flex:1;border:1px solid rgba(40,215,255,.35);background:none;color:#9fd8ea;padding:5px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;cursor:pointer}
+#boot{position:fixed;inset:0;z-index:9999;background:#030A12;display:flex;align-items:center;justify-content:center;transition:opacity .62s ease}
+#boot.out{opacity:0;pointer-events:none}
+html.booting #app{visibility:hidden}
+#boot .bwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px}
+#boot .brings{position:absolute;top:50%;left:50%;width:260px;height:260px;margin:-130px 0 0 -130px;pointer-events:none}
+#boot .brings i{position:absolute;inset:0;border:1px solid rgba(124,235,255,.18);border-radius:50%}
+#boot .brings i:nth-child(1){inset:14px;border-style:dashed;animation:bspin 18s linear infinite}
+#boot .brings i:nth-child(2){inset:34px;border-color:rgba(124,235,255,.12);animation:bspin 12s linear infinite reverse}
+#boot .brings i:nth-child(3){inset:54px;border-color:rgba(0,245,176,.10);animation:bspin 26s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
+#boot .bmaskbox{width:120px;height:140px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+#boot .bmaskbox img,#boot .bmaskbox svg{width:100%;height:100%}
+#boot .bword{font-family:var(--mono,monospace);font-size:20px;letter-spacing:.34em;color:#e8f6ff;position:relative;z-index:1}
+#boot .bcur{color:#ffb86b;animation:bblink 1s steps(2,start) infinite}
+@keyframes bblink{50%{opacity:0}}
+#boot .bline{font-size:11px;letter-spacing:.32em;color:#7cebff;min-height:14px;position:relative;z-index:1}
+#boot .bstamp{position:fixed;left:14px;bottom:12px;font-size:9px;letter-spacing:.18em;color:#6c8ba3}
+#boot .bhint{font-size:9px;letter-spacing:.22em;color:#6c8ba3;position:relative;z-index:1}
+@media (prefers-reduced-motion: reduce){
+  #boot .brings i{animation:none}
+  #boot .bcur{animation:none}
+  #boot{transition-duration:.2s}
+}
+@media (max-width:520px){
+  #boot .brings{width:210px;height:210px;margin:-105px 0 0 -105px}
+  #boot .bmaskbox{width:96px;height:112px}
+  #boot .bword{font-size:17px;letter-spacing:.26em}
+}
 </style></head>
 <body>
+<!-- BOOT LAYER: first paint. The mask is a swappable asset (boot-mask.svg); the inline shape below is a
+     deliberate placeholder and is replaced the moment the real asset is dropped in. -->
+<div id="boot">
+  <div class="bwrap">
+    <div class="brings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="bmaskbox">
+      <img id="bootMask" src="boot-mask.svg" alt="" onerror="this.style.display='none';var p=document.getElementById('bootPh');if(p)p.style.display='block'">
+      <svg id="bootPh" viewBox="0 0 120 140" style="display:none" aria-hidden="true">
+        <path d="M60 8 L96 26 L96 78 Q96 112 60 132 Q24 112 24 78 L24 26 Z" fill="none" stroke="#7cebff" stroke-opacity=".55" stroke-width="1.2"/>
+        <path d="M36 58 Q60 48 84 58" fill="none" stroke="#7cebff" stroke-opacity=".45" stroke-width="1.2"/>
+        <path d="M38 68 Q60 60 82 68 L78 84 Q60 78 42 84 Z" fill="none" stroke="#7cebff" stroke-opacity=".7" stroke-width="1.2"/>
+        <circle cx="60" cy="72" r="3" fill="#7cebff" fill-opacity=".8"/>
+      </svg>
+    </div>
+    <div class="bword">JARVIS<span class="bcur">_</span></div>
+    <div class="bline mono" id="bootLine"></div>
+    <div class="bstamp mono" id="bootStamp">BUILD —</div>
+    <div class="bhint mono" id="bootHint">PLEASE WAIT</div>
+  </div>
+</div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -553,7 +601,7 @@ body.scene.wide .acardx{z-index:30}
 
 <script>
 
-var BUILD="20261222-0540", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0545", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -682,7 +730,7 @@ function applyIdentity(){
     }).catch(function(){});
   }catch(e){}
 }
-function enter(){ unlockShell(); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
+function enter(){ unlockShell(); bootHit("data"); $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); syncChips(); refresh(); startPoll(); applyIdentity(); }
 setInterval(function(){ try{ if(!token) lockShell(); }catch(e){} },1200);
 function lockShell(){
   try{
@@ -1147,7 +1195,7 @@ function loadState(){
   api({action:"state",token:token}).then(function(r){
     if(WSEQ>s) return;                 /* a newer local write already landed */
     if(!r||!r.ok){ if(r&&r.auth===false) gate(); syncFail(); return; }
-    syncMark();
+    syncMark(); bootHit("data");
     if(r.rows) paintPanels({ok:true,rows:r.rows,updated:r.updated,ageMin:r.ageMin});
     if(r.lines){ lastAct={lines:r.lines}; if(pmode==="act" && $("panel") && !$("panel").classList.contains("hidden")) renderActivity(lastAct); }
     if(r.rooms&&r.rooms.length) applyRooms(r.rooms);
@@ -1341,6 +1389,7 @@ function buildSync(){
 }
 buildSync();
 setInterval(buildSync,60000);
+try{ bootStart(); }catch(e){}
 
 
 
@@ -1724,6 +1773,41 @@ function navTo(k){
 
 /* ================= command palette + live sync ================= */
 var SYNCAT=0, PALOPEN=false, PALROWS=[], PALSEL=0;
+/* ---------- boot: first paint, real readiness, skippable, honest ---------- */
+var BOOT={ok:{},need:2,gone:false,ready:false,rm:false};
+function bootStart(){
+  var b=$("boot"); if(!b) return;
+  BOOT.rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  BOOT.need=document.body.classList.contains("scene")?2:1;
+  var line=$("bootLine"), txt="LOADING JARVIS";
+  if(BOOT.rm||!line){ if(line) line.textContent=txt; }
+  else { var i=0; line.textContent=""; (function step(){ if(!line||BOOT.gone) return; line.textContent=txt.slice(0,i); i++; if(i<=txt.length) setTimeout(step,45); })(); }
+  try{ fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){ var s=$("bootStamp"); if(v&&v.build&&s) s.textContent="BUILD "+v.build; }).catch(function(){}); }catch(e){}
+  b.addEventListener("click",bootSkip);
+  document.addEventListener("keydown",bootSkip,true);
+  setTimeout(function(){ if(!token) bootHit("data") },700);
+}
+function bootSkip(){ if(BOOT.ready&&!BOOT.gone) bootDismiss(); }
+function bootHit(k){
+  if(BOOT.gone||BOOT.ok[k]) return;
+  BOOT.ok[k]=1; var n=0; for(var x in BOOT.ok){ if(BOOT.ok[x]) n++ }
+  if(n>=BOOT.need) bootReadyNow();
+}
+function bootReadyNow(){
+  if(BOOT.ready) return;
+  BOOT.ready=true;
+  var h=$("bootHint"); if(h) h.textContent="CLICK TO ENTER";
+  setTimeout(function(){ if(!BOOT.gone) bootDismiss() }, BOOT.rm?200:900);
+}
+function bootDismiss(){
+  if(BOOT.gone||!BOOT.ready) return;
+  BOOT.gone=true;
+  var b=$("boot");
+  document.documentElement.classList.remove("booting");
+  if(!b) return;
+  b.classList.add("out");
+  setTimeout(function(){ if(b&&b.parentNode) b.parentNode.removeChild(b) }, 700);
+}
 function syncMark(){ SYNCAT=Date.now(); SYNCBAD=0; }
 function syncFail(){ SYNCBAD=1; }
 setInterval(function(){
@@ -2093,6 +2177,7 @@ function orrFrame(now){
     ctx.beginPath(); ctx.moveTo(vg[0],vg[1]); ctx.lineTo(vg[2],vg[3]); ctx.stroke();
     ctx.setLineDash([]);
   }
+  bootHit("scene");
   // labels
   ctx.font="10px ui-monospace,Menlo,monospace";
   ctx.textAlign="left"; ctx.textBaseline="middle";
