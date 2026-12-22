@@ -390,7 +390,7 @@ body.scene .grid > .pnl{position:fixed;right:10px;top:64px;bottom:64px;height:au
 .pnl .bd{overflow-y:auto;min-height:0}
 body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov{display:flex}
 body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
-body.scene.wide #pnl-ag{display:flex;position:fixed;left:212px;right:auto;top:64px;bottom:auto;width:308px;height:252px}
+body.scene.wide #pnl-ag{display:flex;position:fixed;left:212px;right:auto;top:64px;bottom:auto;width:308px;height:auto;max-height:calc(100vh - 400px)}
 body.scene.wide #pnl-ag .bd{overflow:auto}
 body.scene.wide #pnl-tk{position:fixed;left:212px;right:auto;top:328px;bottom:64px;width:308px;height:auto}
 body.scene.wide #pnl-fd{position:fixed;right:12px;left:auto;top:64px;bottom:64px;width:min(340px,28vw);height:auto;overflow:hidden}
@@ -470,6 +470,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 .acard .stt.st-waiting{color:#ffb547}
 .acard .stt.st-idle{color:#6c8ba3}
 .acard .cur{font-size:13px;color:#dbeaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.scene .side > .brand:last-child{padding-bottom:18px}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. The mask is a swappable asset (boot-mask.svg); the inline shape below is a
@@ -636,7 +637,7 @@ body.scene .grid > .pnl .bd{overflow-x:hidden}
 
 <script>
 
-var BUILD="20261222-0551", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261222-0552", SELF_BUILD=BUILD, MEMBER=false;
 var KEY="jarvis_token_v1", token="", shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
 function nearBottom(b){ return (b.scrollHeight-b.scrollTop-b.clientHeight) < 48 }
@@ -663,7 +664,10 @@ function fmt(ts){
 function $(i){return document.getElementById(i)}
 var API="https://script.google.com/macros/s/AKfycbz1V-phFifpr9MXF8T7CauH-ATHjcVNsrg5G1jSeNg-zC9nH9koyAIwo9dDy1s7H2_dpw/exec";
 function api(p){ try{ p=p||{}; p.ts=Date.now(); }catch(e){} return fetch(API,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(function(r){return r.json()}); }
-function el(t,c,x){var d=document.createElement(t); if(c)d.className=c; if(x!=null)d.textContent=x; return d}
+function scrub(t){
+  return String(t==null?"":t).replace(/agt_[a-f0-9]{16,}/gi,"agt_\u2022\u2022\u2022").replace(/opk_[a-f0-9]{16,}/gi,"opk_\u2022\u2022\u2022");
+}
+function el(t,c,x){var d=document.createElement(t); if(c)d.className=c; if(x!=null)d.textContent=scrub(x); return d}
 
 /* ---- write contract: every write returns the canonical row, then we read it back ---- */
 var WSEQ=0, LASTWRITE=0, SYNCBAD=0, POLLMS=3000;
@@ -857,7 +861,7 @@ function lineDir(str){
 }
 function fmtBody(t){
   var frag=document.createDocumentFragment(), list=null;
-  var lines=String(t||"").split(/\n/);
+  var lines=scrub(t).split(/\n/);
   for(var i=0;i<lines.length;i++){
     var ln=lines[i], m=ln.match(/^\s*[\u2022\-\*]\s+(.*)$/);
     if(m){
@@ -2048,7 +2052,11 @@ function orrResize(){
 function orrCam(sec){
   var t=sec/24, az=-0.045+0.115*Math.sin(2*Math.PI*t+0.7);
   var phone=ORR.W<520;
-  var dist=phone?10.35:9.55, fov=phone?56:50;
+  var fov=phone?56:50;
+  var ORBIT_MAX=4.40;
+  var halfH=0.5*ORR.H/Math.tan(fov*Math.PI/360);
+  var target=0.5*Math.min(ORR.W,ORR.H)*(phone?0.98:0.94);
+  var dist=halfH*ORBIT_MAX/Math.max(60,target);
   var eye=[dist*Math.sin(az), 2.72+(phone?0.13:0.26)*Math.sin(2*Math.PI*t), dist*Math.cos(az)];
   var tgt=[0.42*Math.sin(az*0.6),0.10,0];
   var f=vnorm([tgt[0]-eye[0],tgt[1]-eye[1],tgt[2]-eye[2]]);
@@ -2172,6 +2180,9 @@ function orrFrame(now){
   if(cx){
     ctx.fillStyle="#030A12";
     ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.998,0,7); ctx.fill();
+    var hg=ctx.createRadialGradient(cx[0],cx[1],Rpx*0.05,cx[0],cx[1],Rpx*0.998);
+    hg.addColorStop(0,"rgba(0,217,255,.13)"); hg.addColorStop(0.75,"rgba(0,217,255,.06)"); hg.addColorStop(1,"rgba(0,217,255,.02)");
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(cx[0],cx[1],Rpx*0.998,0,7); ctx.fill();
   }
   // sphere wireframe
   if(cx){
