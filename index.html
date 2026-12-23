@@ -709,7 +709,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0570", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0580", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3183,6 +3183,16 @@ function orrFrame(now){
         prevY=it.ly;
       }
     });
+    /* one global pass: two labels that share horizontal space must not share a line,
+       whichever side of the dot they were pushed to */
+    items.sort(function(p,q){ return p.ly-q.ly; });
+    for(var pa=0;pa<items.length;pa++){
+      for(var pb=pa+1;pb<items.length;pb++){
+        var A=items[pa], B=items[pb];
+        var a1=A.lx, a2=A.lx+A.tw, b1=B.lx, b2=B.lx+B.tw;
+        if(a2>b1+2 && b2>a1+2 && Math.abs(B.ly-A.ly)<21){ B.ly=A.ly+21; }
+      }
+    }
     for(var di=0;di<items.length;di++){
       var it=items[di];
       /* never off the frame */
@@ -3378,7 +3388,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0570</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0580</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
