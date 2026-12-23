@@ -700,7 +700,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0435", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0445", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1855,7 +1855,7 @@ function fillToday(d){
   var done=[],doing=[],wait=[];
   for(var i=0;i<rows.length;i++){
     var r=rows[i], k=String(r.kind||"").toLowerCase();
-    if(k==="tool"||k==="meta") continue;
+    if(k==="tool"||k==="meta"||k==="note") continue;
     if(!isTodayTs(r.updated)) continue;
     var st=String(r.state||"").toLowerCase();
     if(st==="done") done.push(r);
@@ -3245,7 +3245,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0435</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0445</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
