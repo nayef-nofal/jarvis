@@ -2,6 +2,9 @@
 <html lang="en"><head><script>document.documentElement.classList.add("booting");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JARVIS COMMAND CENTER</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='236.5' fill='none' stroke='%239fb3c2' stroke-width='34'/%3E%3Ccircle cx='256' cy='256' r='145.9' fill='none' stroke='%239fb3c2' stroke-width='18'/%3E%3Ccircle cx='256' cy='256' r='76.8' fill='%23ffb86b'/%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png">
+<meta name="theme-color" content="#03080f">
 <meta http-equiv="Cache-Control" content="no-store"><meta http-equiv="Pragma" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
@@ -575,7 +578,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0622</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0623</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -593,7 +596,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0622</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0623</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -605,7 +608,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
     <a href="#" data-go="ag"><i class="ic">◍</i>Agents</a>
     <a href="#" data-go="chat"><i class="ic">▭</i>Conversations<span class="bdg" id="bConvs">0</span></a>
   </nav>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0622</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0623</span></div>
 </aside>
 
 <div class="main">
@@ -648,7 +651,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0622</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0623</div>
     </section>
 
     
@@ -725,7 +728,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0622", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0623", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1384,6 +1387,8 @@ function loadStatus(){
   }).catch(function(){ syncFail(); });
 }
 function paintPanels(d){
+  /* a read that comes back empty never blanks the board: keep the last good rows and say the sync failed */
+  if(d&&d.ok&&(!d.rows||!d.rows.length)&&lastStatus&&lastStatus.rows&&lastStatus.rows.length){ syncFail(); return; }
   lastStatus=d||lastStatus||{rows:[]};
   computeOrrState(lastStatus); fillTasks(lastStatus); fillTools(lastStatus); fillOverview(lastStatus); fillToday(lastStatus); fillAgents();
   if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(lastStatus);
@@ -2046,14 +2051,16 @@ function fillTasks(d){
     var closed=(st==="done");
     var owner=String(r.agent||"").toUpperCase();
     var os=owner?agentStateNow(owner):null;
-    var stale=!!(!parkedRow&&!closed&&os&&(st==="open"||st==="doing")&&(os.word==="IDLE"||os.word==="NO SIGNAL"));
+    var rAge=rowAgeMs(r.updated);
+    var oldRow=!!(!parkedRow&&!closed&&(st==="open"||st==="doing")&&rAge!=null&&rAge>600000);
+    var stale=!!(!parkedRow&&!closed&&(st==="open"||st==="doing")&&(oldRow||(os&&(os.word==="IDLE"||os.word==="NO SIGNAL"))));
     var word=closed?"DONE":(parkedRow?"PARKED":(stale?"STALE":st.toUpperCase()));
     var sub=(owner?owner+" \u00b7 ":"")+word;
-    if(stale) sub+=" \u00b7 OWNER "+os.word+(os.age!=null?(" "+agoWords(os.age)):"");
+    if(stale) sub+=oldRow?(" · TOUCHED "+agoWords(rAge)):(" · OWNER "+(os?os.word:"NO SIGNAL")+(os&&os.age!=null?(" "+agoWords(os.age)):""));
     if(r.updated) sub+=" \u00b7 "+hhmm(r.updated);
     var row=el("div","tk st-"+st+(parkedRow?" st-parked":"")+(stale?" st-stale":"")+(closed?" st-done":""));
     row.setAttribute("data-row",String(r.row||""));
-    row.title=(owner?owner+" \u00b7 ":"")+(stale?("STORED "+st.toUpperCase()+" \u00b7 OWNER "+os.word):word)+(r.updated?(" \u00b7 "+hhmm(r.updated)):"");
+    row.title=(owner?owner+" · ":"")+(stale?(oldRow?("STORED "+st.toUpperCase()+" · TOUCHED "+agoWords(rAge)):("STORED "+st.toUpperCase()+" · OWNER "+(os?os.word:"NO SIGNAL"))):word)+(r.updated?(" · "+hhmm(r.updated)):"");
     row.appendChild(el("i","dot"));
     var tx=el("div","tx");
     tx.appendChild(el("b","",String(r.label||"")));
@@ -2163,6 +2170,13 @@ function agentLastAct(id){
   var seen=agentLastSeen(id);                 /* the thread itself is activity too */
   if(seen){ var t3=tsMs(seen.last); if(!isNaN(t3)&&t3>best){ best=t3; from="room"; } }
   return best?{ms:best,from:from}:null;
+}
+function rowAgeMs(u){
+  var m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(u||''));
+  if(!m) return null;
+  var t=Date.parse(m[1]+"-"+m[2]+"-"+m[3]+"T"+m[4]+":"+m[5]+":"+(m[6]||"00")+"+02:00");
+  if(isNaN(t)) return null;
+  return Date.now()-t;
 }
 function agoWords(ms){
   var m=Math.floor(ms/60000);
@@ -2604,7 +2618,7 @@ setInterval(function(){
   var t=$("stTxt"); if(!t) return;
   if(!SYNCAT){ t.textContent="CONNECTING"; return; }
   var s=Math.max(0,Math.round((Date.now()-SYNCAT)/1000));
-  if(SYNCBAD){ t.textContent="STALE · LAST GOOD "+(s<1?"NOW":s+"S AGO"); t.style.color="#ff5267"; return; }
+  if(SYNCBAD){ t.textContent="SYNC FAILED · LAST GOOD "+(s<1?"NOW":s+"S AGO"); t.style.color="#ff5267"; return; }
   t.style.color="";
   t.textContent="LIVE · SYNCED "+(s<1?"NOW":s+"S AGO");
 },1000);
@@ -3318,7 +3332,7 @@ function orrFrame(now){
   ORR.slow=ORR.lastMs>45;
   // readout
   var state=busy?"WORKING":"ONLINE";   /* the core is him: it is never idle, only working or online */
-  var txt="CORE · "+state+" · "+(lastMs==null?"LINKING":lastMs+" MS");
+  var txt="CORE · "+state+" · "+(lastMs==null?"LINKING":lastMs+" MS")+(SYNCBAD?" · SYNC FAILED":"");
   ctx.textAlign="center"; ctx.fillStyle="rgba(214,240,255,.85)";
   ctx.font="11px ui-monospace,Menlo,monospace";
   ctx.fillText(txt,W/2,H-64);
@@ -3457,7 +3471,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0622</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0623</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
