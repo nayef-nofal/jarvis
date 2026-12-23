@@ -702,7 +702,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0470", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0480", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -782,7 +782,7 @@ function applyRow(row){
   var rows=d.rows.slice(), i=rowIndex(rows,row.row);
   if(i>=0) rows[i]=row; else rows.push(row);
   d.rows=rows; lastStatus=d;
-  fillTasks(d); fillTools(d); fillOverview(d); fillToday(d); fillAgents();
+  computeOrrState(d); fillTasks(d); fillTools(d); fillOverview(d); fillToday(d); fillAgents();
   if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(d);
 }
 function flashRow(rn,msg,color){
@@ -1362,7 +1362,7 @@ function loadStatus(){
 }
 function paintPanels(d){
   lastStatus=d||lastStatus||{rows:[]};
-  fillTasks(lastStatus); fillTools(lastStatus); fillOverview(lastStatus); fillToday(lastStatus); fillAgents();
+  computeOrrState(lastStatus); fillTasks(lastStatus); fillTools(lastStatus); fillOverview(lastStatus); fillToday(lastStatus); fillAgents();
   if(pmode==="status" && $("panel") && !$("panel").classList.contains("hidden")) _renderStatus(lastStatus);
 }
 /* one poll for the whole console: tasks, activity, rooms */
@@ -1888,6 +1888,40 @@ function fetchAgentRows(){
     fillTasks(lastStatus); fillToday(lastStatus);
   }).catch(function(){});
 }
+var ORRSTATE={};
+function computeOrrState(d){
+  var rows=((d&&d.rows)||[]).concat(AGENTROWS||[]);
+  var map={};
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i], k=String(r.kind||"").toLowerCase();
+    if(k==="tool"||k==="meta"||k==="note") continue;
+    if(/cancel/i.test(String(r.why||""))) continue;
+    var a=String(r.agent||"").toUpperCase(); if(!a) continue;
+    var st=String(r.state||"").toLowerCase();
+    var e=map[a]||(map[a]={working:0,wait:0,done:0,last:"",lastT:-1});
+    var t=tsMs(r.updated); if(isNaN(t)) t=0;
+    if(st==="doing") e.working++;
+    else if(st==="blocked") e.wait++;
+    else if(st==="done") e.done++;
+    if((st==="doing"||st==="open") && t>=e.lastT){ e.lastT=t; e.last=String(r.label||""); }
+  }
+  var out={};
+  Object.keys(map).forEach(function(a){
+    var e=map[a];
+    out[a]={word:e.working?"WORKING":(e.wait?"WAITING":(e.done?"DONE":"IDLE")), last:e.last};
+  });
+  ORRSTATE=out;
+}
+function orrStateFor(id){
+  var st=ORRSTATE[String(id||"").toUpperCase()];
+  return st||{word:"IDLE",last:""};
+}
+function shortAct(t,n){
+  t=String(t||"").replace(/\s+/g," ").trim();
+  if(!t) return "";
+  if(t.length>n) t=t.slice(0,n-1)+"\u2026";
+  return t;
+}
 function fillToday(d){
   var b=$("todayBody"); if(!b) return;
   var rows=((d&&d.rows)||[]).concat(AGENTROWS||[]);
@@ -1895,6 +1929,7 @@ function fillToday(d){
   for(var i=0;i<rows.length;i++){
     var r=rows[i], k=String(r.kind||"").toLowerCase();
     if(k==="tool"||k==="meta"||k==="note") continue;
+    if(/cancel/i.test(String(r.why||""))) continue;
     if(!isTodayTs(r.updated)) continue;
     var st=String(r.state||"").toLowerCase();
     if(st==="done") done.push(r);
@@ -1944,6 +1979,7 @@ function fillTasks(d){
   for(var i=0;i<rows.length;i++){
     var r=rows[i], k=String(r.kind||"").toLowerCase();
     if(k==="tool"||k==="meta") continue;
+    if(/cancel/i.test(String(r.why||""))) continue;
     if(tq && ((String(r.label||"")+" "+String(r.detail||"")+" "+String(r.owner||"")+" "+String(r.state||"")).toLowerCase().indexOf(tq)<0)) continue;
     var st0=String(r.state||k||"open").toLowerCase();
     if(st0==="done"){ if(isTodayTs(r.updated)) done.push(r); continue; }   /* closed today stays visible, under the live work */
@@ -2194,7 +2230,7 @@ setInterval(probe,30000);
 
 /* --- hook existing renderers --- */
 var _renderStatus=renderStatus;
-renderStatus=function(d){ _renderStatus(d); fillTasks(d); fillTools(d); fillOverview(d); fillToday(d); };
+renderStatus=function(d){ _renderStatus(d); computeOrrState(d); fillTasks(d); fillTools(d); fillOverview(d); fillToday(d); };
 var _renderActivity=renderActivity;
 renderActivity=function(d){ _renderActivity(d); fillFeed(d); };
 var _render=render;
@@ -3076,9 +3112,15 @@ function orrFrame(now){
       var dx=b.x-gx, dy=b.y-gy, dd=Math.sqrt(dx*dx+dy*dy)||1;
       var ax=b.x+(dx/dd)*13, ay=b.y+(dy/dd)*13;        /* 13 px radially outward from its dot */
       var tw=ctx.measureText(b.nm).width;
+      var ost=orrStateFor(b.id);
+      var stTxt=ost.word+(ost.last?(" \u00b7 "+shortAct(ost.last,18)):"");
+      ctx.font="8px ui-monospace,Menlo,monospace";
+      var sw=ctx.measureText(stTxt).width;
+      ctx.font="9px ui-monospace,Menlo,monospace";
       var side=(b.x>=gx)?"R":"L";                      /* the side the dot is already on */
-      var lx=(side==="R")?ax:ax-tw;
-      items.push({b:b, side:side, lx:lx, ly:ay, tw:tw, col:b.col, al:b.al, ax:ax});
+      var wid=Math.max(tw,sw);
+      var lx=(side==="R")?ax:ax-wid;
+      items.push({b:b, side:side, lx:lx, ly:ay, tw:wid, st:stTxt, col:b.col, al:b.al, ax:ax});
     }
     /* the field's inner edges: an open panel sits on top of the canvas, so a label never goes under it */
     var innerL=8, innerR=ORR.W-8;
@@ -3114,7 +3156,7 @@ function orrFrame(now){
         var it=side[i2];
         if(prevY!=null){
           var gap=it.ly-prevY;
-          if(gap<12) cum=Math.min(36, cum+(12-gap));
+          if(gap<22) cum=Math.min(66, cum+(22-gap));
         }
         it.ly=it.ly+cum;
         prevY=it.ly;
@@ -3136,9 +3178,13 @@ function orrFrame(now){
         ctx.strokeStyle=hexA(it.col,0.45); ctx.lineWidth=1;
         ctx.beginPath(); ctx.moveTo(dotX+(it.side==="R"?3:-3), dotY); ctx.lineTo(edgeX, cur.y); ctx.stroke();
       }
-      ctx.fillStyle="rgba(2,10,18,.82)"; ctx.fillRect(cur.x-2, cur.y-6, it.tw+4, 12);
+      ctx.fillStyle="rgba(2,10,18,.82)"; ctx.fillRect(cur.x-2, cur.y-10, it.tw+4, 22);
       ctx.fillStyle=hexA(it.col, Math.max(0.9, it.al||0.5));
-      ctx.fillText(it.b.nm, cur.x, cur.y);
+      ctx.font="9px ui-monospace,Menlo,monospace";
+      ctx.fillText(it.b.nm, cur.x, cur.y-4);
+      ctx.font="8px ui-monospace,Menlo,monospace";
+      ctx.fillStyle=hexA(it.col,0.55);
+      ctx.fillText(it.st, cur.x, cur.y+7);
     }
   } else {
     /* phone: the four core beside their dots, the thirteen in two columns in the dead band */
@@ -3151,22 +3197,27 @@ function orrFrame(now){
       var side=(b.x+12+tw+10>ORR.W-10)?"left":"right";
       var lx=(side==="right")?b.x+12:b.x-12-tw;
       var ly=b.y-5, baseY=b.y;
-      for(var pz=0;pz<used.length;pz++){ if(Math.abs(used[pz].x-lx)<tw+6 && Math.abs(used[pz].y-ly)<12){ ly=used[pz].y+12; pz=-1; } }
+      for(var pz=0;pz<used.length;pz++){ if(Math.abs(used[pz].x-lx)<tw+6 && Math.abs(used[pz].y-ly)<21){ ly=used[pz].y+21; pz=-1; } }
       used.push({x:lx,y:ly});
       var push=Math.abs(ly-baseY);
       if(push>6){
         ctx.strokeStyle=hexA(b.col,0.55); ctx.lineWidth=1;
         ctx.beginPath(); ctx.moveTo(b.x+(side==="right"?3:-3), b.y); ctx.lineTo(lx+(side==="right"?-3:tw+3), ly+3); ctx.stroke();
       }
-      ctx.fillStyle="rgba(2,10,18,.82)"; ctx.fillRect(lx-2,ly-6,tw+4,12);
+      var pst=orrStateFor(b.id);
+      ctx.fillStyle="rgba(2,10,18,.82)"; ctx.fillRect(lx-2,ly-8,tw+4,21);
       ctx.fillStyle=hexA(b.col,Math.max(0.9,b.al));
       ctx.fillText(b.nm,lx,ly);
+      ctx.font="8px ui-monospace,Menlo,monospace";
+      ctx.fillStyle=hexA(b.col,0.55);
+      ctx.fillText(pst.word,lx,ly+9);
+      ctx.font="9px ui-monospace,Menlo,monospace";
     }
     if(outers.length){
       ctx.font="10px ui-monospace,Menlo,monospace";
       var widest=0;
       for(var wi=0;wi<outers.length;wi++){ widest=Math.max(widest, ctx.measureText(outers[wi].nm).width); }
-      var COLW=Math.ceil(widest)+9+16, ROWH=16, bx0=Math.max(8,Math.round((ORR.W-COLW*2)/2)), by0=Math.max(18, Math.round(ORR.H*0.06));
+      var COLW=Math.ceil(widest)+9+52, ROWH=16, bx0=Math.max(8,Math.round((ORR.W-COLW*2)/2)), by0=Math.max(18, Math.round(ORR.H*0.06));
       var rows=Math.ceil(outers.length/2);
       var legendH=rows*ROWH;
       var maxY=Math.min.apply(null, (ORR.bodies.filter(function(x){return x.band==="inner";}).map(function(x){return x.y;})).concat([ORR.H-40]));
@@ -3179,7 +3230,8 @@ function orrFrame(now){
         ctx.fillStyle=hexA(o.col,Math.min(1,(o.al||0.5)+0.15));
         ctx.beginPath(); ctx.arc(lx2+3,ly2,2.4,0,7); ctx.fill();
         ctx.fillStyle=hexA(o.col,0.86);
-        ctx.fillText(o.nm,lx2+10,ly2);
+        var ow=orrStateFor(o.id).word;
+        ctx.fillText(o.nm+"  "+ow,lx2+10,ly2);
       }
     }
   }
@@ -3305,7 +3357,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0470</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0480</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
