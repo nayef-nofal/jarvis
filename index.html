@@ -4206,6 +4206,7 @@ body.listening #micGlobe .sendTag{opacity:1}
   }
 
   function cancel(){
+    if(sendTimer){ clearTimeout(sendTimer); sendTimer=null; }
     stopAll();
     finalText=""; interimText="";
     var l=liveEl(); if(l){ l.textContent=""; l.setAttribute("contenteditable","false"); }
@@ -4216,11 +4217,14 @@ body.listening #micGlobe .sendTag{opacity:1}
     if(flushing) return;
     if(listening) flushAndSend(); else listen();
   }
-  var tapTimer=null;
+  var sendTimer=null;
   function tapOrCancel(){
     if(flushing) return;
-    if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; if(listening) cancel(); return; }
-    tapTimer=setTimeout(function(){ tapTimer=null; toggle(); },260);
+    /* the click that starts recording is never part of a double-click */
+    if(!listening){ listen(); return; }
+    /* two clicks inside the window while recording: cancel, send nothing */
+    if(sendTimer){ clearTimeout(sendTimer); sendTimer=null; cancel(); return; }
+    sendTimer=setTimeout(function(){ sendTimer=null; flushAndSend(); },260);
   }
 
   build();
