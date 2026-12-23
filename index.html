@@ -127,6 +127,9 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .op span i{display:block;color:var(--dim);font-style:normal;font-size:10px}
 
 .grid{grid-area:grid;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);grid-template-areas:"td td" "ov core" "ag ag" "tk fd" "quick quick";align-content:start}
+.st-onduty{color:#00d9ff!important}
+.st-standby{color:#8fa9bd!important}
+.st-waiting{color:#f0b429!important}
 #taskBody .tk.aw{border-left:2px solid rgba(240,180,41,.45);padding-left:8px}
 #taskBody .tk.aw .nm:after{content:" \25C8";color:rgba(240,180,41,.8);font-size:10px;margin-left:5px}
 #todayBody{padding:2px 0 4px}
@@ -702,7 +705,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0520", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0530", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1906,16 +1909,18 @@ function computeOrrState(d){
     else if(st==="done") e.done++;
     if((st==="doing"||st==="open") && t>=e.lastT){ e.lastT=t; e.last=String(r.label||""); }
   }
-  var out={};
+  var out={}, nowMs=Date.now();
   Object.keys(map).forEach(function(a){
     var e=map[a];
-    out[a]={word:e.working?"WORKING":(e.wait?"WAITING":(e.done?"DONE":"IDLE")), last:e.last};
+    var hot=(e.lastT>0 && (nowMs-e.lastT)<120000);   /* a real move in the last two minutes */
+    var word=e.working?(hot?"WORKING":"ON DUTY"):(e.wait?"WAITING":(e.done?"DONE":"STANDBY"));
+    out[a]={word:word, last:e.last};
   });
   ORRSTATE=out;
 }
 function orrStateFor(id){
   var st=ORRSTATE[String(id||"").toUpperCase()];
-  return st||{word:"IDLE",last:""};
+  return st||{word:"STANDBY",last:""};
 }
 function shortAct(t,n){
   t=String(t||"").replace(/\s+/g," ").trim();
@@ -2167,12 +2172,11 @@ function agentWork(id){
     if(st==="DOING"&&tt>=bestT){ bestT=tt; doing=r; }
     if(st==="BLOCKED"&&tt>=bestB){ bestB=tt; blocked=r; }
   }
-  if(now.word==="BUSY"){
-    if(doing) return {s:"BUSY",t:String(doing.label||"working")};
-    return {s:"BUSY",t:"Active "+agoWords(now.age)};
-  }
-  if(blocked) return {s:now.word,t:"Blocked on: "+String(blocked.label||"a blocked row")};
-  return {s:now.word,t:now.age==null?"Nothing on record":"Last activity "+agoWords(now.age)};
+  var hot=(now.age!=null && now.age<120000);      /* an action in the last two minutes is the only proof of work */
+  if(blocked && !hot) return {s:"WAITING",c:"waiting",t:"Waiting on: "+String(blocked.label||"a blocked row")};
+  if(hot) return {s:"BUSY",c:"busy",t:doing?String(doing.label||"working"):"Working now"};
+  if(doing) return {s:"ON DUTY",c:"onduty",t:String(doing.label||"standing assignment")};
+  return {s:"STANDBY",c:"standby",t:now.age==null?"Nothing on record":"Last activity "+agoWords(now.age)};
 }
 function fillAgents(){
   var box=$("agentCards"); if(!box) return;
@@ -2189,7 +2193,7 @@ function fillAgents(){
     nm.appendChild(d); nm.appendChild(el("span","",ids[i][1]));
     c.appendChild(nm);
     var w=agentWork(id);
-    var stl=el("div","st stt st-"+w.s.toLowerCase(),w.s);
+    var stl=el("div","st stt st-"+(w.c||w.s.toLowerCase()),w.s);
     c.appendChild(stl);
     var cur=el("div","cur",w.t);
     cur.title=w.t;
@@ -3361,7 +3365,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0520</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0530</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
