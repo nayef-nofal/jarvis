@@ -709,7 +709,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0560", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0570", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1919,7 +1919,7 @@ function computeOrrState(d){
   Object.keys(map).forEach(function(a){
     var e=map[a];
     var hot=(e.lastT>0 && (nowMs-e.lastT)<120000);   /* a real move in the last two minutes */
-    var word=e.working?(hot?"WORKING":"ON DUTY"):(e.wait?"WAITING":(e.sd?"STOOD DOWN":(e.done?"DONE":"STANDBY")));
+    var word=e.working?(hot?"WORKING":"ON DUTY"):(e.sd?"STOOD DOWN":(e.wait?"WAITING":(e.done?"DONE":"STANDBY")));
     out[a]={word:word, last:e.last};
   });
   ORRSTATE=out;
@@ -2183,10 +2183,9 @@ function agentWork(id){
   for(var j=0;j<rows.length;j++){
     var rr=rows[j];
     if(String(rr.agent||"").toUpperCase()!==String(id).toUpperCase()) continue;
-    if(/cancel/i.test(String(rr.why||""))) continue;
-    if(/stood down/i.test(String(rr.why||"")+" "+String(rr.detail||""))) sd=rr;
+    if(/stood down/i.test(String(rr.why||"")+" "+String(rr.detail||""))) sd=rr;   /* read before cancelled rows are dropped */
   }
-  if(hot && doing && !sd) return {s:"BUSY",c:"busy",t:String(doing.label||"working")};
+  if(hot && doing && !sd) return {s:"WORKING",c:"busy",t:String(doing.label||"working")};
   if(sd) return {s:"STOOD DOWN",c:"stooddown",t:String(sd.label||"stood down")};
   if(blocked && !hot) return {s:"WAITING",c:"waiting",t:"Waiting on: "+String(blocked.label||"a blocked row")};
   if(doing) return {s:"ON DUTY",c:"onduty",t:String(doing.label||"standing assignment")};
@@ -3379,7 +3378,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0560</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0570</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
