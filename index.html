@@ -702,7 +702,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0500", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0510", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1866,6 +1866,7 @@ function parseAgentRows(msgs){
     var det=String(p.slice(4).join("|")||"").trim();
     if(!label) continue;
     if(st!=="OPEN"&&st!=="DOING"&&st!=="BLOCKED"&&st!=="DONE") st="OPEN";
+    if(owner.indexOf("TEST-")===0) continue;   /* a probe owner never renders as work */
     var key=label.toLowerCase()+"|"+owner;
     if(!map[key]) order.push(key);
     map[key]={label:label,owner:owner,state:st,detail:det,ts:String(m.ts||"")};
@@ -3357,7 +3358,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0500</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0510</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
