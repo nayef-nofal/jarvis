@@ -744,10 +744,18 @@ body.side-hidden #sideShow{display:inline-block}
 .brand,.brand *,.pnl>h3,.pnl>h3 *{font-family:"KAIFAMA","KAIFAMA EXTENDED",var(--mono),ui-monospace,monospace}
 .row .b,.row.u .b,#msgs .row .b,#taskBody .tk .tx b,#todayBody .tdr .nm{font-family:inherit}
 </style>
+<style>
+/* ---------- 0640: one small AR/EN control beside the orb. It never takes part in the orb's gestures. ---------- */
+#micLang{position:fixed;z-index:9;width:42px;height:26px;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(40,215,255,.4);background:rgba(4,14,22,.85);color:#9fe9ff;cursor:pointer;
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;border-radius:13px;user-select:none;backdrop-filter:blur(6px)}
+#micLang:hover{border-color:rgba(40,215,255,.85);color:#d6f4ff}
+#micLang:focus-visible{outline:2px solid rgba(40,215,255,.7);outline-offset:3px}
+</style>
 </head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0639</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0640</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -765,7 +773,7 @@ body.side-hidden #sideShow{display:inline-block}
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0639</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0640</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -779,7 +787,7 @@ body.side-hidden #sideShow{display:inline-block}
   </nav>
   <div class="navrestore" id="navRestore" role="button" tabindex="0" hidden>+ 0 HIDDEN</div>
   <div class="navhidden" id="navHiddenList"></div>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0639</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0640</span></div>
 </aside>
 
 <div class="main">
@@ -822,7 +830,7 @@ body.side-hidden #sideShow{display:inline-block}
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0639</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0640</div>
     </section>
 
     
@@ -899,7 +907,7 @@ body.side-hidden #sideShow{display:inline-block}
 
 <script>
 
-var BUILD="20261223-0639", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0640", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3653,7 +3661,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0639</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0640</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
@@ -4039,7 +4047,8 @@ body.listening #micGlobe .sendTag{opacity:1}
   var rec=null, listening=false, flushing=false, dead=false,
       finalText="", interimText="", stream=null, actx=null, raf=null, level=0,
       startedAt=0, elTimer=null, flushStart=0, flushDeadline=0, flushTimer=null,
-      restarts=0, hideTimer=null, lastText="", lastRow=0;
+      restarts=0, hideTimer=null, lastText="", lastRow=0,
+      LANGKEY="jarvis_mic_lang", lang=(function(){ try{ return localStorage.getItem("jarvis_mic_lang")==="en"?"en":"ar"; }catch(e){ return "ar"; } })();
 
   function host(){ var h=document.getElementById("micHost"); if(h) return h; h=document.createElement("div"); h.id="micHost"; document.body.appendChild(h); return h; }
   function hud(){ return document.getElementById("micHud"); }
@@ -4051,6 +4060,7 @@ body.listening #micGlobe .sendTag{opacity:1}
   function build(){
     var h=host();
     h.innerHTML='<div id="micGlobe" role="button" tabindex="0" aria-label="talk to the core"><span class="sendTag">دوسة تبعث · دبل كليك يلغي</span></div>'+
+      '<div id="micLang" role="button" tabindex="0" aria-label="recognition language"></div>'+
       '<div id="micHud" hidden><div class="card">'+
       '<div class="ttl"><span class="lab">بسمع…</span><span class="lvl"><i></i></span><span class="el">0:00</span></div>'+
       '<div class="live" dir="auto"></div>'+
@@ -4061,11 +4071,25 @@ body.listening #micGlobe .sendTag{opacity:1}
     /* one tap: start listening, or send what was said. Two taps inside the window: cancel, send nothing. */
     g.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); tapOrCancel(); });
     g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } });
+    var lg=document.getElementById("micLang");
+    if(lg){
+      paintLang();
+      lg.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); setLang(lang==="ar"?"en":"ar"); });
+      lg.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); setLang(lang==="ar"?"en":"ar"); } });
+    }
     var d=hud();
     d.querySelector(".drop").onclick=function(e){ e.stopPropagation(); cancel(); };
     d.querySelector(".edit").onclick=function(e){ e.stopPropagation(); editSent(); };
   }
 
+  function paintLang(){ var lg=document.getElementById("micLang"); if(lg) lg.textContent=(lang==="en"?"EN":"AR"); }
+  function setLang(v){
+    lang=(v==="en")?"en":"ar";
+    try{ localStorage.setItem(LANGKEY,lang); }catch(e){}
+    paintLang();
+    if(listening){ /* apply to the live session without breaking the message */ try{ if(rec) rec.stop(); }catch(e){} }
+  }
+  function recLang(){ return lang==="en"?"en-US":"ar-EG"; }
   function placeGlobe(){
     var g=document.getElementById("micGlobe"); if(!g) return;
     var c=document.getElementById("orrery")||document.querySelector("canvas");
@@ -4075,6 +4099,8 @@ body.listening #micGlobe .sendTag{opacity:1}
     g.style.left=(r.left+r.width/2-d/2)+"px";
     g.style.top=(r.top+r.height/2-d/2)+"px";
     g.style.width=d+"px"; g.style.height=d+"px";
+    var lg=document.getElementById("micLang");
+    if(lg){ lg.style.left=(r.left+r.width/2-d/2-52)+"px"; lg.style.top=(r.top+r.height/2-13)+"px"; }
   }
 
   function startMeter(){
@@ -4114,7 +4140,7 @@ body.listening #micGlobe .sendTag{opacity:1}
     if(!SR||dead) return;
     try{
       rec=new SR();
-      rec.lang="ar-EG"; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+      rec.lang=recLang(); rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
       rec.onresult=function(ev){
         var fin="", itr="";
         for(var i=ev.resultIndex;i<ev.results.length;i++){
