@@ -678,10 +678,40 @@ body.vw .main .top,body.vw .main .dock,body.vw .dock{visibility:visible}
 @media (max-width:520px){
   body.vw #viewHost{top:96px}
 }
+/* ---------- 0627: the globe is the microphone ---------- */
+#micGlobe{position:fixed;border-radius:50%;z-index:8;cursor:pointer;background:transparent;
+  box-shadow:0 0 0 1px rgba(40,215,255,0),0 0 40px rgba(40,215,255,0);transition:box-shadow .25s,background .25s}
+#micGlobe:hover{background:radial-gradient(circle,rgba(40,215,255,.06),transparent 70%);box-shadow:0 0 0 1px rgba(40,215,255,.28),0 0 34px rgba(40,215,255,.18)}
+#micGlobe:focus-visible{outline:2px solid rgba(40,215,255,.7);outline-offset:3px}
+body.listening #micGlobe{background:radial-gradient(circle,rgba(255,120,120,.10),transparent 70%);
+  box-shadow:0 0 0 2px rgba(255,110,110,.55),0 0 46px rgba(255,90,90,.35);animation:micPulse 1.4s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,110,110,.45),0 0 30px rgba(255,90,90,.25)}50%{box-shadow:0 0 0 3px rgba(255,110,110,.75),0 0 60px rgba(255,90,90,.45)}}
+#micHud{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:24;width:min(560px,calc(100vw - 28px))}
+#micHud[hidden]{display:none}
+#micHud .card{background:rgba(4,14,22,.98);border:1px solid rgba(40,215,255,.35);box-shadow:0 18px 60px rgba(0,0,0,.7);padding:14px 16px;direction:rtl}
+#micHud .ttl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#9fe9ff;display:flex;align-items:center;gap:10px}
+#micHud .lvl{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+#micHud .lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f5b0,#ffb547);transition:width .1s linear}
+#micHud .live{margin-top:10px;min-height:44px;max-height:34vh;overflow:auto;font-size:15px;line-height:1.6;color:#eaf8ff;white-space:pre-wrap;word-break:break-word;outline:none;border:1px dashed rgba(0,170,235,.2);padding:8px 10px}
+#micHud .live[contenteditable="true"]{border-color:rgba(40,215,255,.5)}
+#micHud .note{margin-top:8px;font-size:10px;letter-spacing:.06em;color:#6c8ba3}
+#micHud .acts{margin-top:12px;display:flex;gap:8px;justify-content:flex-start}
+#micHud .b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:8px 14px;border:1px solid rgba(0,170,235,.35);color:#dbeaf4;background:rgba(6,18,28,.9);cursor:pointer}
+#micHud .b.send{border-color:rgba(0,245,176,.6);color:#00f5b0}
+#micHud .b.send[disabled]{opacity:.5}
+#micHud .b.drop{color:#ff8f9b;border-color:rgba(255,90,110,.4)}
+#micHud .b:hover{background:rgba(10,28,40,.95)}
+@media (max-width:520px){
+  #micHud{bottom:64px;width:calc(100vw - 16px)}
+  #micHud .live{font-size:14px}
+}
+/* ---------- 0628: his own words in KAIFAMA, local only (no @font-face, no url, no base64) ---------- */
+.row.u .b{font-family:"KAIFAMA","KAIFAMA EXTENDED",var(--sans);font-size:15px;line-height:1.75;color:#ffd2a1;letter-spacing:.01em}
+@media (max-width:520px){.row.u .b{font-size:15px;line-height:1.7}}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0626</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0628</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -699,7 +729,7 @@ body.vw .main .top,body.vw .main .dock,body.vw .dock{visibility:visible}
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0626</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0628</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -713,7 +743,7 @@ body.vw .main .top,body.vw .main .dock,body.vw .dock{visibility:visible}
   </nav>
   <div class="navrestore" id="navRestore" role="button" tabindex="0" hidden>+ 0 HIDDEN</div>
   <div class="navhidden" id="navHiddenList"></div>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0626</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0628</span></div>
 </aside>
 
 <div class="main">
@@ -756,7 +786,7 @@ body.vw .main .top,body.vw .main .dock,body.vw .dock{visibility:visible}
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0626</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0628</div>
     </section>
 
     
@@ -833,7 +863,7 @@ body.vw .main .top,body.vw .main .dock,body.vw .dock{visibility:visible}
 
 <script>
 
-var BUILD="20261223-0626", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0628", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3576,7 +3606,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0626</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0628</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
@@ -3915,6 +3945,226 @@ function wireDock(){
   }
   setInterval(function(){ paintDock(); patchConv(); },900);
   setTimeout(paintDock,1500);
+})();
+
+</script>
+<script>
+/* ---------- 0627: talk to the core through the globe ---------- */
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var cur=null, listening=false, finalText="", interimText="", lastVoice=0, lastInterim=0, stopTimer=null, stream=null, actx=null, raf=null, level=0, wantResume=false;
+
+  function host(){ var h=document.getElementById("micHost"); if(h) return h; h=document.createElement("div"); h.id="micHost"; document.body.appendChild(h); return h; }
+  function hud(){ return document.getElementById("micHud"); }
+  function setHud(html){ var d=hud(); if(d) d.innerHTML=html; }
+  function say(msg){ var d=hud(); if(!d) return; var s=d.querySelector(".note"); if(s) s.textContent=msg; }
+
+  function build(){
+    var h=host();
+    h.innerHTML='<div id="micGlobe" role="button" tabindex="0" aria-label="talk to the core"></div>'+
+      '<div id="micHud" hidden><div class="card">'+
+      '<div class="ttl">بسمع… <span class="lvl"><i></i></span></div>'+
+      '<div class="live" dir="auto"></div>'+
+      '<div class="note"></div>'+
+      '<div class="acts"><button class="b send" type="button">إرسال</button><button class="b more" type="button">كمل</button><button class="b drop" type="button">مسح</button></div>'+
+      '</div></div>';
+    var g=document.getElementById("micGlobe");
+    g.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); toggle(); });
+    g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } });
+    var d=hud();
+    d.querySelector(".send").onclick=function(){ sendNow(); };
+    d.querySelector(".more").onclick=function(){ resume(); };
+    d.querySelector(".drop").onclick=function(){ discard(); };
+  }
+
+  function placeGlobe(){
+    var g=document.getElementById("micGlobe"); if(!g) return;
+    var c=document.getElementById("orrery")||document.querySelector("canvas");
+    if(!c) return;
+    var r=c.getBoundingClientRect();
+    var d=Math.max(90,Math.min(r.width,r.height)*0.34);
+    g.style.left=(r.left+r.width/2-d/2)+"px";
+    g.style.top=(r.top+r.height/2-d/2)+"px";
+    g.style.width=d+"px"; g.style.height=d+"px";
+  }
+
+  function startMeter(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+      stream=s; actx=new (window.AudioContext||window.webkitAudioContext)();
+      var src=actx.createMediaStreamSource(s), an=actx.createAnalyser();
+      an.fftSize=512; src.connect(an);
+      var buf=new Uint8Array(an.frequencyBinCount);
+      var tick=function(){
+        if(!listening) return;
+        an.getByteFrequencyData(buf);
+        var sum=0; for(var i=0;i<buf.length;i++) sum+=buf[i];
+        level=sum/buf.length;
+        if(level>18) lastVoice=Date.now();
+        var bar=hud()?hud().querySelector(".lvl i"):null;
+        if(bar) bar.style.width=Math.min(100,Math.round(level*1.6))+"%";
+        raf=requestAnimationFrame(tick);
+      };
+      tick();
+    }).catch(function(e){
+      say("الميكروفون مش متاح: "+((e&&e.name)||"permission denied")+" · الكتابة شغالة عادي");
+    });
+  }
+  function stopMeter(){
+    if(raf){ cancelAnimationFrame(raf); raf=null; }
+    if(stream){ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); stream=null; }
+    if(actx){ try{ actx.close(); }catch(e){} actx=null; }
+  }
+
+  function resetTurn(){ finalText=""; interimText=""; lastVoice=Date.now(); lastInterim=Date.now(); }
+
+  function listen(){
+    if(!SR){ setHud('<div class="card"><div class="ttl">المايك مش مدعوم في المتصفح ده</div><div class="note">الكتابة في الشات شغالة زي ما هي.</div></div>'); hud().hidden=false; return; }
+    resetTurn();
+    listening=true; document.body.classList.add("listening");
+    var d=hud(); d.hidden=false;
+    d.querySelector(".ttl").firstChild.nodeValue="بسمع… ";
+    d.querySelector(".live").textContent="";
+    d.querySelector(".note").textContent="دوس على الكورة تاني عشان توقف";
+    d.querySelector(".acts").style.display="none";
+    startMeter();
+    try{
+      cur=new SR();
+      cur.lang="ar-EG"; cur.continuous=true; cur.interimResults=true; cur.maxAlternatives=1;
+      cur.onresult=function(ev){
+        var fin="", itr="";
+        for(var i=ev.resultIndex;i<ev.results.length;i++){
+          var r=ev.results[i];
+          if(r.isFinal) fin+=r[0].transcript; else itr+=r[0].transcript;
+        }
+        if(fin) finalText=(finalText?finalText+" ":"")+fin.trim();
+        interimText=itr.trim();
+        lastInterim=Date.now();
+        var live=d.querySelector(".live");
+        if(live) live.textContent=(finalText+" "+interimText).trim();
+      };
+      cur.onerror=function(ev){
+        if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){
+          say("المتصفح رفض الميكروفون. اسمح له من إعدادات الموقع، والكتابة شغالة عادي.");
+        } else if(ev.error==="no-speech"){ /* the silence rule handles it */ }
+        else { say("حصلت مشكلة في السمع: "+ev.error); }
+      };
+      cur.onend=function(){ if(listening) endTurn("auto"); };
+      cur.start();
+      stopTimer=setInterval(function(){
+        if(!listening) return;
+        var quiet=Date.now()-lastVoice, sinceWord=Date.now()-lastInterim;
+        if(quiet>2000 && sinceWord>2000) endTurn("silence");
+      },250);
+    }catch(e){
+      listening=false; document.body.classList.remove("listening"); stopMeter();
+      say("مش عارف أبدأ السمع: "+((e&&e.message)||e));
+    }
+  }
+
+  function endTurn(why){
+    if(!listening) return;
+    listening=false; document.body.classList.remove("listening");
+    if(stopTimer){ clearInterval(stopTimer); stopTimer=null; }
+    try{ if(cur) cur.stop(); }catch(e){}
+    stopMeter();
+    var text=(finalText+" "+interimText).trim().replace(/\s+/g," ");
+    var d=hud(); if(!d) return;
+    d.hidden=false;
+    d.querySelector(".ttl").firstChild.nodeValue="راجع كلامك";
+    var live=d.querySelector(".live");
+    live.textContent=text;
+    live.setAttribute("contenteditable","true");
+    live.setAttribute("dir","auto");
+    d.querySelector(".acts").style.display="flex";
+    d.querySelector(".more").style.display="inline-block";
+    d.querySelector(".note").textContent = text ? "عدّل لو محتاج، أو كمّل كلام، أو ابعت." : "مفيش كلام مسموع. دوس كمل أو اقفل.";
+    d.dataset.empty = text ? "" : "1";
+  }
+
+  function resume(){
+    if(listening) return;
+    var d=hud(); var live=d.querySelector(".live");
+    finalText=(live.textContent||"").trim(); interimText="";
+    live.setAttribute("contenteditable","false");
+    listen2();
+  }
+  function listen2(){
+    /* resume keeps what is already in the box and appends to it */
+    var d=hud(); if(!d) return;
+    listening=true; document.body.classList.add("listening");
+    d.querySelector(".ttl").firstChild.nodeValue="بسمع… ";
+    d.querySelector(".acts").style.display="none";
+    d.querySelector(".note").textContent="كمّل، ودوس على الكورة عشان توقف";
+    lastVoice=Date.now(); lastInterim=Date.now();
+    startMeter();
+    try{
+      cur=new SR(); cur.lang="ar-EG"; cur.continuous=true; cur.interimResults=true;
+      cur.onresult=function(ev){
+        var fin="", itr="";
+        for(var i=ev.resultIndex;i<ev.results.length;i++){ var r=ev.results[i]; if(r.isFinal) fin+=r[0].transcript; else itr+=r[0].transcript; }
+        if(fin) finalText=(finalText?finalText+" ":"")+fin.trim();
+        interimText=itr.trim(); lastInterim=Date.now();
+        var live=d.querySelector(".live"); if(live) live.textContent=(finalText+" "+interimText).trim();
+      };
+      cur.onerror=function(){};
+      cur.onend=function(){ if(listening) endTurn("auto"); };
+      cur.start();
+      stopTimer=setInterval(function(){
+        if(!listening) return;
+        if(Date.now()-lastVoice>2000 && Date.now()-lastInterim>2000) endTurn("silence");
+      },250);
+    }catch(e){ listening=false; document.body.classList.remove("listening"); stopMeter(); }
+  }
+
+  function toggle(){
+    if(listening) endTurn("tap"); else listen();
+  }
+
+  function discard(){
+    var d=hud(); if(d){ d.hidden=true; }
+    var live=d?d.querySelector(".live"):null; if(live){ live.textContent=""; live.setAttribute("contenteditable","false"); }
+    finalText=""; interimText="";
+  }
+
+  function sendNow(){
+    var d=hud(); var live=d?d.querySelector(".live"):null;
+    var text=((live&&live.textContent)||"").trim();
+    if(!text){ if(d){ d.querySelector(".note").textContent="مفيش كلام مسموع. مش هبعت حاجة."; } return; }
+    var btn=d.querySelector(".send"); btn.disabled=true; btn.textContent="بيبعت…";
+    var payload={action:"send",token:(typeof token!=="undefined"?token:""),text:text,agent:(typeof cur!=="undefined"&&cur)?"":"jarvis"};
+    if(typeof cur!=="undefined"&&cur) payload.agent=cur;
+    try{ payload.agent=window.cur||"jarvis"; }catch(e){}
+    api(payload).then(function(r){
+      if(r&&r.ok){
+        if(d){ d.hidden=true; }
+        finalText=""; interimText="";
+        try{ if(typeof pushLog==="function") pushLog("MIC · row "+(r.row||"?")); }catch(e){}
+        try{ if(typeof refresh==="function") refresh(); }catch(e){}
+      } else {
+        btn.disabled=false; btn.textContent="إرسال";
+        if(d) d.querySelector(".note").textContent="السيرفر رفض الرسالة. جرّب تاني.";
+      }
+    }).catch(function(){
+      btn.disabled=false; btn.textContent="إرسال";
+      if(d) d.querySelector(".note").textContent="مش قادر أوصل للسيرفر. جرّب تاني.";
+    });
+  }
+
+  build();
+  setInterval(placeGlobe,1200);
+  window.addEventListener("resize",placeGlobe);
+  setTimeout(placeGlobe,900);
+  /* a hook so the transcript path can be proven without a microphone */
+  window.__jarvisMic={feed:function(t){ finalText=""; interimText=""; endTurnFromTest(t); },toggle:toggle,send:sendNow};
+  function endTurnFromTest(t){
+    listening=false; document.body.classList.remove("listening");
+    var d=hud(); if(!d) return; d.hidden=false;
+    d.querySelector(".ttl").firstChild.nodeValue="راجع كلامك";
+    var live=d.querySelector(".live"); live.textContent=String(t||""); live.setAttribute("contenteditable","true"); live.setAttribute("dir","auto");
+    d.querySelector(".acts").style.display="flex";
+    d.querySelector(".note").textContent=String(t||"").trim()?"عدّل لو محتاج، أو كمّل كلام، أو ابعت.":"مفيش كلام مسموع. دوس كمل أو اقفل.";
+  }
 })();
 
 </script>
