@@ -700,7 +700,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0445", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0455", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1882,7 +1882,8 @@ function fillToday(d){
     if(mode==="done") mt=hhmm(r.updated)+(owner?" \u00b7 "+owner:"");
     else if(mode==="doing"){
       var os=owner?agentStateNow(owner):null;
-      mt=owner+(os&&os.age!=null?(" \u00b7 LAST "+agoWords(os.age)):(r.updated?" \u00b7 "+hhmm(r.updated):""));
+      var wd=String(r.state||"").toLowerCase()==="open"?"QUEUED":"DOING";
+      mt=(owner?owner+" \u00b7 ":"")+wd+(os&&os.age!=null?(" \u00b7 LAST "+agoWords(os.age)):(r.updated?" \u00b7 "+hhmm(r.updated):""));
     } else mt=hhmm(r.updated)+(owner?" \u00b7 "+owner:"");
     row.appendChild(el("span","mt",mt));
     b.appendChild(row);
@@ -3245,7 +3246,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0445</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0455</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
