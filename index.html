@@ -669,10 +669,19 @@ body.hid-ag #pnl-ag,body.hid-tk #pnl-tk,body.hid-td #pnl-td,body.hid-fd #pnl-fd{
 #panelRestore:hover{color:var(--accent)}
 body.anyhid #panelRestore{display:block}
 @media (max-width:520px){#panelRestore{right:8px;bottom:64px;font-size:8px;padding:6px 8px}}
+/* ---------- 0626: header and dock stay visible in the views, honest room times, dock reflects hidden panels ---------- */
+body.vw .main{visibility:hidden}
+body.vw .main .top,body.vw .main .dock,body.vw .dock{visibility:visible}
+/* dock buttons whose panel is hidden stop looking live */
+.dock button.off{opacity:.38}
+.dock button.off:after{content:"";}
+@media (max-width:520px){
+  body.vw #viewHost{top:96px}
+}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0625</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0626</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -690,7 +699,7 @@ body.anyhid #panelRestore{display:block}
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0625</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0626</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -704,7 +713,7 @@ body.anyhid #panelRestore{display:block}
   </nav>
   <div class="navrestore" id="navRestore" role="button" tabindex="0" hidden>+ 0 HIDDEN</div>
   <div class="navhidden" id="navHiddenList"></div>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0625</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0626</span></div>
 </aside>
 
 <div class="main">
@@ -747,7 +756,7 @@ body.anyhid #panelRestore{display:block}
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0625</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0626</div>
     </section>
 
     
@@ -824,7 +833,7 @@ body.anyhid #panelRestore{display:block}
 
 <script>
 
-var BUILD="20261223-0625", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0626", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3567,7 +3576,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0625</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0626</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
@@ -3845,6 +3854,67 @@ function wireDock(){
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(wire,600); });
   else setTimeout(wire,600);
   setTimeout(wire,2500);
+})();
+
+</script>
+<script>
+/* ---------- 0626: keep the header and dock usable in the views, honest room times, dock reflects hidden panels ---------- */
+(function(){
+  var MAP={ag:"ag",tk:"tk",td:"td",fd:"fd"};
+  function hiddenList(){
+    try{ return JSON.parse(localStorage.getItem("jarvis_panels")||"[]")||[]; }catch(e){ return []; }
+  }
+  function paintDock(){
+    var hid=hiddenList(), btns=document.querySelectorAll(".dock button");
+    for(var i=0;i<btns.length;i++){
+      var k=btns[i].getAttribute("data-ov");
+      var off=!!(k&&MAP[k]&&hid.indexOf(k)>=0);
+      btns[i].classList.toggle("off",off);
+      if(off) btns[i].setAttribute("title","this panel is hidden, click to bring it back");
+    }
+  }
+  /* a dock button for a hidden panel brings that panel back instead of opening an empty overlay */
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest(".dock button"):null;
+    if(!b) return;
+    var k=b.getAttribute("data-ov");
+    if(!k||!MAP[k]) return;
+    var hid=hiddenList(), i=hid.indexOf(k);
+    if(i<0) return;
+    e.preventDefault(); e.stopPropagation();
+    hid.splice(i,1);
+    try{ localStorage.setItem("jarvis_panels",JSON.stringify(hid)); }catch(err){}
+    document.body.classList.remove("hid-"+k);
+    document.body.classList.toggle("anyhid",hid.length>0);
+    var r=document.getElementById("panelRestore");
+    if(r) r.textContent="+ "+hid.length+" PANEL"+(hid.length===1?"":"S")+" HIDDEN · SHOW ALL";
+    paintDock();
+    try{ if(typeof orrResize==="function") setTimeout(orrResize,60); }catch(err){}
+  },true);
+
+  /* room timestamps: show the clock, not the year, whatever shape the backend sends */
+  function clockOf(v){
+    var s=String(v||"");
+    if(!s) return "—";
+    var m=/(\d{1,2}):(\d{2})/.exec(s);
+    if(m) return ("0"+m[1]).slice(-2)+":"+m[2];
+    return s.length>16?s.slice(0,16):s;
+  }
+  window.JVclockOf=clockOf;
+  var oldConv=null;
+  function patchConv(){
+    var host=document.getElementById("viewHost");
+    if(!host||!document.body.classList.contains("vw")) return;
+    var metas=host.querySelectorAll(".vwlist .c .m");
+    for(var i=0;i<metas.length;i++){
+      var t=metas[i].textContent||"";
+      var parts=t.split("·");
+      var first=(parts[0]||"").trim();
+      if(/^\d{4}-\d{2}-\d{2}/.test(first)){ parts[0]=" "+clockOf(first)+" "; metas[i].textContent=parts.join("·"); }
+    }
+  }
+  setInterval(function(){ paintDock(); patchConv(); },900);
+  setTimeout(paintDock,1500);
 })();
 
 </script>
