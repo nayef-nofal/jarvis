@@ -528,6 +528,9 @@ body:not(.scene) #orrery{display:none!important}
   .top .mbrand b{font-size:13px;letter-spacing:.08em}
   #showChat{flex:0 0 auto;white-space:nowrap;padding:6px 7px;font-size:8px;letter-spacing:.05em}
   #pwBtn{flex:0 0 auto;padding:6px 7px;font-size:8px;letter-spacing:.05em}
+  /* 390: the wordmark text goes, the mark and the clock stay, so the fullscreen control fits on one line */
+  .mbrand b,.mbrand span{display:none!important}
+  #fsBtn{flex:0 0 auto;white-space:nowrap;padding:6px 7px;font-size:8px;letter-spacing:.05em}
   body.scene .grid > .pnl{left:8px!important;right:8px!important;width:auto!important;top:56px!important;bottom:52px!important;max-height:none!important;background:#040c12!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 0 0 1px rgba(0,245,176,.18),0 18px 60px rgba(0,0,0,.75)!important}
   body.scene.wide #pnl-ag,body.scene.wide #pnl-tk,body.scene.wide #pnl-fd{left:8px!important;right:8px!important;width:auto!important}
   body.scene .grid > .pnl h3{flex-wrap:wrap;gap:6px;white-space:normal}
@@ -572,7 +575,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0621</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0622</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -590,7 +593,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0621</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0622</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -602,7 +605,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
     <a href="#" data-go="ag"><i class="ic">◍</i>Agents</a>
     <a href="#" data-go="chat"><i class="ic">▭</i>Conversations<span class="bdg" id="bConvs">0</span></a>
   </nav>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0621</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0622</span></div>
 </aside>
 
 <div class="main">
@@ -645,7 +648,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0621</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0622</div>
     </section>
 
     
@@ -722,7 +725,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0621", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0622", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3403,7 +3406,8 @@ function orrBoot(){
 function wireFullscreen(){
   var b=$("fsBtn"), KEY="jarvis_fullscreen";
   function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
-  function paint(){ if(!b) return; b.textContent=fsOn()?"EXIT FULLSCREEN":"FULLSCREEN"; b.classList.toggle("on",fsOn()); }
+  function lbl(){ var on=fsOn(); if(innerWidth<=520) return on?"EXIT":"FULL"; return on?"EXIT FULLSCREEN":"FULLSCREEN"; }
+  function paint(){ if(!b) return; b.textContent=lbl(); b.classList.toggle("on",fsOn()); }
   if(b && !(document.fullscreenEnabled||document.webkitFullscreenEnabled)) b.style.display="none";
   function enter(){ var el=document.documentElement; try{ var pr=(el.requestFullscreen||el.webkitRequestFullscreen); if(pr){ var r=pr.call(el); if(r&&r.catch) r.catch(function(){}); } }catch(e){} }
   function leave(){ try{ var ex=(document.exitFullscreen||document.webkitExitFullscreen); if(ex){ var r=ex.call(document); if(r&&r.catch) r.catch(function(){}); } }catch(e){} }
@@ -3416,6 +3420,7 @@ function wireFullscreen(){
     document.addEventListener("pointerdown",once,true);
     document.addEventListener("keydown",once,true);
   }
+  window.addEventListener("resize",function(){ try{ paint(); }catch(e){} });
   paint();
 }
 function wireDock(){
@@ -3452,7 +3457,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0621</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0622</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
