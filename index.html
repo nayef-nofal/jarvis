@@ -3957,6 +3957,16 @@ function wireDock(){
 #micHud .b.edit{border-color:rgba(255,181,71,.65);color:#ffb547}
 #micHud .b[hidden]{display:none}
 @media (max-width:720px){#micHud .card{max-height:min(66vh,470px)}#micHud .live{max-height:min(42vh,270px)}}
+/* ---------- 0629: the orb is the send button while recording, with a visible X to cancel ---------- */
+#recX{position:fixed;z-index:10;display:none;align-items:center;justify-content:center;border-radius:50%;
+  border:1px solid rgba(255,90,110,.65);background:rgba(24,7,12,.92);color:#ff8f9b;cursor:pointer;
+  font-size:16px;line-height:1;user-select:none;backdrop-filter:blur(6px)}
+#recX:not([hidden]){display:flex}
+#recX:hover{border-color:rgba(255,90,110,.95);box-shadow:0 0 18px rgba(255,90,110,.28)}
+#recX:focus-visible{outline:2px solid rgba(255,90,110,.8);outline-offset:3px}
+#micGlobe .sendTag{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-family:var(--mono);
+  font-size:10px;letter-spacing:.18em;color:#ffb547;opacity:0;transition:opacity .18s;white-space:nowrap;pointer-events:none}
+body.listening #micGlobe .sendTag{opacity:1}
 /* ---------- 0629: no voice on the site ---------- */
 .row .spk,#auto{display:none!important}
 /* ---------- 0629: voice button beside the orb ---------- */
@@ -3994,7 +4004,8 @@ function wireDock(){
 
   function build(){
     var h=host();
-    h.innerHTML='<div id="micGlobe" role="button" tabindex="0" aria-label="talk to the core"></div>'+
+    h.innerHTML='<div id="micGlobe" role="button" tabindex="0" aria-label="talk to the core"><span class="sendTag">دوسة تبعث</span></div>'+
+      '<div id="recX" role="button" tabindex="0" aria-label="cancel the recording and send nothing" hidden>✕</div>'+
       '<div id="micHud" hidden><div class="card">'+
       '<div class="ttl"><span class="lab">بسمع…</span><span class="lvl"><i></i></span><span class="el">0:00</span></div>'+
       '<div class="live" dir="auto"></div>'+
@@ -4006,9 +4017,9 @@ function wireDock(){
     g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } });
     var d=hud();
     d.querySelector(".drop").onclick=function(e){ e.stopPropagation(); cancel(); };
-    document.addEventListener("keydown",function(e){
-      if(e.key==="Escape"&&(listening||flushing)){ e.preventDefault(); e.stopPropagation(); cancel(); }
-    },true);
+    var x=document.getElementById("recX");
+    if(x){ x.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); cancel(); });
+           x.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); cancel(); } }); }
     d.querySelector(".edit").onclick=function(e){ e.stopPropagation(); editSent(); };
   }
 
@@ -4021,6 +4032,8 @@ function wireDock(){
     g.style.left=(r.left+r.width/2-d/2)+"px";
     g.style.top=(r.top+r.height/2-d/2)+"px";
     g.style.width=d+"px"; g.style.height=d+"px";
+    var x=document.getElementById("recX");
+    if(x){ var xs=40, xg=12; x.style.left=Math.max(8,r.left+r.width/2-d/2-xs-xg)+"px"; x.style.top=(r.top+r.height/2-xs/2)+"px"; x.style.width=xs+"px"; x.style.height=xs+"px"; }
   }
 
   function startMeter(){
@@ -4106,9 +4119,10 @@ function wireDock(){
     if(hideTimer){ clearTimeout(hideTimer); hideTimer=null; }
     finalText=""; interimText=""; restarts=0; dead=false; flushing=false;
     listening=true; document.body.classList.add("listening");
+    var xb=document.getElementById("recX"); if(xb) xb.hidden=false;
     var d=hud(); d.hidden=false;
     ttl("بسمع…");
-    note("اتكلم براحتك · دوس على الكورة تاني عشان تبعت · ESC يلغي الريكورد");
+    note("اتكلم براحتك · دوس على الكورة عشان تبعت · أو ✕ عشان تلغي");
     var l=liveEl(); if(l){ l.textContent=""; l.setAttribute("contenteditable","false"); }
     var c=card(); if(c){ var dr=c.querySelector(".drop"); if(dr) dr.hidden=false; var ed=c.querySelector(".edit"); if(ed) ed.hidden=true; }
     startedAt=Date.now();
@@ -4196,6 +4210,7 @@ function wireDock(){
 
   function stopAll(){
     listening=false; flushing=false; document.body.classList.remove("listening");
+    var xb=document.getElementById("recX"); if(xb) xb.hidden=true;
     if(elTimer){ clearInterval(elTimer); elTimer=null; }
     if(flushTimer){ clearInterval(flushTimer); flushTimer=null; }
     if(hideTimer){ clearTimeout(hideTimer); hideTimer=null; }
