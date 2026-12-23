@@ -575,10 +575,60 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
   -webkit-mask-composite:source-in!important;mask-composite:intersect!important;
   mix-blend-mode:screen!important;-webkit-mix-blend-mode:screen!important}
 #boot{background-color:#00080b!important}
+/* ---------- sidebar view controls ---------- */
+.vitem{position:relative}
+.vitem .hidex{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:16px;height:16px;line-height:14px;text-align:center;
+  font-size:13px;color:#5d7c90;border:1px solid rgba(0,170,235,.22);border-radius:2px;opacity:0;transition:opacity .15s,color .15s,border-color .15s;cursor:pointer}
+.vitem:hover .hidex,.vitem:focus-within .hidex,.vitem .hidex:focus{opacity:1}
+.vitem .hidex:hover{color:#ff8f9b;border-color:rgba(255,90,110,.6)}
+.navrestore{margin:6px 10px 0;padding:5px 8px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#5d7c90;border:1px dashed rgba(0,170,235,.22);cursor:pointer}
+.navrestore:hover{color:var(--accent);border-color:rgba(40,215,255,.5)}
+.navhidden{margin:4px 10px 0;display:flex;flex-direction:column;gap:4px}
+.navhidden .nh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#8fb0c2;border:1px solid rgba(0,170,235,.16);padding:4px 6px;cursor:pointer}
+.navhidden .nh:hover{color:var(--accent);border-color:rgba(40,215,255,.45)}
+/* ---------- full-width views ---------- */
+#viewHost{display:none;position:fixed;left:200px;right:0;top:52px;bottom:52px;z-index:6;overflow:auto;padding:20px 24px 28px;
+  background:linear-gradient(180deg,rgba(3,10,18,.985),rgba(3,10,18,.95))}
+body.vw #viewHost{display:block}
+body.vw .main{visibility:hidden}
+.vwh{display:flex;align-items:baseline;gap:12px;margin:0 0 16px}
+.vwh b{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:#eaf8ff}
+.vwh span{font-size:10px;letter-spacing:.16em;color:#5d7c90}
+.vwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.vwc{border:1px solid rgba(0,170,235,.16);background:linear-gradient(180deg,rgba(6,18,29,.75),rgba(3,10,18,.55));padding:10px 12px;cursor:pointer}
+.vwc:hover{border-color:rgba(40,215,255,.42)}
+.vwc.sel{border-color:rgba(40,215,255,.7);box-shadow:0 0 0 1px rgba(40,215,255,.18) inset}
+.vwc .nm{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#eaf8ff}
+.vwc .st{font-size:9px;letter-spacing:.16em;margin-top:4px;color:#6c8ba3}
+.vwc .st.on{color:#00f5b0}.vwc .st.wait{color:#ffb547}.vwc .st.off{color:#6c8ba3}
+.vwc .last{font-size:12px;color:#c8dbe6;margin-top:7px;line-height:1.35}
+.vwc .tm{font-size:9px;color:#5d7c90;margin-top:5px;letter-spacing:.1em}
+.vwrows{margin-top:18px;border-top:1px solid rgba(0,170,235,.14);padding-top:12px}
+.vwrows .r{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.vwrows .r .l{flex:1;min-width:0;font-size:13px;color:#dbeaf4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vwrows .r .m{font-size:9px;color:#5d7c90;letter-spacing:.1em;flex:0 0 auto}
+.vwlist{display:flex;flex-direction:column;gap:8px}
+.vwlist .c{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(0,170,235,.16);padding:11px 13px;cursor:pointer;background:rgba(6,18,29,.5)}
+.vwlist .c:hover{border-color:rgba(40,215,255,.45)}
+.vwlist .c .l{font-size:13px;color:#dbeaf4}
+.vwlist .c .m{font-size:9px;color:#5d7c90;letter-spacing:.12em}
+.vwempty{font-size:12px;color:#5d7c90;padding:10px 0}
+.vwcore{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.vwcore .k{border:1px solid rgba(0,170,235,.16);padding:12px 14px;background:rgba(6,18,29,.5)}
+.vwcore .k .t{font-size:9px;letter-spacing:.18em;color:#5d7c90}
+.vwcore .k .v{font-family:var(--mono);font-size:19px;color:#eaf8ff;margin-top:6px;letter-spacing:.06em}
+.vwcore .k .s{font-size:10px;color:#6c8ba3;margin-top:4px}
+.vwcore .k .v.ok{color:#00f5b0}.vwcore .k .v.bad{color:#ff5267}
+@media (max-width:520px){
+  #viewHost{left:0;right:0;top:96px;bottom:56px;padding:12px}
+  .vwgrid{grid-template-columns:1fr}
+  .vwcore{grid-template-columns:1fr}
+  .vitem .hidex{opacity:1}
+}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0623</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0624</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -596,19 +646,21 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0623</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0624</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
 <aside class="side" id="side">
   <div class="brand"><svg class="mark" viewBox="0 0 512 512" aria-label="JARVIS" role="img"><use href="#reactor"/></svg><div><b>JARVIS<i>_</i></b><span>COMMAND CENTER</span></div></div>
   <nav class="nav" id="nav">
-    <a href="#" class="on" data-go="chat"><i class="ic">▣</i>Command Center</a>
-    <a href="#" data-go="core"><i class="ic">◉</i>AI Core</a>
-    <a href="#" data-go="ag"><i class="ic">◍</i>Agents</a>
-    <a href="#" data-go="chat"><i class="ic">▭</i>Conversations<span class="bdg" id="bConvs">0</span></a>
+    <a href="#" class="vitem on" data-go="chat"><i class="ic">▣</i>Command Center</a>
+    <a href="#" class="vitem" data-go="core"><i class="ic">◉</i>AI Core<span class="hidex" role="button" tabindex="0" data-hide="core" title="Hide AI Core" aria-label="Hide AI Core">×</span></a>
+    <a href="#" class="vitem" data-go="ag"><i class="ic">◍</i>Agents<span class="hidex" role="button" tabindex="0" data-hide="ag" title="Hide Agents" aria-label="Hide Agents">×</span></a>
+    <a href="#" class="vitem" data-go="conv"><i class="ic">▭</i>Conversations<span class="bdg" id="bConvs">0</span><span class="hidex" role="button" tabindex="0" data-hide="conv" title="Hide Conversations" aria-label="Hide Conversations">×</span></a>
   </nav>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0623</span></div>
+  <div class="navrestore" id="navRestore" role="button" tabindex="0" hidden>+ 0 HIDDEN</div>
+  <div class="navhidden" id="navHiddenList"></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0624</span></div>
 </aside>
 
 <div class="main">
@@ -651,7 +703,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0623</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0624</div>
     </section>
 
     
@@ -728,7 +780,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0623", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0624", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3471,7 +3523,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0623</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0624</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
@@ -3479,4 +3531,212 @@ function wireDock(){
     <div class="palhint mono">&#8593;&#8595; MOVE &middot; ENTER RUN &middot; ESC CLOSE</div>
   </div>
 </div>
+<div id="viewHost"></div>
+<script>
+/* ---------- sidebar views: Command Center / AI Core / Agents / Conversations ---------- */
+(function(){
+  var VKEY="jarvis_view", HKEY="jarvis_hidden";
+  var host=document.getElementById("viewHost");
+  var nav=document.getElementById("nav");
+  if(!host||!nav) return;
+  var view="chat", hidden=[], sel="";
+  try{ view=localStorage.getItem(VKEY)||"chat"; }catch(e){}
+  try{ hidden=JSON.parse(localStorage.getItem(HKEY)||"[]")||[]; }catch(e){ hidden=[]; }
+  if(!(hidden instanceof Array)) hidden=[];
+  var NAMES={chat:"Command Center",core:"AI Core",ag:"Agents",conv:"Conversations"};
+
+  function saveH(){ try{ localStorage.setItem(HKEY,JSON.stringify(hidden)); }catch(e){} }
+  function isHid(k){ return k!=="chat" && hidden.indexOf(k)>=0; }
+  function rowsAll(){
+    var a=((window.lastStatus&&lastStatus.rows)||[]).slice();
+    var g=(window.AGENTROWS||[]).slice();
+    return a.concat(g);
+  }
+  function tms(u){ try{ return (typeof tsMs==="function")?tsMs(u):(updMs?updMs(u):0); }catch(e){ return 0 } }
+  function hh(u){ try{ return (typeof hhmm==="function")?hhmm(u):String(u||""); }catch(e){ return String(u||"") } }
+  function ago(ms){ try{ return (typeof agoWords==="function")?agoWords(ms):""; }catch(e){ return "" } }
+  function rowsFor(name,id){
+    var want=String(name||"").toUpperCase(), alt=String(id||"").toUpperCase(), out=[];
+    var all=rowsAll();
+    for(var i=0;i<all.length;i++){
+      var r=all[i], a=String(r.agent||"").toUpperCase();
+      if(a&&(a===want||a===alt)) out.push(r);
+    }
+    out.sort(function(x,y){ return tms(y.updated)-tms(x.updated) });
+    return out;
+  }
+  function stateOf(id,nm){
+    try{ var s=orrStateFor(id,nm); return s&&s.word?s.word:"NO SIGNAL"; }catch(e){ return "NO SIGNAL" }
+  }
+
+  function applyNav(){
+    var as=nav.querySelectorAll("a.vitem");
+    for(var i=0;i<as.length;i++){
+      var k=as[i].getAttribute("data-go");
+      as[i].style.display=isHid(k)?"none":"";
+      as[i].classList.toggle("on",k===view);
+    }
+    var r=document.getElementById("navRestore");
+    if(r){ r.hidden=!hidden.length; r.textContent="+ "+hidden.length+" HIDDEN"; }
+    var list=document.getElementById("navHiddenList");
+    if(list){
+      list.innerHTML="";
+      if(!list.dataset.open) return;
+      for(var h=0;h<hidden.length;h++){
+        (function(k){
+          var row=el("div","nh","");
+          row.appendChild(el("span","",NAMES[k]||k));
+          row.appendChild(el("span","","SHOW"));
+          row.onclick=function(){ unhide(k); };
+          list.appendChild(row);
+        })(hidden[h]);
+      }
+    }
+  }
+  function hide(k){
+    if(k==="chat"||isHid(k)) return;
+    hidden.push(k); saveH();
+    if(view===k) setView("chat"); else applyNav();
+  }
+  function unhide(k){
+    var i=hidden.indexOf(k); if(i>=0) hidden.splice(i,1);
+    saveH(); applyNav();
+  }
+  nav.addEventListener("click",function(e){
+    var x=e.target.closest?e.target.closest(".hidex"):null;
+    if(x){ e.preventDefault(); e.stopPropagation(); hide(x.getAttribute("data-hide")); return; }
+    var a=e.target.closest?e.target.closest("a.vitem"):null;
+    if(!a) return;
+    e.preventDefault(); setView(a.getAttribute("data-go"));
+  });
+  var rr=document.getElementById("navRestore");
+  if(rr) rr.onclick=function(){
+    var list=document.getElementById("navHiddenList");
+    if(!list) return;
+    list.dataset.open=list.dataset.open?"":"1";
+    applyNav();
+  };
+
+  function head(title,sub){
+    var h=el("div","vwh",""); h.appendChild(el("b","",title)); if(sub) h.appendChild(el("span","",sub));
+    return h;
+  }
+
+  function renderAgents(){
+    host.innerHTML="";
+    var all=(window.ROSTER||[]);
+    host.appendChild(head("AGENTS",all.length+" ON THE ROSTER · STATE AND LAST ROW FROM THE STATUS SHEET"));
+    var g=el("div","vwgrid","");
+    for(var i=0;i<all.length;i++){
+      (function(a){
+        var nm=String(a.name||a.nm||a.id||"").toUpperCase();
+        var st=stateOf(a.id,nm);
+        var rs=rowsFor(nm,a.id);
+        var card=el("div","vwc"+(sel===nm?" sel":""),"");
+        card.appendChild(el("div","nm",nm));
+        var cls=/BUSY|WORKING|ON DUTY/.test(st)?"on":(/WAITING|STOOD/.test(st)?"wait":"off");
+        card.appendChild(el("div","st "+cls,st));
+        if(rs.length){
+          card.appendChild(el("div","last",String(rs[0].label||"")));
+          card.appendChild(el("div","tm",hh(rs[0].updated)+(rs[0].state?(" · "+String(rs[0].state).toUpperCase()):"")+(rs[0].updated?(" · "+ago(Date.now()-tms(rs[0].updated))):"")));
+        } else {
+          card.appendChild(el("div","tm","NOTHING ON RECORD"));
+        }
+        card.onclick=function(){ sel=(sel===nm?"":nm); renderAgents(); };
+        g.appendChild(card);
+      })(all[i]);
+    }
+    host.appendChild(g);
+    if(sel){
+      var box=el("div","vwrows","");
+      var rs=rowsFor(sel,"");
+      box.appendChild(head(sel+" · RECENT ROWS",rs.length+" ON RECORD"));
+      if(!rs.length){ box.appendChild(el("div","vwempty","Nothing on record for this agent.")); }
+      for(var j=0;j<rs.length&&j<10;j++){
+        var r=rs[j], line=el("div","r","");
+        line.appendChild(el("span","l",String(r.label||"")));
+        line.appendChild(el("span","m",String(r.state||r.kind||"").toUpperCase()+" · "+hh(r.updated)));
+        box.appendChild(line);
+      }
+      host.appendChild(box);
+    }
+  }
+
+  function renderConvs(){
+    host.innerHTML="";
+    var info=(window.ROOMINFO||{}), keys=[];
+    for(var k in info){ if(info.hasOwnProperty(k)) keys.push(k); }
+    host.appendChild(head("CONVERSATIONS",keys.length+" ON RECORD · OPEN ONE IN THE EXISTING CHAT VIEW"));
+    if(!keys.length){ host.appendChild(el("div","vwempty","No conversations on record yet.")); return; }
+    keys.sort(function(a,b){ return String(info[b].last||"").localeCompare(String(info[a].last||"")); });
+    var list=el("div","vwlist","");
+    for(var i=0;i<keys.length;i++){
+      (function(k){
+        var x=info[k]||{};
+        var nm=k.indexOf("member:")===0?k.slice(7).toUpperCase():k.toUpperCase();
+        var c=el("div","c","");
+        c.appendChild(el("span","l",nm+(x.role?(" · "+String(x.role).toUpperCase()):"")));
+        c.appendChild(el("span","m",(x.last?String(x.last).slice(11,16):"—")+(x.n?(" · "+x.n+" MSG"):"")));
+        c.onclick=function(){ try{ goRoom(k); }catch(e){} setView("chat"); };
+        list.appendChild(c);
+      })(keys[i]);
+    }
+    host.appendChild(list);
+  }
+
+  function renderCore(){
+    host.innerHTML="";
+    host.appendChild(head("AI CORE","WHAT IS ACTUALLY ONLINE RIGHT NOW"));
+    var g=el("div","vwcore","");
+    function k(t,v,s,cls){
+      var b=el("div","k","");
+      b.appendChild(el("div","t",t));
+      b.appendChild(el("div","v"+(cls?" "+cls:""),v));
+      if(s) b.appendChild(el("div","s",s));
+      return b;
+    }
+    var bad=!!(window.SYNCBAD);
+    var syncAge=(window.SYNCAT)?Math.max(0,Math.round((Date.now()-SYNCAT)/1000)):null;
+    g.appendChild(k("CORE STATE","ONLINE","never idle, never standby","ok"));
+    g.appendChild(k("LATENCY",(window.lastMs==null?"—":lastMs+" MS"),"round trip to the sheet backend"));
+    g.appendChild(k("SHEET SYNC",bad?"FAILED":"LIVE",bad?("last good "+(syncAge==null?"—":syncAge+"s ago")):(syncAge==null?"connecting":"last read "+syncAge+"s ago"),bad?"bad":"ok"));
+    g.appendChild(k("BUILD",String(window.BUILD||"—"),""));
+    g.appendChild(k("BOARD ROWS",String(((window.lastStatus&&lastStatus.rows)||[]).length),"open, doing, blocked and done in the status tab"));
+    g.appendChild(k("AGENTS",String((window.ROSTER||[]).length),"on the roster"));
+    var rooms=0; for(var x in (window.ROOMINFO||{})) if(ROOMINFO.hasOwnProperty(x)) rooms++;
+    g.appendChild(k("CONVERSATIONS",String(rooms),"rooms the backend reports"));
+    host.appendChild(g);
+  }
+
+  function render(){
+    if(view==="chat"){ document.body.classList.remove("vw"); host.innerHTML=""; applyNav(); return; }
+    document.body.classList.add("vw");
+    applyNav();
+    try{
+      if(view==="ag") renderAgents();
+      else if(view==="conv") renderConvs();
+      else if(view==="core") renderCore();
+      else { document.body.classList.remove("vw"); view="chat"; }
+    }catch(e){ host.innerHTML=""; host.appendChild(head("VIEW ERROR",String(e&&e.message||e))); }
+  }
+  function setView(v){
+    if(!NAMES[v]) v="chat";
+    if(v!=="chat"&&isHid(v)) v="chat";
+    view=v;
+    try{ localStorage.setItem(VKEY,v); }catch(e){}
+    var list=document.getElementById("navHiddenList"); if(list) list.dataset.open="";
+    render();
+  }
+  window.JV={setView:setView,render:render,get view(){return view}};
+
+  if(typeof window.paintPanels==="function"){
+    var _pp=window.paintPanels;
+    window.paintPanels=function(d){ _pp(d); try{ if(view!=="chat") render(); }catch(e){} };
+  }
+  setInterval(function(){ if(view==="core"){ try{ renderCore(); }catch(e){} } },1000);
+  if(view!=="chat"&&isHid(view)) view="chat";
+  render();
+})();
+
+</script>
 </body></html>
