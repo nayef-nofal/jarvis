@@ -130,6 +130,8 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .st-onduty{color:#00d9ff!important}
 .st-standby{color:#8fa9bd!important}
 .st-waiting{color:#f0b429!important}
+.st-stooddown{color:#8fa9bd!important}
+.st-standby{color:#5f7b8f!important}
 #taskBody .tk.aw{border-left:2px solid rgba(240,180,41,.45);padding-left:8px}
 #taskBody .tk.aw .nm:after{content:" \25C8";color:rgba(240,180,41,.8);font-size:10px;margin-left:5px}
 #todayBody{padding:2px 0 4px}
@@ -705,7 +707,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0530", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0540", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1902,7 +1904,8 @@ function computeOrrState(d){
     if(/cancel/i.test(String(r.why||""))) continue;
     var a=String(r.agent||"").toUpperCase(); if(!a) continue;
     var st=String(r.state||"").toLowerCase();
-    var e=map[a]||(map[a]={working:0,wait:0,done:0,last:"",lastT:-1});
+    var e=map[a]||(map[a]={working:0,wait:0,done:0,last:"",lastT:-1,sd:0});
+    if(/stood down/i.test(String(r.why||"")+" "+String(r.detail||""))) e.sd=1;
     var t=tsMs(r.updated); if(isNaN(t)) t=0;
     if(st==="doing") e.working++;
     else if(st==="blocked") e.wait++;
@@ -1913,7 +1916,7 @@ function computeOrrState(d){
   Object.keys(map).forEach(function(a){
     var e=map[a];
     var hot=(e.lastT>0 && (nowMs-e.lastT)<120000);   /* a real move in the last two minutes */
-    var word=e.working?(hot?"WORKING":"ON DUTY"):(e.wait?"WAITING":(e.done?"DONE":"STANDBY"));
+    var word=e.working?(hot?"WORKING":"ON DUTY"):(e.wait?"WAITING":(e.sd?"STOOD DOWN":(e.done?"DONE":"STANDBY")));
     out[a]={word:word, last:e.last};
   });
   ORRSTATE=out;
@@ -2173,8 +2176,16 @@ function agentWork(id){
     if(st==="BLOCKED"&&tt>=bestB){ bestB=tt; blocked=r; }
   }
   var hot=(now.age!=null && now.age<120000);      /* an action in the last two minutes is the only proof of work */
+  var sd=null;
+  for(var j=0;j<rows.length;j++){
+    var rr=rows[j];
+    if(String(rr.agent||"").toUpperCase()!==String(id).toUpperCase()) continue;
+    if(/cancel/i.test(String(rr.why||""))) continue;
+    if(/stood down/i.test(String(rr.why||"")+" "+String(rr.detail||""))) sd=rr;
+  }
   if(blocked && !hot) return {s:"WAITING",c:"waiting",t:"Waiting on: "+String(blocked.label||"a blocked row")};
   if(hot) return {s:"BUSY",c:"busy",t:doing?String(doing.label||"working"):"Working now"};
+  if(sd) return {s:"STOOD DOWN",c:"stooddown",t:String(sd.label||"stood down")};
   if(doing) return {s:"ON DUTY",c:"onduty",t:String(doing.label||"standing assignment")};
   return {s:"STANDBY",c:"standby",t:now.age==null?"Nothing on record":"Last activity "+agoWords(now.age)};
 }
@@ -3365,7 +3376,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0530</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0540</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
