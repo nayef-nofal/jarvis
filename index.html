@@ -702,7 +702,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0510", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0520", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -2157,12 +2157,15 @@ function agentStateNow(id){
 function agentWork(id){
   var now=agentStateNow(id);
   var rows=(lastStatus&&lastStatus.rows)||[], doing=null, blocked=null;
+  var bestT=-1, bestB=-1;
   for(var i=0;i<rows.length;i++){
     var r=rows[i];
     if(String(r.agent||"").toUpperCase()!==String(id).toUpperCase()) continue;
+    if(/cancel/i.test(String(r.why||""))) continue;
     var st=String(r.state||"").toUpperCase();
-    if(st==="DOING"&&!doing) doing=r;
-    if(st==="BLOCKED"&&!blocked) blocked=r;
+    var tt=tsMs(r.updated); if(isNaN(tt)) tt=0;
+    if(st==="DOING"&&tt>=bestT){ bestT=tt; doing=r; }
+    if(st==="BLOCKED"&&tt>=bestB){ bestB=tt; blocked=r; }
   }
   if(now.word==="BUSY"){
     if(doing) return {s:"BUSY",t:String(doing.label||"working")};
@@ -3358,7 +3361,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0510</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0520</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
