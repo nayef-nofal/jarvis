@@ -50,3 +50,10 @@ Owner: Nayef. One user, one private page. Everything here comes from him, in the
 - Do not tell him something is fixed unless it has been seen fixed. He checks within seconds.
 - A stale cache is not an excuse; a build that cannot be reached is not a build that landed.
 - He asked for no disturbance while sleeping: nothing goes to him overnight, and he gets one link and one report when he wakes.
+
+## Video production (his rules, restated the night of 22-23 December)
+- Characters must MOVE. A camera push on a still is a rejection.
+- Choppiness is caught instantly: 6fps is not acceptable. Real 24fps is the bar.
+- Faces must be identical to the approved bible artwork, every time.
+- A storyboard shows the story with the characters talking. No subscribe card in it.
+- Never tell him "not available" without exhausting every surface first.
