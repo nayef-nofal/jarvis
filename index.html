@@ -406,12 +406,14 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
 body.scene .grid{position:relative;overflow:hidden;padding:0}
 body.scene .grid > .pnl{position:fixed;right:10px;top:64px;bottom:64px;height:auto;width:min(430px,44vw);z-index:22;display:none;background:rgba(4,16,26,.97);box-shadow:-24px 0 60px rgba(0,0,0,.55)}
 .pnl .bd{overflow-y:auto;min-height:0}
-body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov{display:flex}
+body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov,body.scene.ov-td #pnl-td{display:flex}
 body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
 body.scene.wide #pnl-ag{display:flex;position:fixed;left:212px;right:auto;top:64px;bottom:auto;width:308px;height:auto;max-height:calc(100vh - 400px)}
 body.scene.wide #pnl-ag .bd{overflow:auto}
 body.scene.wide #pnl-tk{position:fixed;left:212px;right:auto;top:328px;bottom:64px;width:308px;height:auto}
-body.scene.wide #pnl-fd{position:fixed;right:12px;left:auto;top:64px;bottom:64px;width:min(340px,28vw);height:auto;overflow:hidden}
+body.scene.wide #pnl-fd{position:fixed;right:12px;left:auto;top:calc(42vh + 76px);bottom:64px;width:min(340px,28vw);height:auto;overflow:hidden}
+body.scene.wide #pnl-td{display:flex;position:fixed;right:12px;left:auto;top:64px;bottom:auto;width:min(340px,28vw);height:auto;max-height:42vh;overflow:hidden}
+body.scene.wide #dockTd{display:none}
 body.scene.wide #pnl-tk{display:flex}
 body.scene.wide #pnl-fd{display:flex}
 body.scene.wide #pnl-ov{display:none!important}
@@ -605,6 +607,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
     <canvas id="orrery" aria-label="agent orrery"></canvas>
     <div class="acardx" id="acardx"></div>
     <div class="orbar" id="orbar">
+      <button data-ov="td" id="dockTd">TODAY</button>
       <button data-ov="ov">CORE</button>
       <button data-ov="ag">AGENTS</button>
       <button data-ov="tk">TASKS</button>
@@ -697,7 +700,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0405", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0435", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3218,7 +3221,7 @@ function wireDock(){
     var b=e.target.closest("button"); if(!b) return;
     var k=b.getAttribute("data-ov"); if(!k) return;
     var on=document.body.classList.contains("ov-"+k);
-    ["ov","ag","tk","fd"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
+    ["ov","ag","tk","fd","td"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
     if(!on){ document.body.classList.add("ov-"+k); }
     var bs=bar.querySelectorAll("button");
     for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",!on&&bs[i]===b);
@@ -3242,7 +3245,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0405</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0435</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
