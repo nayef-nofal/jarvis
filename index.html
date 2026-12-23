@@ -702,7 +702,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0490", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0500", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3113,7 +3113,7 @@ function orrFrame(now){
       var ax=b.x+(dx/dd)*13, ay=b.y+(dy/dd)*13;        /* 13 px radially outward from its dot */
       var tw=ctx.measureText(b.nm).width;
       var ost=orrStateFor(b.id);
-      var stTxt=ost.word+(ost.last?(" \u00b7 "+shortAct(ost.last,18)):"");
+      var stTxt=ost.word+(ost.last?(" \u00b7 "+shortAct(ost.last,11)):"");
       ctx.font="8px ui-monospace,Menlo,monospace";
       var sw=ctx.measureText(stTxt).width;
       ctx.font="9px ui-monospace,Menlo,monospace";
@@ -3357,7 +3357,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0490</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0500</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
