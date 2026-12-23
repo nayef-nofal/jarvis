@@ -127,6 +127,8 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .op span i{display:block;color:var(--dim);font-style:normal;font-size:10px}
 
 .grid{grid-area:grid;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);grid-template-areas:"td td" "ov core" "ag ag" "tk fd" "quick quick";align-content:start}
+#taskBody .tk.aw{border-left:2px solid rgba(240,180,41,.45);padding-left:8px}
+#taskBody .tk.aw .nm:after{content:" \25C8";color:rgba(240,180,41,.8);font-size:10px;margin-left:5px}
 #todayBody{padding:2px 0 4px}
 #todayBody .tdh{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);margin:10px 0 4px}
 #todayBody .tdh:first-child{margin-top:2px}
@@ -700,7 +702,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0455", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0470", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -1849,9 +1851,46 @@ function isTodayTs(ts){
   var k=rowDayKey(ts); if(!k) return false;
   return k===cairoDayKey(new Date());
 }
+var BOARDTHREAD="member:board";
+var AGENTROWS=[];
+function parseAgentRows(msgs){
+  var map={}, order=[];
+  for(var i=0;i<(msgs||[]).length;i++){
+    var m=msgs[i]||{}, t=String(m.text||"");
+    if(t.indexOf("ROW |")!==0 && t.indexOf("ROW|")!==0) continue;
+    var p=t.split("|");
+    if(p.length<4) continue;
+    var label=String(p[1]||"").trim();
+    var owner=String(p[2]||"").trim().toUpperCase();
+    var st=String(p[3]||"").trim().toUpperCase();
+    var det=String(p.slice(4).join("|")||"").trim();
+    if(!label) continue;
+    if(st!=="OPEN"&&st!=="DOING"&&st!=="BLOCKED"&&st!=="DONE") st="OPEN";
+    var key=label.toLowerCase()+"|"+owner;
+    if(!map[key]) order.push(key);
+    map[key]={label:label,owner:owner,state:st,detail:det,ts:String(m.ts||"")};
+  }
+  var out=[];
+  for(var k=0;k<order.length;k++){
+    var r=map[order[k]];
+    out.push({row:"a-"+k,kind:"task",label:r.label,detail:r.detail,state:r.state,agent:r.owner,updated:r.ts,src:"agent"});
+  }
+  return out;
+}
+function fetchAgentRows(){
+  if(!token) return;
+  api({action:"history",token:token,thread:BOARDTHREAD}).then(function(r){
+    if(!r||!r.ok) return;
+    var next=parseAgentRows(r.messages||[]);
+    var sig=JSON.stringify(next);
+    if(sig===JSON.stringify(AGENTROWS)) return;
+    AGENTROWS=next;
+    fillTasks(lastStatus); fillToday(lastStatus);
+  }).catch(function(){});
+}
 function fillToday(d){
   var b=$("todayBody"); if(!b) return;
-  var rows=((d&&d.rows)||[]);
+  var rows=((d&&d.rows)||[]).concat(AGENTROWS||[]);
   var done=[],doing=[],wait=[];
   for(var i=0;i<rows.length;i++){
     var r=rows[i], k=String(r.kind||"").toLowerCase();
@@ -1885,6 +1924,7 @@ function fillToday(d){
       var wd=String(r.state||"").toLowerCase()==="open"?"QUEUED":"DOING";
       mt=(owner?owner+" \u00b7 ":"")+wd+(os&&os.age!=null?(" \u00b7 LAST "+agoWords(os.age)):(r.updated?" \u00b7 "+hhmm(r.updated):""));
     } else mt=hhmm(r.updated)+(owner?" \u00b7 "+owner:"");
+    if(String(r.src||"")==="agent") mt="AGENT-WRITTEN \u00b7 "+mt;
     row.appendChild(el("span","mt",mt));
     b.appendChild(row);
   }
@@ -1917,6 +1957,24 @@ function fillTasks(d){
   memTasks=all.length;
   b.innerHTML="";
   var CAP=40, shown=0;
+  var arows=(AGENTROWS||[]).filter(function(r){
+    if(tq && ((String(r.label||"")+" "+String(r.detail||"")+" "+String(r.agent||"")+" "+String(r.state||"")).toLowerCase().indexOf(tq)<0)) return false;
+    var st=String(r.state||"").toLowerCase();
+    if(st==="done") return isTodayTs(r.updated);
+    return true;
+  });
+  arows.sort(function(x,y){ return tsMs(y.updated)-tsMs(x.updated); });
+  for(var ai=0; ai<arows.length && shown<CAP; ai++){
+    var ar=arows[ai], ast=String(ar.state||"").toLowerCase();
+    var arow=el("div","tk st-"+ast+" aw");
+    arow.title="AGENT-WRITTEN \u00b7 "+String(ar.agent||"")+" \u00b7 "+ast.toUpperCase()+(ar.updated?(" \u00b7 "+hhmm(ar.updated)):"")+" \u00b7 posted by the agent itself, not editable here";
+    arow.appendChild(el("i","dot"));
+    var atx=el("div","tx");
+    atx.appendChild(el("b","",String(ar.label||"")));
+    atx.appendChild(el("span","",(ar.agent?ar.agent+" \u00b7 ":"")+ast.toUpperCase()+" \u00b7 AGENT-WRITTEN"+(ar.updated?(" \u00b7 "+hhmm(ar.updated)):"")));
+    arow.appendChild(atx);
+    b.appendChild(arow); shown++;
+  }
   for(var j=0;j<all.length&&shown<CAP;j++){
     var r=all[j], k=String(r.kind||"").toLowerCase();
     var st=String(r.state||k||"open").toLowerCase();
@@ -1953,7 +2011,7 @@ function fillTasks(d){
     more.appendChild(el("div","e1 mono",(all.length-shown)+" MORE NOT SHOWN"));
     b.appendChild(more);
   }
-  if(!all.length){ b.appendChild(el("div","empty")).appendChild(el("div","e1 mono",tq?"NO TASKS MATCH \u201c"+tq.toUpperCase()+"\u201d":"NO OPEN TASKS")); }
+  if(!all.length&&!arows.length){ b.appendChild(el("div","empty")).appendChild(el("div","e1 mono",tq?"NO TASKS MATCH \u201c"+tq.toUpperCase()+"\u201d":"NO OPEN TASKS")); }
   var mn=$("misN"); if(mn) mn.textContent=(tq?shown+" MATCH":shown+" ITEMS");
   var n=$("bTasks"); if(n) n.textContent=String(shown);
   gauges();
@@ -3241,12 +3299,13 @@ function wireDock(){
   wireDock();
   setTimeout(function(){ if(token){ try{ orrBoot(); }catch(e){ mark_("orrBoot-error"); } } },300);   /* after layout, after the gate */
   setTimeout(measureLatency,2200); setInterval(measureLatency,60000);
+  setTimeout(fetchAgentRows,1600); setInterval(function(){ if(!document.hidden) fetchAgentRows(); },20000);
   setTimeout(probe,1200);
   setTimeout(function(){ if(token){ loadStatus(); loadActivity(); loadRooms(); } },1800);
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0455</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0470</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
