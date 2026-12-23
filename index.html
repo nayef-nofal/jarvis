@@ -625,10 +625,54 @@ body.vw .main{visibility:hidden}
   .vwcore{grid-template-columns:1fr}
   .vitem .hidex{opacity:1}
 }
+/* ---------- 0625: header never loses a control, panel hides, one stacking scale ---------- */
+/* stacking: one deliberate order, nothing half-behind anything */
+.side{z-index:9}
+.top{z-index:14}
+.main{z-index:1}
+#viewHost{z-index:6}
+.pnl{z-index:11}
+#panel{z-index:18}
+.pal{z-index:26}
+.dock{z-index:16}
+/* the header keeps every control: flexible things shrink, controls never do */
+.top{flex-wrap:nowrap}
+.top > *{min-width:0}
+#fsBtn,#showChat,#pwBtn,.palBtn{flex:0 0 auto}
+@media (max-width:1180px){
+  .search{display:none}
+  .top .op span,.top .op b{display:none}
+  .top .clock b{font-size:16px}
+  .top .clock span{font-size:8px}
+  #fsBtn,#showChat,#pwBtn{font-size:9px;padding:7px 9px;letter-spacing:.08em}
+}
+@media (max-width:980px){
+  .top .clock span{display:none}
+  .top .clock b{font-size:14px}
+  .chipst .c2{display:none}
+  #fsBtn,#showChat,#pwBtn{font-size:8px;padding:6px 7px}
+}
+@media (max-width:520px){
+  .top .clock b{font-size:12px}
+}
+@media (max-width:360px){
+  .top .clock{display:none}
+}
+/* panel hide controls */
+.pnl .phide{margin-left:auto;flex:0 0 auto;width:18px;height:18px;line-height:16px;text-align:center;font-size:13px;color:#54707f;
+  border:1px solid rgba(0,170,235,.2);border-radius:2px;cursor:pointer;opacity:.55;transition:opacity .15s,color .15s,border-color .15s}
+.pnl:hover .phide{opacity:1}
+.pnl .phide:hover{color:#ff8f9b;border-color:rgba(255,90,110,.6)}
+body.hid-ag #pnl-ag,body.hid-tk #pnl-tk,body.hid-td #pnl-td,body.hid-fd #pnl-fd{display:none!important}
+#panelRestore{display:none;position:fixed;right:14px;bottom:60px;z-index:20;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  color:#8fb0c2;background:rgba(4,14,22,.96);border:1px solid rgba(40,215,255,.45);padding:7px 10px;cursor:pointer}
+#panelRestore:hover{color:var(--accent)}
+body.anyhid #panelRestore{display:block}
+@media (max-width:520px){#panelRestore{right:8px;bottom:64px;font-size:8px;padding:6px 8px}}
 </style></head>
 <body>
 <!-- BOOT LAYER: first paint. Canvas renderer ported from Sanad's boot2.py; timings come from timings.json. -->
-<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0624</div></div>
+<div id="boot" style="background:#00080b url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeAA4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQG/8QAIhAAAgEEAQQDAAAAAAAAAAAAAQIRAAMEBSESIjFhQVGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAcEQACAgIDAAAAAAAAAAAAAAAAAQIREyEDMVH/2gAMAwEAAhEDEQA/AMdpNWucl1mVyEjhfdSbfEGHmPYg9v358Uuq2b4XXAkOIImKnz8xsrJe8/LMfyqW4Y16SxXJlbfQaEWrYaJn3Qsesz81TYZSsG2h48mguKAYHFDWhr2f/9k=) center/cover no-repeat;height:100vh;height:100dvh"><picture id="bootStill" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"><source media="(max-width:519px)" srcset="./boot/boot2-390-poster-lite.jpg"><img id="bootImg" src="./boot/boot2-poster-lite.jpg" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></picture><video id="bootVid" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:none;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 62%,transparent 96%)"></video><canvas id="bootCv" style="opacity:0"></canvas><div class="bstamp mono" id="bootStamp">BUILD 20261223-0625</div></div>
 <svg style="display:none" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb86b" stop-opacity=".55"/><stop offset="100%" stop-color="#ffb86b" stop-opacity="0"/></radialGradient></defs><symbol id="reactor" viewBox="0 0 512 512"><circle cx="256" cy="256" r="174.1" fill="url(#rg)"/><circle cx="256" cy="256" r="236.5" fill="none" stroke="#9fb3c2" stroke-opacity=".82" stroke-width="8.7"/><path d="M455.9 273.5 A200.7 200.7 0 0 1 428.0 359.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M407.5 387.7 A200.7 200.7 0 0 1 334.4 440.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M301.1 451.6 A200.7 200.7 0 0 1 210.9 451.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M177.6 440.7 A200.7 200.7 0 0 1 104.5 387.7" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M84.0 359.4 A200.7 200.7 0 0 1 56.1 273.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M56.1 238.5 A200.7 200.7 0 0 1 84.0 152.6" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M104.5 124.3 A200.7 200.7 0 0 1 177.6 71.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M210.9 60.4 A200.7 200.7 0 0 1 301.1 60.4" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M334.4 71.3 A200.7 200.7 0 0 1 407.5 124.3" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><path d="M428.0 152.6 A200.7 200.7 0 0 1 455.9 238.5" fill="none" stroke="#9fb3c2" stroke-width="36.9"/><circle cx="256" cy="256" r="145.9" fill="none" stroke="#9fb3c2" stroke-opacity=".92" stroke-width="10.2"/><circle cx="256" cy="256" r="76.8" fill="#ffb86b"/></symbol></svg>
 <div id="gate" class="gate"><div class="wrap"><div class="frame">
 <div class="kicker mono">PRIVATE CHANNEL</div>
@@ -646,7 +690,7 @@ body.vw .main{visibility:hidden}
 <p id="signupHint" class="hint hidden">An invite code is needed to create an account. Nayef gives it out; ask him for it.</p>
 <div id="err" class="err mono"></div>
 <div class="foot mono">AUTHORISED OPERATOR ONLY</div>
-<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0624</div>
+<div class="bstamp gate-stamp mono" id="gateStamp">BUILD 20261223-0625</div>
 </div></div></div>
 
 <div id="app" class="app hidden">
@@ -660,7 +704,7 @@ body.vw .main{visibility:hidden}
   </nav>
   <div class="navrestore" id="navRestore" role="button" tabindex="0" hidden>+ 0 HIDDEN</div>
   <div class="navhidden" id="navHiddenList"></div>
-  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0624</span></div>
+  <div class="brand" style="border:0;border-top:1px solid var(--line);padding:8px 16px"><span class="mono" id="bld" style="font-size:10px;white-space:nowrap;letter-spacing:.14em">BUILD 20261223-0625</span></div>
 </aside>
 
 <div class="main">
@@ -703,7 +747,7 @@ body.vw .main{visibility:hidden}
         <div class="cring"><svg id="coreRing" viewBox="0 0 240 240" aria-label="room activity"></svg><div class="orb"></div></div>
         <div class="tick r" id="tickR"></div>
       </div>
-      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0624</div>
+      <div class="ver" id="coreVer">v3.0 · BUILD 20261223-0625</div>
     </section>
 
     
@@ -780,7 +824,7 @@ body.vw .main{visibility:hidden}
 
 <script>
 
-var BUILD="20261223-0624", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0625", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -3523,7 +3567,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0624</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0625</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
@@ -3736,6 +3780,71 @@ function wireDock(){
   setInterval(function(){ if(view==="core"){ try{ renderCore(); }catch(e){} } },1000);
   if(view!=="chat"&&isHid(view)) view="chat";
   render();
+})();
+
+</script>
+<script>
+/* ---------- 0625: header label thresholds + panel hides with one way back ---------- */
+(function(){
+  var PKEY="jarvis_panels";
+  var PANELS=[["ag","ACTIVE AGENTS","#pnl-ag"],["tk","TASKS","#pnl-tk"],["td","TODAY","#pnl-td"],["fd","ACTIVITY","#pnl-fd"]];
+  var hidden=[];
+  try{ hidden=JSON.parse(localStorage.getItem(PKEY)||"[]")||[]; }catch(e){ hidden=[]; }
+  if(!(hidden instanceof Array)) hidden=[];
+
+  /* header: the fullscreen label shortens with the width so the chat control never gets pushed out */
+  function relabel(){
+    var b=document.getElementById("fsBtn"); if(!b) return;
+    var on=/EXIT/.test(b.textContent||"");
+    var w=window.innerWidth;
+    b.textContent = w<=980 ? (on?"EXIT":"FS") : (on?"EXIT FULLSCREEN":"FULLSCREEN");
+  }
+  window.addEventListener("resize",relabel);
+  setInterval(relabel,1500);
+  relabel();
+
+  function apply(){
+    for(var i=0;i<PANELS.length;i++){
+      document.body.classList.toggle("hid-"+PANELS[i][0], hidden.indexOf(PANELS[i][0])>=0);
+    }
+    document.body.classList.toggle("anyhid", hidden.length>0);
+    var r=document.getElementById("panelRestore");
+    if(r) r.textContent="+ "+hidden.length+" PANEL"+(hidden.length===1?"":"S")+" HIDDEN · SHOW ALL";
+    try{ if(typeof orrResize==="function") setTimeout(orrResize,60); }catch(e){}
+  }
+  function hide(k){
+    if(hidden.indexOf(k)>=0) return;
+    hidden.push(k); try{ localStorage.setItem(PKEY,JSON.stringify(hidden)); }catch(e){}
+    apply();
+  }
+  function showAll(){
+    hidden=[]; try{ localStorage.setItem(PKEY,"[]"); }catch(e){}
+    apply();
+  }
+  function wire(){
+    for(var i=0;i<PANELS.length;i++){
+      (function(k,title,sel){
+        var p=document.querySelector(sel); if(!p||p.dataset.hideWired) return;
+        var h=p.querySelector("h3")||p.firstElementChild; if(!h) return;
+        p.dataset.hideWired="1";
+        var b=document.createElement("span");
+        b.className="phide"; b.setAttribute("role","button"); b.setAttribute("tabindex","0");
+        b.title="Hide "+title; b.setAttribute("aria-label","Hide "+title); b.textContent="\u00d7";
+        b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); hide(k); };
+        h.appendChild(b);
+      })(PANELS[i][0],PANELS[i][1],PANELS[i][2]);
+    }
+    if(!document.getElementById("panelRestore")){
+      var r=document.createElement("div");
+      r.id="panelRestore"; r.setAttribute("role","button"); r.setAttribute("tabindex","0");
+      r.onclick=showAll;
+      document.body.appendChild(r);
+    }
+    apply();
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(wire,600); });
+  else setTimeout(wire,600);
+  setTimeout(wire,2500);
 })();
 
 </script>
