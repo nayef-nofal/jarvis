@@ -2183,9 +2183,9 @@ function agentWork(id){
     if(/cancel/i.test(String(rr.why||""))) continue;
     if(/stood down/i.test(String(rr.why||"")+" "+String(rr.detail||""))) sd=rr;
   }
-  if(blocked && !hot) return {s:"WAITING",c:"waiting",t:"Waiting on: "+String(blocked.label||"a blocked row")};
-  if(hot) return {s:"BUSY",c:"busy",t:doing?String(doing.label||"working"):"Working now"};
+  if(hot && !sd) return {s:"BUSY",c:"busy",t:doing?String(doing.label||"working"):"Working now"};
   if(sd) return {s:"STOOD DOWN",c:"stooddown",t:String(sd.label||"stood down")};
+  if(blocked && !hot) return {s:"WAITING",c:"waiting",t:"Waiting on: "+String(blocked.label||"a blocked row")};
   if(doing) return {s:"ON DUTY",c:"onduty",t:String(doing.label||"standing assignment")};
   return {s:"STANDBY",c:"standby",t:now.age==null?"Nothing on record":"Last activity "+agoWords(now.age)};
 }
