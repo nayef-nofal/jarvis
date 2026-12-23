@@ -702,7 +702,7 @@ body.scene.ov-ov #appStamp,body.scene.ov-ag #appStamp,body.scene.ov-tk #appStamp
 
 <script>
 
-var BUILD="20261223-0480", SELF_BUILD=BUILD, MEMBER=false;
+var BUILD="20261223-0490", SELF_BUILD=BUILD, MEMBER=false;
 try{ document.title="JARVIS"; }catch(e){}
 var KEY="jarvis_token_v1", token="", ENTRYOK=false, SESSIONHOLD=false, shown=0, waiting=false, timer=null, ptimer=null, busy=false, sysShown=false, cur="jarvis", AUTO=(function(){ try{ return localStorage.getItem("jarvis_auto")=="1"; }catch(e){ return false; } })();
 var pendingNew=0;
@@ -997,7 +997,7 @@ function setChatHidden(h){
 function paintChip(){
   var c=$("st"); if(!c) return;
   var st=agentState("jarvis");
-  var label=(st==="online"||st==="busy")?"SYSTEM STATUS · OPTIMAL":"SYSTEM STATUS · IDLE";
+  var label=(st==="online"||st==="busy")?"SYSTEM STATUS · OPTIMAL":"SYSTEM STATUS · STANDING BY";
   var dot=c.querySelector("i");
   c.textContent="";
   if(dot) c.appendChild(dot); else { dot=el("i"); c.appendChild(dot); }
@@ -3238,8 +3238,8 @@ function orrFrame(now){
   ORR.lastMs=((window.performance&&performance.now)?performance.now():Date.now())-FT0;
   ORR.slow=ORR.lastMs>45;
   // readout
-  var state=busy?"PROCESSING":"IDLE";
-  var txt="CORE · "+state+" · "+(lastMs==null?"NO LINK":lastMs+" MS");
+  var state=busy?"WORKING":"ONLINE";   /* the core is him: it is never idle, only working or online */
+  var txt="CORE · "+state+" · "+(lastMs==null?"LINKING":lastMs+" MS");
   ctx.textAlign="center"; ctx.fillStyle="rgba(214,240,255,.85)";
   ctx.font="11px ui-monospace,Menlo,monospace";
   ctx.fillText(txt,W/2,H-64);
@@ -3357,7 +3357,7 @@ function wireDock(){
 })();
 
 </script>
-<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0480</div>
+<div class="bstamp app-stamp mono" id="appStamp">BUILD 20261223-0490</div>
 <div id="pal" class="pal hidden" role="dialog" aria-modal="true" aria-label="command palette">
   <div class="palbox">
     <input id="palq" placeholder="Type a command, an agent or a room" autocomplete="off" spellcheck="false">
