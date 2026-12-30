@@ -129,7 +129,7 @@ body.chat-hidden .main{grid-template-columns:minmax(0,1fr)}
 .op span{font-size:10px;letter-spacing:.12em;color:var(--mut);line-height:1.2}
 .op span i{display:block;color:var(--dim);font-style:normal;font-size:10px}
 
-.grid{grid-area:grid;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);grid-template-areas:"td td" "ov core" "ag ag" "tk fd" "quick quick";align-content:start}
+.grid{grid-area:grid;overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);grid-template-areas:"td td" "ov core" "ag ag" "tk fd" "yd yd" "quick quick";align-content:start}
 .st-onduty{color:#00d9ff!important}
 .st-standby{color:#8fa9bd!important}
 .st-waiting{color:#f0b429!important}
@@ -370,7 +370,7 @@ body.member .side .nav a[data-go="core"],body.member .side .nav a[data-go="ag"]{
   .top{overflow:hidden}
   body{overflow-x:hidden}
   .mark.sm{width:22px;height:22px}
-  .grid{grid-area:stage;grid-template-columns:minmax(0,1fr);grid-template-areas:"td" "ov" "ag" "tk" "fd" "quick";padding:10px;gap:10px;overflow-x:hidden}
+  .grid{grid-area:stage;grid-template-columns:minmax(0,1fr);grid-template-areas:"td" "ov" "ag" "tk" "fd" "yd" "quick";padding:10px;gap:10px;overflow-x:hidden}
   .grid > .pnl{grid-column:1 / -1;min-width:0;width:100%}
   .chat,.grid{grid-area:stage}
   .chat{height:100%;max-height:100%;border-left:0}
@@ -431,6 +431,10 @@ body.scene .grid{position:relative;overflow:hidden;padding:0}
 body.scene .grid > .pnl{position:fixed;right:10px;top:64px;bottom:64px;height:auto;width:min(430px,44vw);z-index:22;display:none;background:rgba(4,16,26,.97);box-shadow:-24px 0 60px rgba(0,0,0,.55)}
 .pnl .bd{overflow-y:auto;min-height:0}
 body.scene.ov-ag #pnl-ag,body.scene.ov-tk #pnl-tk,body.scene.ov-fd #pnl-fd,body.scene.ov-ov #pnl-ov,body.scene.ov-td #pnl-td{display:flex}
+body.scene.ov-yd #pnl-yd{display:flex;z-index:70!important}
+body.scene.ov-yd .chat{display:none!important}
+body.scene.ov-yd #appStamp{display:none!important}
+@media (max-width:900px){body.scene.ov-yd .main{grid-template-columns:minmax(0,1fr)!important}}
 body.scene .grid > .pnl.core,body.scene .grid > .pnl[style*="quick"]{display:none!important}
 body.scene.wide #pnl-ag{display:flex;position:fixed;left:212px;right:auto;top:64px;bottom:auto;width:308px;height:auto;max-height:calc(100vh - 400px)}
 body.scene.wide #pnl-ag .bd{overflow:auto}
@@ -840,6 +844,7 @@ body.mic-fail #micGlobe{background:radial-gradient(circle,rgba(255,90,110,.28),t
       <button data-ov="ov">CORE</button>
       <button data-ov="ag">AGENTS</button>
       <button data-ov="tk">TASKS</button>
+      <button data-ov="yd">YESTERDAY</button>
       <button data-ov="fd">ACTIVITY</button>
       <span class="sp"></span>
       <span class="orsync" id="orSync">&mdash;</span>
@@ -866,6 +871,7 @@ body.mic-fail #micGlobe{background:radial-gradient(circle,rgba(255,90,110,.28),t
     <section class="pnl" style="grid-area:tk"><h3>TASKS<span class="r" id="misN">—</span><button id="tkNew" class="asg mono" title="register a task before work starts">+ NEW</button></h3><div class="bd" id="taskBody"></div></section>
 
     <section class="pnl" style="grid-area:fd"><h3>ACTIVITY<span class="r" id="bFeed">—</span></h3><div class="bd" id="feedBody"></div></section>
+    <section class="pnl" style="grid-area:yd"><h3>YESTERDAY<span class="r" id="ydN">—</span></h3><div class="bd" id="ydBody"></div></section>
 
     <section class="pnl" style="grid-area:quick"><h3>QUICK COMMANDS</h3><div class="quick">
       <button id="qChat"><i>▭</i>Open Chat</button>
@@ -2211,10 +2217,69 @@ function fillToday(d){
 /* ---------- 0629: the tasks panel in the order Nayef asked for.
    WORKING NOW first (the task being worked on right now, at the very top),
    then the QUEUE under it, then DONE at the very bottom. Section labels make the order obvious. ---------- */
+
+/* ---------- 1231: the previous day's panel.
+   Nayef opens the board after midnight, when TODAY has already rolled over and
+   the day he just worked is nowhere on screen. This panel always shows the day
+   that ended, with each row's final state and the minute it was touched, so it
+   reads the same at 00:05 as it did at 23:55. ---------- */
+function ydKey(offsetDays){
+  var d=new Date(Date.now()+offsetDays*86400000);
+  return cairoDayKey(d);
+}
+function fillYesterday(d){
+  var b=$("ydBody"); if(!b) return;
+  var key=ydKey(-1);
+  var rows=((d&&d.rows)||[]).concat(AGENTROWS||[]);
+  var done=[],doing=[],wait=[],seen={};
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i], k=String(r.kind||"").toLowerCase();
+    if(k==="tool"||k==="meta"||k==="note") continue;
+    if(/cancel/i.test(String(r.why||""))) continue;
+    if(rowDayKey(r.updated)!==key) continue;
+    var dup=(String(r.label||"")+"|"+String(r.agent||"")).toLowerCase();
+    if(seen[dup]) continue; seen[dup]=1;
+    var st=String(r.state||"").toLowerCase();
+    if(st==="done") done.push(r);
+    else if(st==="doing") doing.push(r);
+    else wait.push(r);
+  }
+  var byTime=function(x,y){ return (tsMs(x.updated)||0)-(tsMs(y.updated)||0); };  /* the day in order */
+  done.sort(byTime); doing.sort(byTime); wait.sort(byTime);
+  var total=done.length+doing.length+wait.length;
+  var n=$("ydN"); if(n) n.textContent=total+(total===1?" ROW":" ROWS");
+  b.innerHTML="";
+  function dayLabel(){
+    var d=new Date(Date.now()-86400000);
+    var f=cairoFmt({weekday:"long",day:"numeric",month:"long"});
+    return f?f.format(d).toUpperCase():"YESTERDAY";
+  }
+  function head(t,c){ b.appendChild(el("div","tdh",t+" \u00b7 "+c)); }
+  function emptyLine(t){ b.appendChild(el("div","tdempty",t)); }
+  function line(r,mode){
+    var owner=String(r.agent||"").toUpperCase();
+    var st=String(r.state||"").toLowerCase();
+    var rowEl=el("div","tdr td-"+mode);
+    rowEl.appendChild(el("i","dot"));
+    rowEl.appendChild(el("span","nm",String(r.label||"")));
+    var word=(mode==="done")?"DONE":(st==="blocked"?"PARKED":(mode==="doing"?"DOING":"LEFT OPEN"));
+    rowEl.appendChild(el("span","mt",hhmm(r.updated)+(owner?" \u00b7 "+owner:"")+" \u00b7 "+word));
+    b.appendChild(rowEl);
+  }
+  b.appendChild(el("div","tdh",dayLabel()));
+  head("FINISHED",done.length);
+  if(!done.length) emptyLine("NOTHING FINISHED THAT DAY"); else for(var a=0;a<done.length;a++) line(done[a],"done");
+  head("LEFT OPEN",wait.length+doing.length);
+  if(!wait.length&&!doing.length) emptyLine("EVERY ROW THAT DAY CLOSED"); else {
+    for(var e2=0;e2<doing.length;e2++) line(doing[e2],"doing");
+    for(var e3=0;e3<wait.length;e3++) line(wait[e3],"wait");
+  }
+}
 function fillTasks(d){
   var b=$("taskBody"); if(!b) return;
   var rows=((d&&d.rows)||[]).slice();
   lastStatus=d||{};
+  try{ fillYesterday(d||{}); }catch(e){}
   var tq=(($("q")||{}).value||"").toLowerCase();
   var items=[];
   function match(r){
@@ -3657,7 +3722,7 @@ function wireDock(){
     var b=e.target.closest("button"); if(!b) return;
     var k=b.getAttribute("data-ov"); if(!k) return;
     var on=document.body.classList.contains("ov-"+k);
-    ["ov","ag","tk","fd","td"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
+    ["ov","ag","tk","fd","td","yd"].forEach(function(x){ document.body.classList.remove("ov-"+x); });
     if(!on){ document.body.classList.add("ov-"+k); }
     var bs=bar.querySelectorAll("button");
     for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",!on&&bs[i]===b);
@@ -3967,7 +4032,7 @@ function wireDock(){
 <script>
 /* ---------- 0626: keep the header and dock usable in the views, honest room times, dock reflects hidden panels ---------- */
 (function(){
-  var MAP={ag:"ag",tk:"tk",td:"td",fd:"fd"};
+  var MAP={ag:"ag",tk:"tk",td:"td",fd:"fd",yd:"yd"};
   function hiddenList(){
     try{ return JSON.parse(localStorage.getItem("jarvis_panels")||"[]")||[]; }catch(e){ return []; }
   }
@@ -4701,3 +4766,4 @@ body.listening #micGlobe .sendTag{opacity:1}
 
 </script>
 </body></html>
+
