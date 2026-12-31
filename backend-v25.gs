@@ -752,6 +752,26 @@ function agentReply(token, text, room) {
   return { ok: true, row: row, author: identity };
 }
 
+/* Scoped agent poll: count only, no message text. SANAD -> sanad room only.
+   Returns last row + number of nayef-authored user rows after sinceRow. */
+function agentPoll(token, sinceRow) {
+  var identity = String(agentFor_(token) || '').toLowerCase();
+  if (!identity) return { ok: false, auth: false };
+  var file = { sanad: F_SANAD, jarvis: F_JARVIS, zain: F_JARVIS }[identity];
+  if (!file) return { ok: false, err: 'thread_not_allowed' };
+  var sh = SpreadsheetApp.openById(file).getSheetByName('chat');
+  if (!sh) return { ok: false, err: 'thread_not_allowed' };
+  var since = Math.max(0, Number(sinceRow) || 0);
+  var last = sh.getLastRow(), n = 0;
+  if (last > since) {
+    var vals = sh.getRange(since + 1, 1, last - since, 8).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][1]) === 'user' && String(vals[i][7] || 'nayef') === 'nayef') n++;
+    }
+  }
+  return { ok: true, identity: identity, lastRow: last, newUserRows: n };
+}
+
 function reping(token, row, thread) {
   if (!authed_(token)) return { ok: false, auth: false };
   row = Number(row) || 0;
@@ -826,6 +846,7 @@ function handle_(req) {
   if (a === 'logout') return logout(req.token);
   if (a === 'bridge') return bridge(req.token);
   if (a === 'bridgePost') return bridgePost(req.token, req.text);
+  if (a === 'agentPoll') return agentPoll(req.token, req.sinceRow);
   if (a === 'agentReply') return agentReply(req.token, req.text, req.room || req.thread || req.agent);
   if (a === 'reping') return reping(req.token, req.row, req.thread);
   return { ok: false, err: 'unknown_action' };
