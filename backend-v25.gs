@@ -10,15 +10,29 @@ var BRIDGE_TAB = 'bridge';
 var UI_TAB = 'ui';
 var NOTIFY_TO = 'nayef.nofal.work@gmail.com';
 var USERNAME = 'nayef';
-var SALT = '9dd3a1c858f9e39e';
-var VERIFIER = '4dd1cb6fcc0b0bab51e2b3856951b723f2fe370f5998a732a27b2f637b81a9e6';
+var ZAIN_USERNAME = 'zain'; /* Zain's own account: jarvis + bridge rooms, never sanad */
+/* SECURITY SETUP (required before redeploy): the old salt/verifier/operator
+   key/invite were committed to a public repo and are compromised. Rotate all
+   of them. In Apps Script > Project Settings > Script Properties set:
+   OWNER_SALT, OWNER_VERIFIER, OPERATOR_KEY, INVITE_CODE (new values only,
+   never commit them). Then delete stale session properties (sessions,
+   sess_user, readsessions, mtok, atoks) and redeploy the web app. */
+var SALT = ''; /* set OWNER_SALT in Script Properties */
+var VERIFIER = ''; /* set OWNER_VERIFIER in Script Properties */
 var SESSION_DAYS = 30; var KEY_ISSUED = '2026-12-21T00:00:00Z'; var KEY_DAYS = 30; var ITER = 800;
-var OPKEY = 'opk_d00e263e2b6e02b089462e78e2f69cec';
-var INVITE = 'JARVIS-NX74-7QK2';
+var OPKEY = ''; /* set OPERATOR_KEY in Script Properties */
+var INVITE = ''; /* set INVITE_CODE in Script Properties */
 var MAX_MSG = 4000;
 var MAX_HISTORY = 300;
 
 function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
+function secret_(name, fallback) {
+  try { return String(props_().getProperty(name) || fallback || ''); } catch (e) { return String(fallback || ''); }
+}
+function ownerSalt_() { return secret_('OWNER_SALT', SALT); }
+function ownerVerifier_() { return secret_('OWNER_VERIFIER', VERIFIER); }
+function operatorKey_() { return secret_('OPERATOR_KEY', OPKEY); }
+function inviteCode_() { return secret_('INVITE_CODE', INVITE); }
 
 function doGet() {
   try { DriveApp.getRootFolder().getName(); } catch (e) { Logger.log("DRIVE_SCOPE_PROBE " + e); }
@@ -63,7 +77,7 @@ function userFor_(token) { if (!authed_(token)) return ''; var m = sessUsers_();
 function users_() {
   var u = {};
   try { u = JSON.parse(props_().getProperty('users') || '{}'); } catch (e) { u = {}; }
-  if (!u[USERNAME]) { u[USERNAME] = { s: SALT, v: VERIFIER, i: 0, c: Date.now() }; props_().setProperty('users', JSON.stringify(u)); }
+  if (!u[USERNAME] && ownerSalt_() && ownerVerifier_()) { u[USERNAME] = { s: ownerSalt_(), v: ownerVerifier_(), i: 0, c: Date.now() }; props_().setProperty('users', JSON.stringify(u)); }
   return u;
 }
 function saveUsers_(u) { props_().setProperty('users', JSON.stringify(u)); }
@@ -79,8 +93,21 @@ function isOwner_(who) {
 }
 /* the operator key acts as the owner; a member session acts as that member */
 function whoFor_(token) {
-  if (token && String(token) === String(OPKEY)) return USERNAME;
+  var _k = operatorKey_(); if (token && _k && String(token) === _k) return USERNAME;
   return userFor_(token);
+}
+/* Room ACL by authenticated identity. Author is always stamped server-side
+   from the credential; the request body can never name another author.
+   nayef: jarvis + sanad + bridge + member rooms. zain: jarvis + bridge + me.
+   Any other member: me only. Nobody reads/writes another pair's room. */
+function canAccessRoom_(who, thread) {
+  var w = String(who || '').toLowerCase(), t = String(thread || '').toLowerCase();
+  if (!w) return false;
+  if (t === 'me') return true;
+  if (t.indexOf('member:') === 0) return isOwner_(w);
+  if (t === 'sanad') return isOwner_(w);
+  if (t === 'jarvis' || t === 'bridge') return isOwner_(w) || w === ZAIN_USERNAME;
+  return false;
 }
 function sheetFor_(thread, who) {
   var t = String(thread || '').toLowerCase();
@@ -91,7 +118,7 @@ function sheetFor_(thread, who) {
     if (!mu || mu === String(USERNAME).toLowerCase()) return null;
     return tabOf_(mu);
   }
-  if (!isOwner_(who)) return null;
+  if (!canAccessRoom_(who, t)) return null;
   if (t === 'jarvis') return SpreadsheetApp.openById(F_JARVIS).getSheetByName('chat');
   if (t === 'bridge') return SpreadsheetApp.openById(F_BRIDGE).getSheetByName('bridge');
   if (t === 'sanad') return SpreadsheetApp.openById(F_SANAD).getSheetByName('chat');
@@ -101,7 +128,7 @@ function tabOf_(user) {
   var sh = ss_().getSheetByName(userTab_(user));
   if (!sh) {
     sh = ss_().insertSheet(userTab_(user));
-    sh.getRange(1, 1, 1, 4).setValues([['time', 'role', 'text', 'agent']]);
+    sh.getRange(1, 1, 1, 8).setValues([['time', 'role', 'text', 'agent', 'files', 'fname', 'fmime', 'author']]);
   }
   return sh;
 }
@@ -151,7 +178,7 @@ function fileData(token, id) {
 }
 function keylogin(k) {
   if (Date.now() > new Date(KEY_ISSUED).getTime() + KEY_DAYS*86400000) return { ok: false, err: 'expired' };
-  if (!OPKEY || String(k || '') !== OPKEY) return { ok: false, err: 'bad' };
+  if (!operatorKey_() || String(k || '') !== operatorKey_()) return { ok: false, err: 'bad' };
   var now = Date.now();
   var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
   var s = sessions_();
@@ -207,7 +234,7 @@ function signup(user, pass, code) {
   var guard = JSON.parse(props_().getProperty('fail') || '{}');
   if (guard.until && guard.until > now) return { ok: false, err: 'locked' };
   var normCode = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
-  if (normCode(code) !== normCode(INVITE)) {
+  if (!inviteCode_() || normCode(code) !== normCode(inviteCode_())) {
     guard.n = (guard.n || 0) + 1;
     if (guard.n >= 8) { guard.until = now + 15 * 60 * 1000; guard.n = 0; }
     props_().setProperty('fail', JSON.stringify(guard));
@@ -501,6 +528,8 @@ function rooms(token) {
     Object.keys(us).forEach(function (k) {
       if (String(k).toLowerCase() !== String(USERNAME).toLowerCase()) ids.push('member:' + k);
     });
+  } else if (String(who).toLowerCase() === ZAIN_USERNAME) {
+    ids = ['jarvis', 'bridge', 'me'];
   } else {
     ids = ['me'];
   }
@@ -511,8 +540,8 @@ function rooms(token) {
       if (!sh) return;
       var lr = sh.getLastRow(), n = Math.max(0, lr - 1), t = '', role = '', who2 = '';
       if (n > 0) {
-        var v = sh.getRange(lr, 1, 1, 4).getValues()[0];
-        t = String(v[0] || ''); role = String(v[1] || ''); who2 = String(v[3] || '');
+        var v = sh.getRange(lr, 1, 1, 8).getValues()[0];
+        t = String(v[0] || ''); role = String(v[1] || ''); who2 = String(v[7] || 'unknown').toLowerCase();
       }
       out.push({ room: id, n: n, last: t, role: role, by: who2 });
     } catch (e) {}
@@ -544,7 +573,7 @@ function history(token, thread) {
       if (rawF.charAt(0) === '[') { try { fl = JSON.parse(rawF) || []; } catch (e) { fl = [{ id: rawF, name: String(r[5] || ''), mime: String(r[6] || '') }]; } }
       else { fl = [{ id: rawF, name: String(r[5] || ''), mime: String(r[6] || '') }]; }
     }
-    out.push({ ts: tsx, role: String(r[1] || 'agent'), text: text, agent: String(r[3] || 'jarvis').toLowerCase(), fid: fl.length ? String(fl[0].id || '') : '', fname: fl.length ? String(fl[0].name || '') : '', fmime: fl.length ? String(fl[0].mime || '') : '', files: fl });
+    out.push({ ts: tsx, role: String(r[1] || 'agent'), text: text, agent: String(r[3] || 'jarvis').toLowerCase(), room: String(thread || '').toLowerCase(), author: String(r[7] || 'unknown').toLowerCase(), fid: fl.length ? String(fl[0].id || '') : '', fname: fl.length ? String(fl[0].name || '') : '', fmime: fl.length ? String(fl[0].mime || '') : '', files: fl });
   }
   return { ok: true, messages: out };
 }
@@ -621,14 +650,17 @@ function send(token, text, agent, fid, fname, fmime, filesJson) {
   var c5 = files.length ? JSON.stringify(files) : '';
   var c6 = files.length ? String(files[0].name || '') : '';
   var c7 = files.length ? String(files[0].mime || '') : '';
-  sh.getRange(row, 1, 1, 7).setValues([[ts, role, cell, tag, c5, c6, c7]]);
+  var author = mOnly ? 'jarvis' : String(who || 'unknown').toLowerCase();
+  ensureCols_(sh, 8);
+  if (!String(sh.getRange(1, 8).getValue() || '')) sh.getRange(1, 8).setValue('author');
+  sh.getRange(row, 1, 1, 8).setValues([[ts, role, cell, tag, c5, c6, c7, author]]);
   try {
     MailApp.sendEmail(
       NOTIFY_TO,
       'InstinctWeb ' + agent + ' #' + row,
       'THREADFILE=' + sh.getParent().getId() + ' / THREAD=' + agent + ' / ROW=' + row + '\n\n' + t +
       '\n\n---\nReply by appending one row to file ' + sh.getParent().getId() + ' tab "chat"' +
-      ' with: [time, "agent", reply text, "' + agent + '"]. Row ' + row + ' of that file is the message to answer.'
+      ' with: [time, "agent", reply text, "' + agent + '", "", "", "", "' + agent + '"] (column H = author). Row ' + row + ' of that file is the message to answer.'
     );
   } catch (e) {}
   return { ok: true, row: row };
@@ -651,7 +683,7 @@ function activity(token) {
 }
 
 function bridge(token) {
-  if (!isOwner_(userFor_(token))) return { ok: true, rows: [] };
+  if (!canAccessRoom_(userFor_(token), 'bridge')) return { ok: true, rows: [] };
   if (!authedRead_(token)) return { ok: false, auth: false };
   var sh = SpreadsheetApp.openById(F_BRIDGE).getSheetByName('bridge');
   if (!sh) return { ok: true, rows: [] };
@@ -659,31 +691,65 @@ function bridge(token) {
   for (var i = 0; i < v.length; i++) {
     var r = v[i], text = r[2] == null ? '' : String(r[2]);
     if (!text) continue;
-    out.push({ t: String(r[0] || ''), from: String(r[1] || '').toLowerCase(), text: text });
+    out.push({ t: String(r[0] || ''), from: String(r[1] || 'unknown').toLowerCase(), author: String(r[1] || 'unknown').toLowerCase(), text: text });
   }
   return { ok: true, rows: out.slice(-200) };
 }
 
 function bridgePost(token, text) {
-  if (!authed_(token)) return { ok: false, auth: false };
+  var who = userFor_(token);
+  if (!who) return { ok: false, auth: false };
+  if (!canAccessRoom_(who, 'bridge')) return { ok: false, err: 'thread_not_allowed' };
   var t = String(text || '').replace(/\s+$/, '');
   if (!t) return { ok: false, err: 'empty' };
   if (t.length > MAX_MSG) t = t.slice(0, MAX_MSG);
-  var sh = sheetFor_('bridge');
+  var sh = sheetFor_('bridge', who);
   if (!sh) return { ok: false, err: 'thread_not_allowed' };
   var row = sh.getLastRow() + 1;
   var ts = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss');
   var cell = t;
   if (/^[=+\-@]/.test(cell)) cell = "'" + cell;
   try { sh.getRange(row, 1).setNumberFormat('@'); } catch (e) {}
-  sh.getRange(row, 1, 1, 3).setValues([[ts, 'nayef', cell]]);
+  sh.getRange(row, 1, 1, 3).setValues([[ts, String(who).toLowerCase(), cell]]);
   try {
     MailApp.sendEmail(NOTIFY_TO, 'InstinctWeb bridge #' + row,
       'THREADFILE=' + sh.getParent().getId() + ' / THREAD=bridge / ROW=' + row +
-      '\n\nBRIDGE post from Nayef:\n\n' + t +
+      '\n\nBRIDGE post from ' + who + ':\n\n' + t +
       '\n\n---\nReply by appending one row to file ' + sh.getParent().getId() + ' tab "bridge" with: [time, "from", reply text]. Row ' + row + ' of that file is the post to answer.');
   } catch (e) {}
   return { ok: true, row: row };
+}
+
+/* Scoped agent reply: author comes from the agent token, never the body.
+   SANAD -> sanad+bridge, JARVIS/ZAIN -> jarvis+bridge. */
+function agentReply(token, text, room) {
+  var identity = String(agentFor_(token) || '').toLowerCase();
+  if (!identity) return { ok: false, auth: false };
+  var allowed = { sanad: ['sanad', 'bridge'], jarvis: ['jarvis', 'bridge'], zain: ['jarvis', 'bridge'] }[identity];
+  var t = String(room || '').toLowerCase();
+  if (!allowed || allowed.indexOf(t) < 0) return { ok: false, err: 'thread_not_allowed' };
+  var msg = String(text || '').replace(/\s+$/, '');
+  if (!msg) return { ok: false, err: 'empty' };
+  if (msg.length > MAX_MSG) msg = msg.slice(0, MAX_MSG);
+  var cell = msg;
+  if (/^[=+\-@]/.test(cell)) cell = "'" + cell;
+  var ts = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss');
+  if (t === 'bridge') {
+    var bsh = SpreadsheetApp.openById(F_BRIDGE).getSheetByName('bridge');
+    if (!bsh) return { ok: false, err: 'thread_not_allowed' };
+    var brow = bsh.getLastRow() + 1;
+    try { bsh.getRange(brow, 1).setNumberFormat('@'); } catch (e) {}
+    bsh.getRange(brow, 1, 1, 3).setValues([[ts, identity, cell]]);
+    return { ok: true, row: brow, author: identity };
+  }
+  var sh = SpreadsheetApp.openById(t === 'sanad' ? F_SANAD : F_JARVIS).getSheetByName('chat');
+  if (!sh) return { ok: false, err: 'thread_not_allowed' };
+  ensureCols_(sh, 8);
+  if (!String(sh.getRange(1, 8).getValue() || '')) sh.getRange(1, 8).setValue('author');
+  var row = sh.getLastRow() + 1;
+  try { sh.getRange(row, 1).setNumberFormat('@'); } catch (e) {}
+  sh.getRange(row, 1, 1, 8).setValues([[ts, 'agent', cell, t, '', '', '', identity]]);
+  return { ok: true, row: row, author: identity };
 }
 
 function reping(token, row, thread) {
@@ -706,7 +772,7 @@ function reping(token, row, thread) {
     MailApp.sendEmail(NOTIFY_TO, 'InstinctWeb ' + agent + ' #' + row + ' RETRY',
       'THREADFILE=' + sh.getParent().getId() + ' / THREAD=' + agent + ' / ROW=' + row +
       '\n\nRetry ping, attempt ' + (n + 1) + ' of 2. No reply appeared for row ' + row + '.\n\n' + text +
-      '\n\n---\nReply by appending one row to file ' + sh.getParent().getId() + ' tab "chat" with: [time, "agent", reply text, "' + agent + '"]. Row ' + row + ' of that file is the message to answer.');
+      '\n\n---\nReply by appending one row to file ' + sh.getParent().getId() + ' tab "chat" with: [time, "agent", reply text, "' + agent + '", "", "", "", "' + agent + '"] (column H = author). Row ' + row + ' of that file is the message to answer.');
   } catch (e) {}
   return { ok: true, row: row, attempt: n + 1 };
 }
@@ -760,6 +826,7 @@ function handle_(req) {
   if (a === 'logout') return logout(req.token);
   if (a === 'bridge') return bridge(req.token);
   if (a === 'bridgePost') return bridgePost(req.token, req.text);
+  if (a === 'agentReply') return agentReply(req.token, req.text, req.room || req.thread || req.agent);
   if (a === 'reping') return reping(req.token, req.row, req.thread);
   return { ok: false, err: 'unknown_action' };
 }

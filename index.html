@@ -1312,7 +1312,7 @@ function render(all){
   var wasPend=THREADPEND; THREADPEND=0;
   var ps=$("pendstrip"); if(ps&&ps.parentNode) ps.parentNode.removeChild(ps);
   box.classList.remove("pend");
-  var msgs=(all||[]).filter(function(m){ if(cur==="me"||cur.indexOf("member:")===0) return true; return String(m.agent||"jarvis").toLowerCase()===cur; });
+  var msgs=(all||[]).slice(); /* history is already room-scoped server-side; never filter by author/agent tag */
   paintDots(all||[]);
   paintChip();
   var bc=$("bConvs"); if(bc) bc.textContent=String((all||[]).length);
@@ -1330,12 +1330,10 @@ function render(all){
   }
   if(!sysShown){ box.appendChild(el("div","sys mono","PRIVATE LINK ESTABLISHED")); sysShown=true; }
   for(var i=0;i<msgs.length;i++){
-    var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var whoLbl=mm.agent;
-    if(cur.indexOf("member:")===0 && String(mm.role)==="user") whoLbl=cur.slice(7);
-    if(cur==="me" && String(mm.role)==="user") whoLbl="";
+    var mm=msgs[i]; var prev=i>0?msgs[i-1]:null; var whoLbl=String(mm.author||"unknown").toLowerCase();
     var rw=bubble(mm.role,mm.text,mm.ts,whoLbl);
     attachInto(rw,mm);
-    if(prev && prev.role===mm.role && (prev.agent||"jarvis")===(mm.agent||"jarvis")) rw.classList.add("same"); else rw.classList.add("grp");
+    if(prev && prev.role===mm.role && String(prev.author||"unknown")===String(mm.author||"unknown")) rw.classList.add("same"); else rw.classList.add("grp");
     box.appendChild(rw);
   }
   if(added>0){ var last=msgs[msgs.length-1]; if(last&&last.role=="agent"){ var an=document.querySelectorAll("#msgs .row.a").length; if(FLIGHT[cur]&&an>FLIGHT[cur].n){ delete FLIGHT[cur]; waiting=false; clearRetries(); } if(AUTO) speak(last.text); } }
@@ -1382,7 +1380,7 @@ function renderBridge(d){
   var rows=(d&&d.rows)||[];
   if(!rows.length) box.appendChild(el("div","sys mono","NO TRAFFIC YET"));
   for(var i=0;i<rows.length;i++){
-    var r=rows[i], who=String(r.from||"").toLowerCase();
+    var r=rows[i], who=String(r.author||r.from||"unknown").toLowerCase();
     box.appendChild(bubble(who==="nayef"?"user":"agent",String(r.text||""),r.t,who));
   }
   box.scrollTop=box.scrollHeight;
@@ -1494,7 +1492,7 @@ function doSend(){
   }
   function finish(files){
     waitT0=Date.now();
-    apiRetry({action:"send",token:token,text:t,agent:cur,fid:(files[0]||{}).id||"",fname:(files[0]||{}).name||"",fmime:(files[0]||{}).mime||"",files:JSON.stringify(files)}).then(function(r){
+    apiRetry({action:"send",token:token,text:t,agent:cur,thread:cur,fid:(files[0]||{}).id||"",fname:(files[0]||{}).name||"",fmime:(files[0]||{}).mime||"",files:JSON.stringify(files)}).then(function(r){
       busy=false; $("send").disabled=false;
       if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; clearStaged(); upNote(""); FLIGHT[cur]={t0:Date.now(),n:document.querySelectorAll("#msgs .row.a").length}; waiting=true; showFlight(cur); setSt(); scheduleRetries(r.row||0); setTimeout(refresh,600); setTimeout(refresh,2000); }
       else if(r&&r.auth===false){ gate(); }
@@ -1517,7 +1515,7 @@ function doSend(){
     return;
   }
   waitT0=Date.now();
-  apiRetry({action:"send",token:token,text:t,agent:cur}).then(function(r){
+  apiRetry({action:"send",token:token,text:t,agent:cur,thread:cur}).then(function(r){
     busy=false; $("send").disabled=false;
     if(r&&r.ok){ $("in").value=""; $("in").style.height="auto"; FLIGHT[cur]={t0:Date.now(),n:document.querySelectorAll("#msgs .row.a").length}; waiting=true; showFlight(cur); setSt(); scheduleRetries(r.row||0); setTimeout(refresh,600); setTimeout(refresh,2000); }
     else if(r&&r.auth===false){ gate(); }
