@@ -5025,32 +5025,6 @@ body.listening #micGlobe .sendTag{opacity:1}
   try{ document.addEventListener('DOMContentLoaded',function(){ setTimeout(kill,2600); }); }catch(e){}
 })();
 </script>
-<script>
-/* ---------- a message shows who really sent it, never a blob and never a guess ---------- */
-(function(){
-  var of=window.fetch;
-  if(!of || of.__authWrapped) return;
-  var w=async function(input, init){
-    var url=String((input && input.url) || input || "");
-    if(url.indexOf("script.google.com/macros/s/")<0) return of.apply(this, arguments);
-    var res=await of.apply(this, arguments);
-    try{
-      var txt=await res.clone().text();
-      var j=JSON.parse(txt);
-      if(j && j.messages && j.messages.length){
-        for(var i=0;i<j.messages.length;i++){
-          var m=j.messages[i], a=String(m.author||"").toLowerCase();
-          m.author = (/^[a-z0-9_.-]{2,24}$/.test(a) && a!=="unknown" && a!=="nayef") ? a : "";
-        }
-        return new Response(JSON.stringify(j), {status:200, headers:{"Content-Type":"application/json"}});
-      }
-    }catch(e){}
-    return res;
-  };
-  w.__authWrapped=1;
-  window.fetch=w;
-})();
-</script>
 </body></html>
 
 
