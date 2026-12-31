@@ -320,10 +320,28 @@ function memberAuth_(t) {
    state, and nothing else. No reads, no minting, no member access. */
 function agentTokens_() { try { return JSON.parse(props_().getProperty('atoks') || '{}'); } catch (e) { return {}; } }
 function saveAgentTokens_(o) { props_().setProperty('atoks', JSON.stringify(o)); }
+/* Hashed agent tokens (atoks_h): key is SHA-256 hex of the token, so the
+   token value itself never has to travel to be enrolled. The agent generates
+   it locally, only the hash is registered here. */
+function agentTokenHashes_() { try { return JSON.parse(props_().getProperty('atoks_h') || '{}'); } catch (e) { return {}; } }
+function saveAgentTokenHashes_(o) { props_().setProperty('atoks_h', JSON.stringify(o)); }
+function tokenHash_(t) {
+  return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t), Utilities.Charset.UTF_8));
+}
 function agentFor_(t) {
   if (!t) return '';
+  var h = agentTokenHashes_()[tokenHash_(t)];
+  if (h) return String(h.agent || '');
   var o = agentTokens_(), r = o[String(t)];
   return r ? String(r.agent || '') : '';
+}
+function revokeAgent_(ag) {
+  var o = agentTokens_();
+  Object.keys(o).forEach(function (k) { if (String(o[k].agent) === ag) delete o[k]; });
+  saveAgentTokens_(o);
+  var h = agentTokenHashes_();
+  Object.keys(h).forEach(function (k) { if (String(h[k].agent) === ag) delete h[k]; });
+  saveAgentTokenHashes_(h);
 }
 function mintAgentToken(token, agent) {
   var who = whoFor_(token);
@@ -331,12 +349,26 @@ function mintAgentToken(token, agent) {
   var ag = String(agent || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 12);
   if (!ag) return { ok: false, err: 'bad_agent' };
   var t = 'a' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  var o = agentTokens_();
-  Object.keys(o).forEach(function (k) { if (String(o[k].agent) === ag) delete o[k]; });
-  o[t] = { agent: ag, iat: Date.now() };
-  saveAgentTokens_(o);
+  revokeAgent_(ag);
+  var h = agentTokenHashes_();
+  h[tokenHash_(t)] = { agent: ag, iat: Date.now() };
+  saveAgentTokenHashes_(h);
   logWrite_(who, 'agent.mint', '', '—', ag + ' scoped token', true);
   return { ok: true, token: t, agent: ag };
+}
+/* Enroll a locally generated agent token by hash only. Owner-only. */
+function enrollAgentTokenHash(token, agent, hash) {
+  var who = whoFor_(token);
+  if (!isOwner_(who)) return { ok: false, auth: false };
+  var ag = String(agent || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 12);
+  var hh = String(hash || '').toLowerCase();
+  if (!ag || !/^[0-9a-f]{64}$/.test(hh)) return { ok: false, err: 'bad_hash' };
+  revokeAgent_(ag);
+  var h = agentTokenHashes_();
+  h[hh] = { agent: ag, iat: Date.now() };
+  saveAgentTokenHashes_(h);
+  logWrite_(who, 'agent.enroll', '', '—', ag + ' scoped token hash', true);
+  return { ok: true, agent: ag };
 }
 function mintMemberToken(token) {
   if (!isOwner_(userFor_(token))) return { ok: false, auth: false };
@@ -830,6 +862,7 @@ function handle_(req) {
   if (a === 'users') return listUsers(req.token);
   if (a === 'mintMember') return mintMemberToken(req.token);
   if (a === 'mintAgentToken') return mintAgentToken(req.token, req.agent);
+  if (a === 'enrollAgentTokenHash') return enrollAgentTokenHash(req.token, req.agent, req.hash);
   if (a === 'memberRooms') return memberRooms(req.token);
   if (a === 'whoami') return { ok: true, user: whoFor_(req.token) || '' };
   if (a === 'keylogin') return keylogin(req.k);
