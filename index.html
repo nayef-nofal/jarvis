@@ -9743,6 +9743,84 @@ body.listening #micGlobe .sendTag{opacity:1}
   window.fetch=w;
 })();
 </script>
+<script>
+/* ---------- the boot gate never hangs, and the last good board is kept on the device ---------- */
+(function(){
+  var TKEY="jarvis_token_v1", CKEY="jarvis_board_cache_v1", UKEY="jarvis_renew_user_v1", PKEY="jarvis_renew_pass_v1";
+  function cacheBoard(d){
+    try{ localStorage.setItem(CKEY, JSON.stringify({rows:d.rows||[], updated:d.updated||"", ageMin:d.ageMin||0, at:Date.now()})); }catch(e){}
+  }
+  function line(msg,colour){
+    try{
+      var e=document.getElementById("boardStaleNote");
+      if(!e){
+        e=document.createElement("div"); e.id="boardStaleNote";
+        e.style.cssText="position:fixed;left:12px;bottom:10px;z-index:99999;font:11px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#ffb020;background:rgba(3,8,15,.85);border:1px solid rgba(255,176,32,.35);padding:5px 9px;border-radius:3px";
+        document.body.appendChild(e);
+      }
+      if(colour) e.style.color=colour;
+      e.textContent=msg;
+    }catch(e){}
+  }
+  function unpaint(){
+    var de=document.documentElement;
+    if(!de.classList.contains("booting")) return;
+    de.classList.remove("booting");
+    var c=null; try{ c=JSON.parse(localStorage.getItem(CKEY)||"null"); }catch(e){}
+    if(c && c.rows && c.rows.length){
+      try{ if(typeof window.paintPanels==="function") window.paintPanels(c); }catch(e){}
+      line("BOARD AS OF "+new Date(c.at).toLocaleString()+" \u00b7 LIVE DATA DID NOT ARRIVE");
+    } else {
+      line("LIVE DATA DID NOT ARRIVE \u00b7 NO COPY ON THIS DEVICE YET");
+    }
+  }
+  var of=window.fetch;
+  if(of && !of.__boardWrapped){
+    var w=async function(input, init){
+      var url=String((input && input.url) || input || "");
+      if(url.indexOf("script.google.com/macros/s/")<0) return of.apply(this, arguments);
+      var body=null;
+      try{ if(init && init.body) body=JSON.parse(init.body); }catch(e){}
+      var res=await of.apply(this, arguments);
+      var txt=""; try{ txt=await res.clone().text(); }catch(e){}
+      var j=null; try{ j=JSON.parse(txt); }catch(e){}
+      if(j && j.ok && j.rows) cacheBoard(j);
+      if(body && body.action==="login" && j && j.ok && j.token){
+        try{ localStorage.setItem(UKEY, String(body.user||"")); localStorage.setItem(PKEY, String(body.pass||"")); }catch(e){}
+      }
+      var dead = j && (j.auth===false || (j.ok===false && /auth|expired|session/i.test(String(j.err||""))));
+      if(dead && body && body.action!=="login"){
+        var u=null,p=null;
+        try{ u=localStorage.getItem(UKEY); p=localStorage.getItem(PKEY); }catch(e){}
+        if(u && p){
+          try{
+            var rl=await of.call(this, url, {method:"POST", cache:"no-store", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"login", user:u, pass:p, ts:Date.now()})});
+            var jl=null; try{ jl=JSON.parse(await rl.clone().text()); }catch(e){}
+            if(jl && jl.ok && jl.token){
+              try{ localStorage.setItem(TKEY, jl.token); }catch(e){}
+              var b2=JSON.parse(JSON.stringify(body)); b2.token=jl.token;
+              var r2=await of.call(this, url, {method:"POST", cache:"no-store", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(b2)});
+              var t2=await r2.clone().text();
+              var j2=null; try{ j2=JSON.parse(t2); }catch(e){}
+              if(j2 && j2.ok!==false){
+                if(j2.rows) cacheBoard(j2);
+                return new Response(t2, {status:200, headers:{"Content-Type":"application/json"}});
+              }
+              return r2;
+            }
+          }catch(e){}
+        }
+      }
+      return res;
+    };
+    w.__boardWrapped=1;
+    window.fetch=w;
+  }
+  setTimeout(unpaint, 6000);
+  setTimeout(unpaint, 12000);
+  setTimeout(unpaint, 25000);
+})();
+</script>
 </body></html>
 
 
