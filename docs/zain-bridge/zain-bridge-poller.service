@@ -1,0 +1,10 @@
+[Unit]
+Description=Zain bridge scoped-token poller (jarvis + bridge)
+After=network-online.target
+[Service]
+ExecStart=/usr/bin/python3 %h/zain-bridge-fast/poller.py
+WorkingDirectory=%h/zain-bridge-fast
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=default.target

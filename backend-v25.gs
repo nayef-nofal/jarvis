@@ -784,24 +784,42 @@ function agentReply(token, text, room) {
   return { ok: true, row: row, author: identity };
 }
 
-/* Scoped agent poll: count only, no message text. SANAD -> sanad room only.
-   Returns last row + number of nayef-authored user rows after sinceRow. */
-function agentPoll(token, sinceRow) {
+/* Scoped agent poll: count only, no message text.
+   SANAD -> sanad+bridge, JARVIS/ZAIN -> jarvis+bridge, never sanad.
+   Room defaults to the identity's home room (backward compatible).
+   Chat rooms: counts nayef-authored user rows after sinceRow.
+   Bridge: counts rows after sinceRow not authored by the polling identity. */
+function agentPoll(token, sinceRow, room) {
   var identity = String(agentFor_(token) || '').toLowerCase();
   if (!identity) return { ok: false, auth: false };
-  var file = { sanad: F_SANAD, jarvis: F_JARVIS, zain: F_JARVIS }[identity];
-  if (!file) return { ok: false, err: 'thread_not_allowed' };
-  var sh = SpreadsheetApp.openById(file).getSheetByName('chat');
+  var allowed = { sanad: ['sanad', 'bridge'], jarvis: ['jarvis', 'bridge'], zain: ['jarvis', 'bridge'] }[identity];
+  if (!allowed) return { ok: false, err: 'thread_not_allowed' };
+  var t = String(room || allowed[0]).toLowerCase();
+  if (allowed.indexOf(t) < 0) return { ok: false, err: 'thread_not_allowed' };
+  var since = Math.max(0, Number(sinceRow) || 0), n = 0, last;
+  if (t === 'bridge') {
+    var bsh = SpreadsheetApp.openById(F_BRIDGE).getSheetByName('bridge');
+    if (!bsh) return { ok: false, err: 'thread_not_allowed' };
+    last = bsh.getLastRow();
+    if (last > since) {
+      var bvals = bsh.getRange(since + 1, 1, last - since, 3).getValues();
+      for (var j = 0; j < bvals.length; j++) {
+        var from = String(bvals[j][1] || '').toLowerCase();
+        if (from && from !== identity && String(bvals[j][2] || '')) n++;
+      }
+    }
+    return { ok: true, identity: identity, room: t, lastRow: last, newUserRows: n };
+  }
+  var sh = SpreadsheetApp.openById(t === 'sanad' ? F_SANAD : F_JARVIS).getSheetByName('chat');
   if (!sh) return { ok: false, err: 'thread_not_allowed' };
-  var since = Math.max(0, Number(sinceRow) || 0);
-  var last = sh.getLastRow(), n = 0;
+  last = sh.getLastRow();
   if (last > since) {
     var vals = sh.getRange(since + 1, 1, last - since, 8).getValues();
     for (var i = 0; i < vals.length; i++) {
       if (String(vals[i][1]) === 'user' && String(vals[i][7] || 'nayef') === 'nayef') n++;
     }
   }
-  return { ok: true, identity: identity, lastRow: last, newUserRows: n };
+  return { ok: true, identity: identity, room: t, lastRow: last, newUserRows: n };
 }
 
 function reping(token, row, thread) {
@@ -879,7 +897,7 @@ function handle_(req) {
   if (a === 'logout') return logout(req.token);
   if (a === 'bridge') return bridge(req.token);
   if (a === 'bridgePost') return bridgePost(req.token, req.text);
-  if (a === 'agentPoll') return agentPoll(req.token, req.sinceRow);
+  if (a === 'agentPoll') return agentPoll(req.token, req.sinceRow, req.room || req.thread);
   if (a === 'agentReply') return agentReply(req.token, req.text, req.room || req.thread || req.agent);
   if (a === 'reping') return reping(req.token, req.row, req.thread);
   return { ok: false, err: 'unknown_action' };
