@@ -5009,6 +5009,24 @@ body.listening #micGlobe .sendTag{opacity:1}
   setTimeout(unpaint, 25000);
 })();
 </script>
+
+<script>
+/* boot guard: the loader must never sit on top of a painted page */
+(function(){
+  function kill(){
+    try{
+      var b=document.getElementById('boot');
+      if(b){ b.classList.add('out'); b.style.pointerEvents='none'; b.style.opacity='0';
+        setTimeout(function(){ try{ if(b&&b.parentNode) b.parentNode.removeChild(b); }catch(e){} },700); }
+      try{ document.documentElement.classList.remove('booting'); }catch(e){}
+    }catch(e){}
+  }
+  setTimeout(kill,2200);
+  try{ window.addEventListener('error',function(){ setTimeout(kill,300); }); }catch(e){}
+  try{ window.addEventListener('unhandledrejection',function(){ setTimeout(kill,300); }); }catch(e){}
+  try{ document.addEventListener('DOMContentLoaded',function(){ setTimeout(kill,2600); }); }catch(e){}
+})();
+</script>
 </body></html>
 
 
