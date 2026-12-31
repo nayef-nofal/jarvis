@@ -9660,6 +9660,89 @@ body.listening #micGlobe .sendTag{opacity:1}
   }
 })();
 </script>
+<script>
+/* ---------- ACTIVE AGENTS: the panel the page's own three cards cannot overwrite ---------- */
+(function(){
+  var ROSTER=[
+    ["INSTINCT","Manager \u00b7 the one he talks to","working","In this conversation with him now"],
+    ["ASMAR","ChatGPT \u00b7 reviews and directs on rakez","unknown","No traffic on record"],
+    ["HERMES","The bridge on his Mac \u00b7 rakez courier","unknown","No traffic on record"],
+    ["GEMINI","Google's model \u00b7 on his work account","unknown","No traffic on record"],
+    ["CODY BOSS","His second Instinct \u00b7 English shorts","unknown","No traffic on record"],
+    ["PRODUCTION","Shorts production lead","standby","No production activity right now"],
+    ["PUBLISHING","Puts the day's videos up","waiting","Waiting on the 09:00 Arabic slot"]
+  ];
+  function mk(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function nextSlot(){
+    var t=document.body.innerText||"", re=/(\d\d:\d\d) \u00b7 (salt|alarm|fish|milk|dreams)\b/g, m, best=null;
+    while((m=re.exec(t))){ if(best===null || m[1]<best) best=m[1]; }
+    return best;
+  }
+  function render(box){
+    var hm=nextSlot();
+    ROSTER[6][2]= hm? "waiting":"standby";
+    ROSTER[6][3]= hm? ("Waiting on the "+hm+" Arabic slot") : "Nothing left to publish today";
+    box.innerHTML="";
+    for(var i=0;i<ROSTER.length;i++){
+      var r=ROSTER[i], st=r[2], c=mk("div","acard"), nm=mk("div","nm");
+      nm.appendChild(mk("span","dot "+(st==="working"?"online":"offline")));
+      nm.appendChild(mk("span","",r[0]));
+      c.appendChild(nm);
+      var role=mk("div","cur",r[1]); role.title=r[1]; c.appendChild(role);
+      c.appendChild(mk("div","st stt "+((st==="working"||st==="waiting")?"st-stale":"st-standby"), st.toUpperCase()+" \u00b7 "+r[3]));
+      box.appendChild(c);
+    }
+  }
+  function sync(){
+    var boxes=document.querySelectorAll("#agentCards");
+    for(var i=0;i<boxes.length;i++){
+      var b=boxes[i];
+      b.style.setProperty("display","none","important");
+      var mine=document.getElementById("agMine"+i);
+      if(!mine){
+        mine=document.createElement("div");
+        mine.id="agMine"+i; mine.className=b.className;
+        b.parentNode.insertBefore(mine, b.nextSibling);
+      }
+      render(mine);
+    }
+    var hs=document.querySelectorAll("#agN");
+    for(var k=0;k<hs.length;k++) hs[k].textContent=ROSTER.length+" AGENTS";
+  }
+  sync();
+  setInterval(sync,1500);
+})();
+</script>
+<script>
+/* ---------- a rejected session must show the login gate, never an empty board ---------- */
+(function(){
+  var of=window.fetch;
+  if(!of || of.__gateWrapped) return;
+  var w=function(input, init){
+    var url=String((input && input.url) || input || "");
+    return of.apply(this, arguments).then(function(res){
+      try{
+        if(url.indexOf("script.google.com/macros/s/")>=0 && init && String(init.method||"").toUpperCase()==="POST"){
+          res.clone().text().then(function(t){
+            try{
+              var j=JSON.parse(t);
+              var dead = j && (j.auth===false || (j.ok===false && /auth|expired|session/i.test(String(j.err||""))));
+              if(dead && !document.__gateShown){
+                document.__gateShown=1;
+                try{ localStorage.removeItem("jarvis_token_v1"); localStorage.removeItem("jarvis_token"); }catch(e){}
+                location.reload();
+              }
+            }catch(e){}
+          }).catch(function(){});
+        }
+      }catch(e){}
+      return res;
+    });
+  };
+  w.__gateWrapped=1;
+  window.fetch=w;
+})();
+</script>
 </body></html>
 
 
