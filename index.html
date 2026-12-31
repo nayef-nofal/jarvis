@@ -9605,6 +9605,61 @@ body.listening #micGlobe .sendTag{opacity:1}
 })();
 
 </script>
+<script>
+/* ---------- ACTIVE AGENTS: the full team, real states, no Sanad ---------- */
+(function(){
+  var ROSTER=[
+    ["INSTINCT","Manager \u00b7 the one he talks to","working","In this conversation with him now"],
+    ["ASMAR","ChatGPT \u00b7 reviews and directs on rakez","unknown","No traffic on record"],
+    ["HERMES","The bridge on his Mac \u00b7 rakez courier","unknown","No traffic on record"],
+    ["GEMINI","Google's model \u00b7 on his work account","unknown","No traffic on record"],
+    ["CODY BOSS","His second Instinct \u00b7 English shorts","unknown","No traffic on record"],
+    ["PRODUCTION","Shorts production lead","standby","No production activity right now"],
+    ["PUBLISHING","Puts the day's videos up","waiting","Waiting on the 09:00 Arabic slot"]
+  ];
+  function mk(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function nextSlot(){
+    var best=null, els=document.querySelectorAll("#taskBody .tk, #todayBody .tk, #taskBody .tk .tx, #todayBody .tk .tx");
+    for(var i=0;i<els.length;i++){
+      var t=els[i].textContent||"";
+      var m=t.match(/(\d\d:\d\d) \u00b7 (salt|alarm|fish|milk|dreams)\b/);
+      if(m && (best===null || m[1]<best)) best=m[1];
+    }
+    return best;
+  }
+  function draw(){
+    var box=document.getElementById("agentCards"); if(!box) return;
+    var n=document.getElementById("agN"); if(n) n.textContent=ROSTER.length+" AGENTS";
+    var hm=nextSlot();
+    ROSTER[6][2]= hm? "waiting":"standby";
+    ROSTER[6][3]= hm? ("Waiting on the "+hm+" Arabic slot") : "Nothing left to publish today";
+    if(box.getAttribute("data-roster")==="1" && box.children.length===ROSTER.length){
+      var cards=box.children, last=cards[cards.length-1].querySelector(".stt");
+      if(last && last.textContent.indexOf(ROSTER[6][3])>=0) return;
+    }
+    box.innerHTML="";
+    for(var i=0;i<ROSTER.length;i++){
+      var r=ROSTER[i], st=r[2];
+      var c=mk("div","acard");
+      var nm=mk("div","nm");
+      nm.appendChild(mk("span","dot "+(st==="working"?"online":"offline")));
+      nm.appendChild(mk("span","",r[0]));
+      c.appendChild(nm);
+      var role=mk("div","cur",r[1]); role.title=r[1]; c.appendChild(role);
+      var cls=(st==="working"||st==="waiting")?"st-stale":"st-standby";
+      c.appendChild(mk("div","st stt "+cls, st.toUpperCase()+" \u00b7 "+r[3]));
+      box.appendChild(c);
+    }
+    box.setAttribute("data-roster","1");
+  }
+  draw();
+  setInterval(draw,3000);
+  if(typeof window.paintPanels==="function"){
+    var o=window.paintPanels;
+    window.paintPanels=function(d){ var r=o.apply(this,arguments); try{ draw(); }catch(e){} return r; };
+  }
+})();
+</script>
 </body></html>
 
 
